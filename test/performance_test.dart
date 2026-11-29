@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:photo_manager/photo_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:swipe_clean/app/core/services/media/media_service.dart';
 import 'package:swipe_clean/app/data/database/app_database.dart';
@@ -28,7 +29,7 @@ class SwipeTestController extends LibraryController {
   int aggregates = 0;
   int measurements = 0;
   @override
-  Future<Map<String, Object?>> statsForType(int type) async {
+  Future<Map<String, Object?>> statsForType(int type, {String? month, String? albumId}) async {
     aggregates++;
     return {'total': 20000, 'remaining': 20000};
   }
@@ -45,7 +46,7 @@ class SwipeTestController extends LibraryController {
     String? state,
     int? type,
     int offset = 0,
-    List<String>? ids,
+    String? albumId,
   }) async {
     reads++;
     return List.generate(
@@ -102,6 +103,8 @@ void main() {
           (_) async => null,
         );
     final c = SwipeTestController(MemorySettingsRepository(db));
+    c.permission.value = PermissionState.authorized;
+    c.ready.value = true;
     Get.put<LibraryController>(c);
     await tester.pumpWidget(const GetMaterialApp(home: SwipePage()));
     await tester.pump(const Duration(seconds: 1));
@@ -109,11 +112,11 @@ void main() {
     expect(c.aggregates, 1);
     expect(c.measurements, 0);
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(AnimatedContainer).first),
+      tester.getCenter(find.byKey(const ValueKey('swipe-gesture-surface'))),
     );
-    for (var i = 0; i < 10; i++) {
-      await gesture.moveBy(const Offset(2, 0));
-      await tester.pump();
+    for (var i = 0; i < 8; i++) {
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump(const Duration(milliseconds: 40));
     }
     await gesture.up();
     await tester.pumpAndSettle();

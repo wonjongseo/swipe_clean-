@@ -1,0 +1,3 @@
+// AdMob.xcconfig로 복사 후 실제 iOS 앱 ID로 변경한다.
+// Debug/Release.xcconfig에서 선택적으로 읽는다.
+ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'app/core/theme/swipe_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'app/bindings/app_binding.dart';
+import 'app/core/services/ads/reward_service.dart';
 import 'app/data/database/app_database.dart';
 import 'app/data/repositories/cleanup_repository.dart';
 import 'app/core/translations/app_translations.dart';
@@ -10,6 +12,9 @@ import 'app/modules/home/views/shell_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 압축 데이터 캐시와 별도로 Flutter의 디코딩 캐시도 상한을 둔다.
+  PaintingBinding.instance.imageCache.maximumSize = 32;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final repository = CleanupRepository(await AppDatabase.open());
   final language = await repository.setting('language');
@@ -48,17 +53,14 @@ class SwipeCleanApp extends StatelessWidget {
     supportedLocales: const [Locale('ko'), Locale('ja'), Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     themeMode: mode,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff21786a)),
-      scaffoldBackgroundColor: const Color(0xfff7faf8),
-    ),
-    darkTheme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xff69dac0),
-        brightness: Brightness.dark,
-      ),
+    theme: SwipeTheme.build(Brightness.light),
+    darkTheme: SwipeTheme.build(Brightness.dark),
+    // 한 개의 배너를 Navigator 외부에 유지해 화면 전환 시 다시 로드하지 않는다.
+    builder: (context, child) => Column(
+      children: [
+        Expanded(child: child ?? const SizedBox.shrink()),
+        const BannerAdSlot(),
+      ],
     ),
     initialBinding: AppBinding(repository),
     home: const ShellPage(),

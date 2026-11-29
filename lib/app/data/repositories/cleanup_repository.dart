@@ -1,23 +1,32 @@
 import 'package:sqflite/sqflite.dart';
 import '../database/app_database.dart';
 import '../models/media_record.dart';
+import '../models/media_scope.dart';
 
 class CleanupRepository {
   CleanupRepository(AppDatabase database) : db = database.db;
   final Database db;
-  Future<void> decide(
+  Future<bool> decide(
     String id,
     ReviewState state, {
     bool favorite = false,
+    int? expectedModified,
   }) async {
-    await db.transaction((txn) async {
+    if (state == ReviewState.deleted) return false;
+    return db.transaction((txn) async {
       final rows = await txn.query(
         'media_assets',
         where: 'id = ? AND visible = 1 AND state != ?',
         whereArgs: [id, 'deleted'],
       );
-      if (rows.isEmpty) return;
+      if (rows.isEmpty) return false;
       final old = rows.first;
+      if (expectedModified != null && old['modified'] != expectedModified) {
+        return false;
+      }
+      if (old['state'] == state.name && (!favorite || old['favorite'] == 1)) {
+        return true;
+      }
       final now = DateTime.now();
       await txn.insert('review_events', {
         'asset_id': id,
@@ -36,13 +45,17 @@ class CleanupRepository {
         where: 'id = ?',
         whereArgs: [id],
       );
+      return true;
     });
   }
 
-  Future<String?> undo() => db.transaction((txn) async {
+  Future<String?> undo({MediaScope scope = const MediaScope()}) =>
+      db.transaction((txn) async {
+    final args = <Object?>['deleted'];
+    final filter = scope.where(args, alias: 'm');
     final rows = await txn.rawQuery(
-      'SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? ORDER BY a.seq DESC LIMIT 1',
-      ['deleted'],
+      'SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? AND $filter ORDER BY a.seq DESC LIMIT 1',
+      args,
     );
     if (rows.isEmpty) return null;
     final a = rows.first;
@@ -76,7 +89,7 @@ class CleanupRepository {
           });
           await txn.update(
             'media_assets',
-            {'state': 'deleted', 'visible': 0},
+            {'state': 'deleted', 'visible': 0, 'deleted_missing': 0},
             where: 'id = ?',
             whereArgs: [id],
           );
@@ -87,6 +100,20 @@ class CleanupRepository {
           );
         }
       });
+  /// 확인 이후 편집된 후보는 재검토해야 한다.
+  Future<void> invalidateCandidate(String id, int modified) =>
+      db.transaction((txn) async {
+    final changed = await txn.update(
+      'media_assets',
+      {'state': 'unreviewed'},
+      where: "id=? AND modified=? AND state='pendingDeletion'",
+      whereArgs: [id, modified],
+    );
+    if (changed != 0) {
+      await txn.delete('cleanup_actions', where: 'asset_id=?', whereArgs: [id]);
+    }
+  });
+
   Future<void> reset() => db.transaction((txn) async {
     await txn.update(
       'media_assets',

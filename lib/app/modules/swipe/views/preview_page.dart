@@ -30,12 +30,17 @@ class _PreviewPageState extends State<PreviewPage> {
         if (!mounted) return;
         if (f != null && asset.type == AssetType.video) {
           final v = VideoPlayerController.file(f);
-          await v.initialize();
-          if (!mounted) {
+          try {
+            await v.initialize();
+            if (!mounted) {
+              await v.dispose();
+              return;
+            }
+            video = v;
+          } catch (_) {
             await v.dispose();
-            return;
+            rethrow;
           }
-          video = v;
         }
         file = f;
       }
@@ -53,7 +58,13 @@ class _PreviewPageState extends State<PreviewPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('preview'.tr)),
+    backgroundColor: const Color(0xff111a16),
+    appBar: AppBar(
+      title: Text('preview'.tr),
+      backgroundColor: const Color(0xff111a16),
+      foregroundColor: Colors.white,
+      titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
+    ),
     body: SafeArea(
       child: Center(
         child: loading
@@ -62,7 +73,7 @@ class _PreviewPageState extends State<PreviewPage> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('unavailable'.tr),
+                  Text('unavailable'.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
                   FilledButton(
                     onPressed: () => load(true),
                     child: Text('download'.tr),
@@ -73,12 +84,13 @@ class _PreviewPageState extends State<PreviewPage> {
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  AspectRatio(
+                  Expanded(child: Center(child: AspectRatio(
                     aspectRatio: video!.value.aspectRatio,
                     child: VideoPlayer(video!),
-                  ),
+                  ))),
                   IconButton(
                     tooltip: 'play'.tr,
+                    color: Colors.white,
                     onPressed: () {
                       setState(() {
                         video!.value.isPlaying ? video!.pause() : video!.play();

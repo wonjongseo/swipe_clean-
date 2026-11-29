@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import '../core/services/media/thumbnail_cache.dart';
 
 class MediaThumbnail extends StatefulWidget {
-  const MediaThumbnail(this.id, {super.key, this.size = 360});
+  const MediaThumbnail(this.id, {super.key, this.size = 360, this.fit = BoxFit.cover});
   final String id;
   final int size;
+  final BoxFit fit;
   @override
   State<MediaThumbnail> createState() => _MediaThumbnailState();
 }
 
 class _MediaThumbnailState extends State<MediaThumbnail> {
   late Future<Uint8List?> data;
+  int generation = -1;
   @override
   void initState() {
     super.initState();
@@ -21,10 +23,15 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
   @override
   void didUpdateWidget(MediaThumbnail old) {
     super.didUpdateWidget(old);
-    if (old.id != widget.id || old.size != widget.size) data = load();
+    if (old.id != widget.id || old.size != widget.size || generation != ThumbnailCache.generation) {
+      data = load();
+    }
   }
 
-  Future<Uint8List?> load() => ThumbnailCache.load(widget.id, widget.size);
+  Future<Uint8List?> load() {
+    generation = ThumbnailCache.generation;
+    return ThumbnailCache.load(widget.id, widget.size);
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
@@ -38,8 +45,8 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
       }
       return Image.memory(
         snapshot.data!,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
+        fit: widget.fit,
+        gaplessPlayback: false,
       );
     },
   );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/clean_ui.dart';
+import '../../../core/theme/swipe_theme.dart';
 import '../../analysis/analysis_page.dart';
 import '../../statistics/statistics_page.dart';
 import '../../donation/donation_page.dart';
@@ -25,11 +27,21 @@ class _ShellPageState extends State<ShellPage> {
     final labels = ['home', 'clean', 'trash', 'settings'];
     return Scaffold(
       appBar: AppBar(
-        title: Text(index == 0 ? 'SwipeClean' : labels[index].tr),
+        title: index == 0
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 34, height: 34,
+                  decoration: BoxDecoration(color: SwipeTheme.forest, borderRadius: BorderRadius.circular(11)),
+                  child: const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 20),
+                ),
+                const SizedBox(width: 10),
+                const Flexible(child: Text('SwipeClean', overflow: TextOverflow.ellipsis)),
+              ])
+            : Text(labels[index].tr),
         actions: [
           IconButton(
             onPressed: () => c.sync(),
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh_rounded),
             tooltip: 'retry'.tr,
           ),
         ],
@@ -62,28 +74,24 @@ class _ShellPageState extends State<ShellPage> {
               child: Obx(() {
                 final access = c.permission.value.hasAccess;
                 if (index != 3 && !access) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.photo_library_outlined, size: 80),
-                          const SizedBox(height: 24),
-                          Text('permission'.tr, textAlign: TextAlign.center),
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: () => c.sync(request: true),
-                            child: Text('access'.tr),
-                          ),
-                          TextButton(
-                            onPressed: () => PhotoManager.openSetting(),
-                            child: Text('manage'.tr),
-                          ),
-                        ],
+                  return CleanEmptyState(
+                    icon: Icons.photo_library_outlined,
+                    title: 'access'.tr,
+                    subtitle: 'permission'.tr,
+                    action: Column(mainAxisSize: MainAxisSize.min, children: [
+                      FilledButton.icon(
+                        onPressed: () => c.sync(request: true),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text('access'.tr),
                       ),
-                    ),
+                      TextButton(onPressed: () => PhotoManager.openSetting(), child: Text('manage'.tr)),
+                    ]),
                   );
+                }
+                if (index != 3 && !c.ready.value) {
+                  return Center(child: c.busy.value
+                      ? const CircularProgressIndicator()
+                      : FilledButton(onPressed: () => c.sync(), child: Text('retry'.tr)));
                 }
                 return [
                   const HomePage(),
@@ -99,7 +107,6 @@ class _ShellPageState extends State<ShellPage> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BannerAdSlot(),
           NavigationBar(
             selectedIndex: index,
             onDestinationSelected: (v) => setState(() => index = v),
@@ -114,6 +121,12 @@ class _ShellPageState extends State<ShellPage> {
                       Icons.settings_outlined,
                     ][i],
                   ),
+                  selectedIcon: Icon([
+                    Icons.home_rounded,
+                    Icons.layers_rounded,
+                    Icons.delete_rounded,
+                    Icons.settings_rounded,
+                  ][i]),
                   label: labels[i].tr,
                 ),
             ],
@@ -126,145 +139,193 @@ class _ShellPageState extends State<ShellPage> {
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
+  Future<void> _resume(LibraryController c) async {
+    final month = await c.repository.setting('lastMonth');
+    final type = int.tryParse(await c.repository.setting('lastType') ?? '') ?? 1;
+    Get.to(() => SwipePage(month: month == null || month.isEmpty ? null : month, type: type));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Obx(() {
       c.revision.value;
+      final limited = c.permission.value == PermissionState.limited;
+      final free = c.storage['free'] as num?;
+      final capacity = c.storage['total'] as num?;
       return FutureBuilder<Map<String, Object?>>(
         future: c.stats(),
-        builder: (context, s) {
-          final data = s.data ?? {};
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,
+              action: FilledButton(onPressed: () => c.sync(), child: Text('retry'.tr)));
+          }
+          final data = snapshot.data;
+          if (data == null) return const Center(child: CircularProgressIndicator());
+          int count(String key) => (data[key] as num? ?? 0).toInt();
+          final total = count('total');
+          final remaining = count('remaining');
+          final reviewed = (total - remaining).clamp(0, total).toInt();
+          final progress = total == 0 ? 0.0 : reviewed / total;
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
             children: [
-              if (c.permission.value == PermissionState.limited)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.lock_outline),
-                    title: Text('limited'.tr),
-                    onTap: () => PhotoManager.presentLimited(),
+              Text('homeHeading'.tr, style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text('homeSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+              const SizedBox(height: 18),
+              if (limited) ...[
+                CleanPanel(
+                  onTap: () => PhotoManager.presentLimited(),
+                  child: Row(children: [
+                    const CleanIcon(Icons.lock_outline),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('limited'.tr, style: theme.textTheme.titleSmall)),
+                    const Icon(Icons.chevron_right),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+              ],
+              // 핵심 CTA와 정리 상태를 한 곳에 집중한다.
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: SwipeTheme.forest,
+                  borderRadius: BorderRadius.circular(26),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: [Color(0xff123c32), Color(0xff205747)],
                   ),
                 ),
-              Card.filled(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'storage'.tr,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '${formatBytes(c.storage['free'] as num?)} ${'available'.tr} / ${formatBytes(c.storage['total'] as num?)}',
-                      ),
-                      if (c.storage['total'] != null)
-                        LinearProgressIndicator(
-                          value:
-                              (1 -
-                                      (c.storage['free'] as num) /
-                                          (c.storage['total'] as num))
-                                  .clamp(0, 1)
-                                  .toDouble(),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final key in [
-                    'photos',
-                    'videos',
-                    'kept',
-                    'remaining',
-                    'pending',
-                  ])
-                    SizedBox(
-                      width: 150,
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text((key == 'kept' ? 'keep' : key).tr),
-                              Text(
-                                '${data[key] ?? 0}',
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineMedium,
-                              ),
-                            ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      const Icon(Icons.auto_awesome_outlined, size: 17, color: SwipeTheme.mint),
+                      const SizedBox(width: 7),
+                      Expanded(child: Text('reviewProgress'.tr,
+                        style: theme.textTheme.labelLarge?.copyWith(color: SwipeTheme.mint))),
+                    ]),
+                    const SizedBox(height: 18),
+                    Row(children: [
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('remaining'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+                        const SizedBox(height: 3),
+                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                          child: Text('$remaining', style: const TextStyle(
+                            color: Colors.white, fontSize: 43, fontWeight: FontWeight.w800, height: 1.1, letterSpacing: -2,
+                          ))),
+                        const SizedBox(height: 6),
+                        Text('${'reviewed'.tr}  $reviewed / $total', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+                      ])),
+                      const SizedBox(width: 14),
+                      SizedBox(width: 88, height: 88, child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CircularProgressIndicator(
+                            value: progress, strokeWidth: 8, color: SwipeTheme.mint,
+                            backgroundColor: Colors.white.withValues(alpha: .15),
                           ),
-                        ),
-                      ),
-                    ),
-                ],
+                          Center(child: FittedBox(fit: BoxFit.scaleDown,
+                            child: Text('${(progress * 100).round()}%',
+                              style: const TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.w800)))),
+                        ],
+                      )),
+                    ]),
+                    const SizedBox(height: 20),
+                    SizedBox(width: double.infinity, child: FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: SwipeTheme.mint, foregroundColor: SwipeTheme.forest),
+                      onPressed: () => Get.to(() => const MediaStartPage()),
+                      icon: const Icon(Icons.swipe_rounded),
+                      label: Text('start'.tr),
+                    )),
+                    Center(child: TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: Colors.white),
+                      onPressed: () => _resume(c),
+                      icon: const Icon(Icons.history, size: 18),
+                      label: Text('resumeSession'.tr),
+                    )),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
-              if (Get.isRegistered<LocalAnalysisService>())
-                Card.filled(
-                  child: ListTile(
-                    leading: const Icon(Icons.auto_awesome),
-                    title: Text('analysis'.tr),
-                    subtitle: Text('analysisSummary'.tr),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Get.to(() => const AnalysisPage()),
-                  ),
+              CleanSectionTitle('libraryOverview'.tr),
+              Row(children: [
+                Expanded(child: _HomeMetric(icon: Icons.photo_outlined, label: 'photos'.tr, value: count('photos'),
+                  onTap: () => Get.to(() => const SwipePage(type: 1)))),
+                const SizedBox(width: 10),
+                Expanded(child: _HomeMetric(icon: Icons.videocam_outlined, label: 'videos'.tr, value: count('videos'),
+                  onTap: () => Get.to(() => const SwipePage(type: 2)))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'))),
+                const SizedBox(width: 10),
+                Expanded(child: _HomeMetric(icon: Icons.delete_outline, label: 'pending'.tr, value: count('pending'), danger: true,
+                  onTap: () => Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)),
+                    body: const SafeArea(child: TrashPage()))))),
+              ]),
+              const SizedBox(height: 20),
+              CleanSectionTitle('storage'.tr),
+              CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const CleanIcon(Icons.sd_storage_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(formatBytes(free), style: theme.textTheme.headlineSmall),
+                    Text('available'.tr, style: theme.textTheme.bodySmall),
+                  ])),
+                  if (capacity != null) Text(formatBytes(capacity), style: theme.textTheme.bodySmall),
+                ]),
+                if (capacity != null && capacity > 0 && free != null) ...[
+                  const SizedBox(height: 16),
+                  CleanProgress(value: (1 - free / capacity).toDouble(), height: 8),
+                ],
+              ])),
+              if (Get.isRegistered<LocalAnalysisService>()) ...[
+                const SizedBox(height: 20),
+                CleanSectionTitle('analysis'.tr),
+                CleanPanel(
+                  onTap: () => Get.to(() => const AnalysisPage()),
+                  child: Row(children: [
+                    const CleanIcon(Icons.auto_awesome, size: 52),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('analysis'.tr, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),
+                    ])),
+                    const Icon(Icons.arrow_forward_rounded),
+                  ]),
                 ),
-              TextButton.icon(
-                onPressed: () async {
-                  final month = await c.repository.setting('lastMonth');
-                  final type =
-                      int.tryParse(
-                        await c.repository.setting('lastType') ?? '',
-                      ) ??
-                      1;
-                  Get.to(
-                    () => SwipePage(
-                      month: month == null || month.isEmpty ? null : month,
-                      type: type,
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.history),
-                label: Text('resumeSession'.tr),
-              ),
-              FilledButton.icon(
-                onPressed: () => Get.to(() => const MediaStartPage()),
-                icon: const Icon(Icons.swipe),
-                label: Text('start'.tr),
-              ),
-              const SizedBox(height: 24),
-              Text('history'.tr, style: Theme.of(context).textTheme.titleLarge),
+              ],
+              const SizedBox(height: 20),
+              CleanSectionTitle('history'.tr),
               FutureBuilder<List<Map<String, Object?>>>(
-                future: c.repository.db.query(
-                  'cleanup_history',
-                  orderBy: 'created DESC',
-                  limit: 10,
-                ),
-                builder: (context, h) {
-                  if (h.data?.isEmpty ?? true) {
-                    return ListTile(title: Text('noHistory'.tr));
+                future: c.repository.db.query('cleanup_history', orderBy: 'created DESC', limit: 10),
+                builder: (context, history) {
+                  if (history.connectionState == ConnectionState.waiting && !history.hasData) {
+                    return const LinearProgressIndicator();
                   }
-                  return Column(
-                    children: [
-                      for (final row in h.data!)
+                  final rows = history.data ?? [];
+                  return CleanPanel(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                    child: Column(children: [
+                      if (history.hasError) ListTile(title: Text('loadError'.tr))
+                      else if (rows.isEmpty) ListTile(
+                        leading: const CleanIcon(Icons.history),
+                        title: Text('noHistory'.tr),
+                      )
+                      else for (final row in rows)
                         ListTile(
-                          leading: const Icon(Icons.check_circle_outline),
-                          title: Text(
-                            DateTime.fromMillisecondsSinceEpoch(
-                              row['created'] as int,
-                            ).toLocal().toString().split('.').first,
-                          ),
+                          leading: const CleanIcon(Icons.check_circle_outline),
+                          title: Text(DateTime.fromMillisecondsSinceEpoch(row['created'] as int).toLocal().toString().split('.').first),
                           subtitle: Text(formatBytes(row['bytes'] as num?)),
                         ),
-                    ],
+                    ]),
                   );
                 },
               ),
@@ -276,46 +337,61 @@ class HomePage extends StatelessWidget {
   }
 }
 
+class _HomeMetric extends StatelessWidget {
+  const _HomeMetric({required this.icon, required this.label, required this.value, this.danger = false, this.onTap});
+  final IconData icon;
+  final String label;
+  final int value;
+  final bool danger;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CleanPanel(
+      onTap: onTap,
+      padding: const EdgeInsets.all(13),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          CleanIcon(icon, danger: danger, size: 38),
+          const Spacer(),
+          if (onTap != null) Icon(Icons.north_east, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        ]),
+        const SizedBox(height: 10),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+          child: Text('$value', style: theme.textTheme.headlineMedium?.copyWith(
+            color: danger ? theme.colorScheme.error : theme.colorScheme.onSurface))),
+        Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+      ]),
+    );
+  }
+}
+
 class MediaStartPage extends StatelessWidget {
   const MediaStartPage({super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('start'.tr)),
-    body: SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'chooseMedia'.tr,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => Get.to(() => const SwipePage(type: 1)),
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text('photos'.tr),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => Get.to(() => const SwipePage(type: 2)),
-                  icon: const Icon(Icons.video_library_outlined),
-                  label: Text('videos'.tr),
-                ),
-              ),
-            ],
+    body: SafeArea(child: ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Text('chooseMedia'.tr, style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 20),
+        for (final type in [1, 2]) ...[
+          CleanPanel(
+            onTap: () => Get.to(() => SwipePage(type: type)),
+            child: Row(children: [
+              CleanIcon(type == 1 ? Icons.photo_library_outlined : Icons.video_library_outlined, size: 64),
+              const SizedBox(width: 16),
+              Expanded(child: Text((type == 1 ? 'photos' : 'videos').tr, style: Theme.of(context).textTheme.titleLarge)),
+              const Icon(Icons.arrow_forward_rounded),
+            ]),
           ),
-        ),
-      ),
-    ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    )),
   );
 }
 
@@ -328,109 +404,122 @@ class CleanPage extends StatefulWidget {
 class _CleanPageState extends State<CleanPage> {
   String? year;
   int mediaType = 1;
+
   @override
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
+    final theme = Theme.of(context);
     return Obx(() {
       c.revision.value;
+      final albums = c.albums.toList();
       return FutureBuilder<List<Map<String, Object?>>>(
+        key: ValueKey(mediaType),
         future: c.months(type: mediaType),
-        builder: (context, s) {
-          final rows = s.data ?? [];
-          final years = rows
-              .map((r) => (r['month'] as String).substring(0, 4))
-              .toSet()
-              .toList();
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              SegmentedButton<int>(
-                segments: [
-                  ButtonSegment(
-                    value: 1,
-                    label: Text('photos'.tr),
-                    icon: const Icon(Icons.photo_outlined),
+        builder: (context, snapshot) {
+          final rows = snapshot.data ?? [];
+          final years = rows.map((r) => (r['month'] as String).substring(0, 4)).toSet().toList();
+          final activeYear = years.contains(year) ? year : null;
+          final filtered = rows.where((r) => activeYear == null || (r['month'] as String).startsWith(activeYear)).toList();
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text('cleanHeading'.tr, style: theme.textTheme.headlineMedium),
+                  const SizedBox(height: 5),
+                  Text('cleanSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  const SizedBox(height: 16),
+                  SegmentedButton<int>(
+                    segments: [
+                      ButtonSegment(value: 1, label: Text('photos'.tr), icon: const Icon(Icons.photo_outlined)),
+                      ButtonSegment(value: 2, label: Text('videos'.tr), icon: const Icon(Icons.videocam_outlined)),
+                    ],
+                    selected: {mediaType},
+                    onSelectionChanged: (values) => setState(() { mediaType = values.first; year = null; }),
                   ),
-                  ButtonSegment(
-                    value: 2,
-                    label: Text('videos'.tr),
-                    icon: const Icon(Icons.videocam_outlined),
+                  const SizedBox(height: 14),
+                  CleanPanel(
+                    onTap: () => Get.to(() => SwipePage(type: mediaType)),
+                    child: Row(children: [
+                      CleanIcon(mediaType == 1 ? Icons.collections_outlined : Icons.video_library_outlined, size: 48),
+                      const SizedBox(width: 14),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('all'.tr, style: theme.textTheme.titleMedium),
+                        Text('start'.tr, style: theme.textTheme.bodySmall),
+                      ])),
+                      const Icon(Icons.arrow_forward_rounded),
+                    ]),
                   ),
-                ],
-                selected: {mediaType},
-                onSelectionChanged: (values) => setState(() {
-                  mediaType = values.first;
-                  year = null;
-                }),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(Icons.collections),
-                title: Text(mediaType == 1 ? 'photos'.tr : 'videos'.tr),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Get.to(() => SwipePage(type: mediaType)),
-              ),
-              DropdownButton<String>(
-                value: years.contains(year) ? year : null,
-                hint: Text('year'.tr),
-                isExpanded: true,
-                items: [
-                  DropdownMenuItem(value: null, child: Text('all'.tr)),
-                  ...years.map(
-                    (y) => DropdownMenuItem(value: y, child: Text(y)),
-                  ),
-                ],
-                onChanged: (v) => setState(() => year = v),
-              ),
-              for (final r in rows.where(
-                (r) => year == null || (r['month'] as String).startsWith(year!),
-              ))
-                Card(
-                  child: ListTile(
-                    leading: SizedBox(
-                      width: 56,
-                      height: 56,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: MediaThumbnail(r['cover'] as String),
-                      ),
-                    ),
-                    title: Text(r['month'] as String),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 18),
+                  CleanPanel(
+                    padding: EdgeInsets.zero,
+                    child: ExpansionTile(
+                      leading: const Icon(Icons.folder_open_outlined),
+                      title: Text((mediaType == 1 ? 'photoAlbums' : 'videoAlbums').tr),
                       children: [
-                        Text('${r['reviewed']} / ${r['total']}'),
-                        LinearProgressIndicator(
-                          value: (r['reviewed'] as num) / (r['total'] as num),
-                        ),
+                        if (albums.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('empty'.tr)),
+                        for (final album in albums)
+                          ListTile(title: Text(album.name), trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Get.to(() => AlbumPage(album, type: mediaType))),
                       ],
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Get.to(
-                      () => SwipePage(
-                        month: r['month'] as String,
-                        type: mediaType,
-                      ),
-                    ),
                   ),
-                ),
-              if (rows.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('empty'.tr),
-                ),
-              ExpansionTile(
-                title: Text(
-                  mediaType == 1 ? 'photoAlbums'.tr : 'videoAlbums'.tr,
-                ),
-                children: [
-                  for (final album in c.albums)
-                    ListTile(
-                      title: Text(album.name),
-                      onTap: () =>
-                          Get.to(() => AlbumPage(album, type: mediaType)),
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    Expanded(child: Text('months'.tr, style: theme.textTheme.titleLarge)),
+                    DropdownButton<String>(
+                      value: activeYear,
+                      hint: Text('year'.tr),
+                      items: [
+                        DropdownMenuItem<String>(value: null, child: Text('all'.tr)),
+                        ...years.map((y) => DropdownMenuItem(value: y, child: Text(y))),
+                      ],
+                      onChanged: (v) => setState(() => year = v),
                     ),
-                ],
+                  ]),
+                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData)
+                    const LinearProgressIndicator()
+                  else if (snapshot.hasError)
+                    CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,
+                      action: TextButton(onPressed: () => c.sync(), child: Text('retry'.tr)))
+                  else if (filtered.isEmpty)
+                    CleanEmptyState(icon: Icons.calendar_month_outlined, title: 'empty'.tr),
+                ])),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+                sliver: SliverList.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final row = filtered[index];
+                    final total = (row['total'] as num).toInt();
+                    final reviewed = (row['reviewed'] as num? ?? 0).toInt();
+                    final progress = total == 0 ? 0.0 : (reviewed / total).clamp(0.0, 1.0).toDouble();
+                    final month = row['month'] as String;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: CleanPanel(
+                        padding: const EdgeInsets.all(12),
+                        onTap: () => Get.to(() => SwipePage(month: month, type: mediaType)),
+                        child: Row(children: [
+                          ClipRRect(borderRadius: BorderRadius.circular(13),
+                            child: SizedBox(width: 68, height: 68, child: MediaThumbnail(row['cover'] as String))),
+                          const SizedBox(width: 12),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(month, style: theme.textTheme.titleMedium),
+                            const SizedBox(height: 6),
+                            Text('${'reviewed'.tr} $reviewed / $total', style: theme.textTheme.bodySmall),
+                            const SizedBox(height: 7),
+                            CleanProgress(value: progress),
+                          ])),
+                          const SizedBox(width: 10),
+                          Icon(progress == 1 ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+                            color: progress == 1 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           );
@@ -453,7 +542,7 @@ class _AlbumPageState extends State<AlbumPage> {
   bool more = true;
   bool busy = false;
   int page = 0;
-  int total = 0;
+  bool preparing = false;
   @override
   void initState() {
     super.initState();
@@ -491,33 +580,53 @@ class _AlbumPageState extends State<AlbumPage> {
     appBar: AppBar(title: Text(widget.album.name)),
     body: Column(
       children: [
-        Text('${assets.length} ${'loaded'.tr}'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
+          child: Row(children: [
+            const CleanIcon(Icons.folder_open_outlined),
+            const SizedBox(width: 12),
+            Expanded(child: Text('${assets.length} ${'loaded'.tr}', style: Theme.of(context).textTheme.titleMedium)),
+          ]),
+        ),
         FilledButton(
-          onPressed: assets.isEmpty
+          onPressed: busy || preparing
               ? null
-              : () => Get.to(
-                  () => SwipePage(
-                    ids: assets.map((a) => a.id).toList(),
-                    title: widget.album.name,
-                    type: widget.type,
-                  ),
-                ),
-          child: Text('start'.tr),
+              : () async {
+                  setState(() => preparing = true);
+                  try {
+                    final c = Get.find<LibraryController>();
+                    await c.prepareAlbum(widget.album);
+                    if (!mounted) return;
+                    await Get.to(() => SwipePage(
+                      albumId: widget.album.id,
+                      title: widget.album.name,
+                      type: widget.type,
+                    ));
+                  } catch (_) {
+                    Get.snackbar('SwipeClean', 'loadError'.tr);
+                  } finally {
+                    if (mounted) setState(() => preparing = false);
+                  }
+                },
+          child: Text((preparing ? 'loading' : 'start').tr),
         ),
         Expanded(
           child: GridView.builder(
+            padding: const EdgeInsets.all(14),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 150,
+              crossAxisSpacing: 6,
+              mainAxisSpacing: 6,
             ),
             itemCount: assets.length,
-            itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.all(3),
+            itemBuilder: (context, i) => ClipRRect(
+              borderRadius: BorderRadius.circular(12),
               child: MediaThumbnail(assets[i].id),
             ),
           ),
         ),
         if (more)
-          TextButton(onPressed: busy ? null : load, child: Text('more'.tr)),
+          TextButton(onPressed: busy || preparing ? null : load, child: Text('more'.tr)),
       ],
     ),
   );
@@ -529,9 +638,16 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
       children: [
+        Text('settingsHeading'.tr, style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 6),
+        Text('settingsSubheading'.tr, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 18),
+        CleanSectionTitle('appearanceSection'.tr),
+        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
+          leading: const CleanIcon(Icons.language_rounded, size: 38),
           title: Text('language'.tr),
           trailing: DropdownButton<String>(
             value: ['ko', 'ja', 'en'].contains(Get.locale?.languageCode)
@@ -551,6 +667,7 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         ListTile(
+          leading: const CleanIcon(Icons.palette_outlined, size: 38),
           title: Text('theme'.tr),
           trailing: DropdownButton<ThemeMode>(
             value: Get.find<ThemePreferences>().mode.value,
@@ -566,8 +683,12 @@ class SettingsPage extends StatelessWidget {
             },
           ),
         ),
+        ])),
+        const SizedBox(height: 12),
+        CleanSectionTitle('accessSection'.tr),
+        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
-          leading: const Icon(Icons.photo_library_outlined),
+          leading: const CleanIcon(Icons.photo_library_outlined, size: 38),
           title: Text('manage'.tr),
           onTap: () => PhotoManager.openSetting(),
         ),
@@ -576,27 +697,41 @@ class SettingsPage extends StatelessWidget {
             title: Text('limited'.tr),
             onTap: () => PhotoManager.presentLimited(),
           ),
+        ])),
+        const SizedBox(height: 12),
+        CleanSectionTitle('toolsSection'.tr),
+        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         if (Get.isRegistered<LocalAnalysisService>())
           ListTile(
-            leading: const Icon(Icons.auto_awesome),
+            leading: const CleanIcon(Icons.auto_awesome, size: 38),
             title: Text('analysis'.tr),
             onTap: () => Get.to(() => const AnalysisPage()),
           ),
         ListTile(
+          leading: const CleanIcon(Icons.bar_chart_rounded, size: 38),
           title: Text('statistics'.tr),
           onTap: () => Get.to(() => const StatisticsPage()),
         ),
         ListTile(
-          leading: const Icon(Icons.volunteer_activism_outlined),
+          leading: const CleanIcon(Icons.volunteer_activism_outlined, size: 38),
           title: Text('donationTitle'.tr),
           subtitle: Text('donationShortDescription'.tr),
           onTap: () => Get.to(() => const DonationPage()),
         ),
+        ])),
+        const SizedBox(height: 12),
+        CleanSectionTitle('privacy'.tr),
+        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
+          leading: const CleanIcon(Icons.security_outlined, size: 38),
           title: Text('adPrivacy'.tr),
-          onTap: () => Get.find<BannerAdService>().privacyOptions(),
+          onTap: () async {
+            final result = await Get.find<BannerAdService>().privacyOptions();
+            if (!result) Get.snackbar('SwipeClean', 'adPrivacyUnavailable'.tr);
+          },
         ),
         ListTile(
+          leading: const CleanIcon(Icons.description_outlined, size: 38),
           title: Text('terms'.tr),
           onTap: () => Get.dialog(
             AlertDialog(
@@ -611,19 +746,32 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ),
+        ])),
+        const SizedBox(height: 12),
+        CleanSectionTitle('dataSection'.tr),
+        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
+          leading: const CleanIcon(Icons.cleaning_services_outlined, size: 38),
           title: Text('cache'.tr),
           onTap: () async {
             if (Get.isRegistered<LocalAnalysisService>()) {
-              await Get.find<LocalAnalysisService>().clearCache();
+              final analysis = Get.find<LocalAnalysisService>();
+              if (analysis.running.value) {
+                Get.snackbar('SwipeClean', 'analysisStopping'.tr);
+                return;
+              }
+              await analysis.clearCache();
+              c.revision.value++;
             }
             await c.repository.db.delete('media_analysis');
             Get.snackbar('SwipeClean', 'saved'.tr);
           },
         ),
         ListTile(
+          leading: const CleanIcon(Icons.restart_alt_rounded, size: 38, danger: true),
           title: Text('reset'.tr),
           onTap: () async {
+            if (c.deleting.value || (Get.isRegistered<LocalAnalysisService>() && Get.find<LocalAnalysisService>().running.value)) return;
             final yes = await Get.dialog<bool>(
               AlertDialog(
                 title: Text('reset'.tr),
@@ -640,7 +788,7 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             );
-            if (yes == true) {
+            if (yes == true && !c.deleting.value) {
               await c.repository.reset();
               c.revision.value++;
               Get.snackbar('SwipeClean', 'saved'.tr);
@@ -648,6 +796,7 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         ListTile(
+          leading: const CleanIcon(Icons.lock_outline_rounded, size: 38),
           title: Text('privacy'.tr),
           onTap: () => Get.dialog(
             AlertDialog(
@@ -662,7 +811,8 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ),
-        ListTile(title: Text('version'.tr), trailing: const Text('1.1.0')),
+        ListTile(leading: const CleanIcon(Icons.info_outline, size: 38), title: Text('version'.tr), trailing: const Text('1.1.0')),
+        ])),
       ],
     );
   }

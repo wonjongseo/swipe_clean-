@@ -7,6 +7,7 @@ class ThumbnailCache {
   static final _pending = <String, Future<Uint8List?>>{};
   static final _queue = Queue<Future<void> Function()>();
   static int _active = 0, _bytes = 0, _generation = 0;
+  static int get generation => _generation;
   static const maxBytes = 12 * 1024 * 1024;
   static void clear() {
     _entries.clear();
@@ -28,6 +29,7 @@ class ThumbnailCache {
     _queue.add(() async {
       Uint8List? data;
       try {
+        if (generation != _generation) return;
         data = await const MethodChannel(
           'swipe_clean/device',
         ).invokeMethod<Uint8List>('localThumbnail', {'id': id, 'size': size});
@@ -45,7 +47,7 @@ class ThumbnailCache {
         data = null;
       } finally {
         _pending.remove(key);
-        done.complete(data);
+        done.complete(generation == _generation ? data : null);
       }
     });
     _pump();

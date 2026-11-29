@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../widgets/clean_ui.dart';
 import 'package:get/get.dart';
+import 'package:photo_manager/photo_manager.dart';
 import '../../core/services/analysis/local_analysis_service.dart';
+import '../../core/services/analysis/analysis_queries.dart';
+import '../trash/views/trash_page.dart';
 import '../../data/models/media_record.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
@@ -14,22 +18,37 @@ class AnalysisPage extends StatefulWidget {
 
 class _AnalysisPageState extends State<AnalysisPage> {
   final a = Get.find<LocalAnalysisService>();
+  final c = Get.find<LibraryController>();
   bool exact = false;
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('analysis'.tr)),
-    body: SafeArea(
+    body: Obx(() {
+      if (!c.ready.value || !c.permission.value.hasAccess) {
+        return Center(child: Text('permission'.tr));
+      }
+      return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('analysisNotice'.tr),
+          CleanPanel(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const CleanIcon(Icons.auto_awesome_outlined, size: 48),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('analysis'.tr, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text('analysisNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
+            ])),
+          ])),
           const SizedBox(height: 12),
           Obx(
             () => Column(
               children: [
+                Text(a.phase.value.tr),
                 LinearProgressIndicator(value: a.progress.value),
+                if (a.stopping.value) Text('analysisStopping'.tr),
                 Text(
-                  '${a.processed.value} · ${'skipped'.tr}: ${a.skipped.value}',
+                  '${a.processed.value}/${a.total.value} · ${'skipped'.tr}: ${a.skipped.value}',
                 ),
                 if (a.message.value.isNotEmpty) Text(a.message.value.tr),
                 SwitchListTile(
@@ -41,7 +60,9 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       : (v) => setState(() => exact = v),
                 ),
                 FilledButton.icon(
-                  onPressed: a.running.value
+                  onPressed: a.stopping.value
+                      ? null
+                      : a.running.value
                       ? a.cancel
                       : () async {
                           await a.run(exact: exact);
@@ -70,6 +91,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       v.round().toString(),
                     );
                     await a.regroup();
+                    c.revision.value++;
                     if (mounted) setState(() {});
                   },
                 ),
@@ -90,6 +112,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       ? null
                       : () async {
                           await a.clearCache();
+                          c.revision.value++;
                           if (mounted) setState(() {});
                         },
                   child: Text('cache'.tr),
@@ -108,21 +131,25 @@ class _AnalysisPageState extends State<AnalysisPage> {
           ])
             Card(
               child: ListTile(
-                leading: Icon(
-                  kind == 'videos' || kind == 'largeVideos'
-                      ? Icons.videocam_outlined
-                      : Icons.photo_library_outlined,
-                ),
+                leading: CleanIcon(switch (kind) {
+                  'duplicate' => Icons.copy_outlined,
+                  'similar' => Icons.collections_outlined,
+                  'blurry' => Icons.blur_on,
+                  'screenshots' => Icons.screenshot_monitor,
+                  'largeVideos' || 'videos' => Icons.videocam_outlined,
+                  _ => Icons.photo_library_outlined,
+                }),
                 title: Text(kind.tr),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {
+                onTap: a.running.value ? null : () {
                   Get.to(() => AnalysisResultsPage(kind: kind));
                 },
               ),
             ),
         ],
       ),
-    ),
+    );
+    }),
   );
 }
 
@@ -139,7 +166,9 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   final c = Get.find<LibraryController>();
   List<Map<String, Object?>> rows = [];
   final selected = <String>{};
-  bool loading = true, more = true, saving = false;
+  bool loading = true, more = true, saving = false, fetching = false;
+  int _loadGeneration = 0;
+  late final queries = AnalysisQueries(a.repository.db);
   bool get grouped =>
       widget.group == null && ['duplicate', 'similar'].contains(widget.kind);
   late Worker worker;
@@ -159,57 +188,62 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   }
 
   Future<void> load({bool append = false}) async {
-    final offset = append ? rows.length : 0;
-    List<Map<String, Object?>> result;
-    if (grouped) {
-      result = await a.repository.db.rawQuery(
-        'SELECT g.*,COUNT(*) total FROM analysis_groups g JOIN analysis_members gm ON gm.group_id=g.id JOIN media_assets m ON m.id=gm.asset_id JOIN analysis_features f ON f.id=m.id AND f.modified=m.modified WHERE g.kind=? AND m.visible=1 AND m.state!=? GROUP BY g.id HAVING COUNT(*)>1 ORDER BY g.id LIMIT 60 OFFSET ?',
-        [widget.kind, 'deleted', offset],
-      );
-    } else {
-      String condition = '1';
-      final args = <Object?>[];
-      if (widget.group != null) {
-        condition =
-            'm.id IN (SELECT asset_id FROM analysis_members WHERE group_id=?)';
-        args.add(widget.group);
-      } else {
-        switch (widget.kind) {
-          case 'blurry':
-            condition = 'a.sharpness<?';
-            args.add(a.blurThreshold.value);
-          case 'screenshots':
-            condition = 'a.screenshot=1';
-          case 'largeVideos':
-            condition = 'm.type=2 AND COALESCE(m.bytes,a.bytes,0)>=100000000';
-          case 'videos':
-            condition = 'm.type=2';
-          case 'unreviewed':
-            condition = "m.state='unreviewed'";
-        }
+    if (append && (fetching || saving)) return;
+    final generation = ++_loadGeneration;
+    if (mounted) setState(() => fetching = true);
+    try {
+      final offset = append ? rows.length : 0;
+      final result = grouped
+          ? await queries.groups(widget.kind, offset: offset)
+          : await queries.items(
+              widget.kind, group: widget.group, offset: offset,
+              blurThreshold: a.blurThreshold.value,
+            );
+      if (mounted && generation == _loadGeneration) {
+        setState(() {
+          rows = append ? [...rows, ...result] : result;
+          more = result.length == 60;
+          loading = false;
+          selected.removeWhere((id) => !rows.any((r) => r['id'] == id));
+        });
       }
-      result = await a.repository.db.rawQuery(
-        'SELECT m.*,g.recommended FROM media_assets m LEFT JOIN analysis_features a ON a.id=m.id AND a.modified=m.modified LEFT JOIN analysis_groups g ON g.id=? WHERE m.visible=1 AND $condition ORDER BY m.created DESC,m.id LIMIT 60 OFFSET ?',
-        [widget.group, ...args, offset],
-      );
-    }
-    if (mounted) {
-      setState(() {
-        rows = append ? [...rows, ...result] : result;
-        more = result.length == 60;
-        loading = false;
-        selected.removeWhere((id) => !rows.any((r) => r['id'] == id));
-      });
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        Get.snackbar('SwipeClean', 'loadError'.tr);
+      }
+    } finally {
+      if (mounted && generation == _loadGeneration) {
+        setState(() {
+          fetching = false;
+          loading = false;
+        });
+      }
     }
   }
 
   Future<void> addCandidates() async {
+    if (saving || !c.ready.value || !c.permission.value.hasAccess || a.running.value) return;
     setState(() => saving = true);
+    var count = 0;
     try {
+      // 그룹이 재생성되거나 사진이 수정되었으면 이전 선택을 사용하지 않는다.
+      final current = await queries.items(
+        widget.kind, group: widget.group, all: true,
+        blurThreshold: a.blurThreshold.value,
+      );
+      final byId = {for (final row in current) row['id']: row};
       for (final row in rows.where((r) => selected.contains(r['id']))) {
-        await c.decide(MediaRecord(row), ReviewState.pendingDeletion);
+        final fresh = byId[row['id']];
+        if (fresh == null || fresh['modified'] != row['modified']) continue;
+        try {
+          await c.decide(MediaRecord(fresh), ReviewState.pendingDeletion);
+          count++;
+        } catch (_) {
+          // 중간에 접근 권한이 변경된 항목은 후보로 추가하지 않는다.
+        }
       }
       selected.clear();
+      if (count == 0) Get.snackbar('SwipeClean', 'staleCandidates'.tr);
     } catch (_) {
       Get.snackbar('SwipeClean', 'error'.tr);
     } finally {
@@ -218,12 +252,22 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         await load();
       }
     }
+    if (mounted && count > 0) {
+      await Get.to(() => Scaffold(
+        appBar: AppBar(title: Text('trash'.tr)),
+        body: const SafeArea(child: TrashPage()),
+      ));
+    }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.kind.tr)),
-    body: SafeArea(
+    body: Obx(() {
+      if (!c.ready.value || !c.permission.value.hasAccess) {
+        return Center(child: Text('permission'.tr));
+      }
+      return SafeArea(
       child: Column(
         children: [
           Padding(
@@ -342,7 +386,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
           ),
           if (more)
             TextButton(
-              onPressed: () => load(append: true),
+              onPressed: fetching || saving ? null : () => load(append: true),
               child: Text('more'.tr),
             ),
           if (!grouped)
@@ -355,6 +399,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
             ),
         ],
       ),
-    ),
+    );
+    }),
   );
 }

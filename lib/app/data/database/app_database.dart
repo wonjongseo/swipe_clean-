@@ -7,10 +7,17 @@ class AppDatabase {
   static Future<AppDatabase> open({String? path}) async => AppDatabase(
     await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'swipe_clean.db'),
-      version: 3,
+      version: 4,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _addPagingIndexes(db);
         if (oldVersion < 3) await _addAnalysis(db);
+        if (oldVersion < 4) {
+          await _addAlbumMembership(db);
+          // 구버전 스크린샷/원본 분석 결과만 새 알고리즘으로 재생성한다.
+          await db.delete('analysis_members');
+          await db.delete('analysis_groups');
+          await db.delete('analysis_features');
+        }
       },
       onCreate: (db, version) async {
         await db.execute(
@@ -36,9 +43,28 @@ class AppDatabase {
         );
         await _addPagingIndexes(db);
         await _addAnalysis(db);
+        await _addAlbumMembership(db);
       },
     ),
   );
+  static Future<void> _addAlbumMembership(Database db) async {
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS album_members(album_id TEXT NOT NULL, asset_id TEXT NOT NULL, PRIMARY KEY(album_id,asset_id))',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS album_asset ON album_members(asset_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS analysis_member_asset ON analysis_members(asset_id)',
+    );
+    final columns = await db.rawQuery('PRAGMA table_info(media_assets)');
+    if (!columns.any((column) => column['name'] == 'deleted_missing')) {
+      await db.execute(
+        'ALTER TABLE media_assets ADD COLUMN deleted_missing INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+  }
+
   static Future<void> _addPagingIndexes(Database db) async {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS media_review_page ON media_assets(visible, state, created DESC, id)',

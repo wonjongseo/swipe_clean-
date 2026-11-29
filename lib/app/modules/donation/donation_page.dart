@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/clean_ui.dart';
 import 'package:get/get.dart';
 import '../../core/services/purchase/donation_service.dart';
 
@@ -16,15 +17,16 @@ class DonationPage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Icon(Icons.volunteer_activism_outlined, size: 72),
-            const SizedBox(height: 16),
-            Text(
-              'donationDescription'.tr,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            CleanPanel(child: Column(children: [
+              const CleanIcon(Icons.volunteer_activism_outlined, size: 72),
+              const SizedBox(height: 16),
+              Text('donationDescription'.tr, textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium),
+            ])),
             const SizedBox(height: 24),
-            if (products.isEmpty)
+            if (service.loading.value)
+              const Center(child: CircularProgressIndicator())
+            else if (products.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: Text(_message(service.message.value))),
@@ -35,10 +37,14 @@ class DonationPage extends StatelessWidget {
                   leading: const Icon(Icons.favorite_outline),
                   title: Text(product.title),
                   subtitle: Text(product.description),
-                  trailing: Text(product.price),
+                  trailing: service.purchasedIds.contains(product.id)
+                      ? const Icon(Icons.check_circle_outline)
+                      : service.pendingIds.contains(product.id)
+                      ? const Icon(Icons.schedule)
+                      : Text(product.price),
                   onTap:
                       service.busy.value ||
-                          service.purchasedIds.contains(product.id)
+                          service.purchasedIds.contains(product.id) || service.pendingIds.contains(product.id)
                       ? null
                       : () => service.donate(product),
                 ),
@@ -54,8 +60,12 @@ class DonationPage extends StatelessWidget {
                 ),
               ),
             TextButton(
-              onPressed: service.busy.value ? null : service.restore,
+              onPressed: service.busy.value || !service.hasConfiguredProducts ? null : service.restore,
               child: Text('donationRestore'.tr),
+            ),
+            TextButton(
+              onPressed: service.busy.value || service.loading.value ? null : service.loadProducts,
+              child: Text('retry'.tr),
             ),
             const SizedBox(height: 12),
             Text(

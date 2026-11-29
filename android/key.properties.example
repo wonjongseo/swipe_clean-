@@ -1,0 +1,5 @@
+# key.properties로 복사하고 실제 업로드 키 설정을 입력한다. Git에 올리지 않는다.
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=
+keyAlias=
+keyPassword=

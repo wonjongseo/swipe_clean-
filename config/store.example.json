@@ -1,5 +1,6 @@
 {
-  "ADMOB_APP_ID": "",
+  "ADMOB_APP_ID_ANDROID": "",
+  "ADMOB_APP_ID_IOS": "",
   "ADMOB_BANNER_ANDROID": "",
   "ADMOB_BANNER_IOS": "",
   "DONATION_SMALL_ID": "com.example.swipeclean.support.small",

@@ -32,3 +32,6 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# 실제 광고 설정은 로컬에서 관리한다.
+Flutter/AdMob.xcconfig

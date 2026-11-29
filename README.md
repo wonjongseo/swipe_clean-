@@ -41,7 +41,61 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 
 ## 검증 및 남은 출시 작업
 
-현재 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build를 통과했습니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.
+이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.
 
 App Store Connect와 Play Console에 후원 상품을 각각 비소모성(non-consumable) 상품으로 등록하고 ID를 맞춰야 합니다. 상품 가격은 스토어에서 관리합니다. 실제 광고 ID 설정, 기기별 미디어 권한과 삭제 확인, 지역 광고 동의, 정식 개인정보 정책/이용약관, Release 서명 및 스토어 심사도 필요합니다.
 # swipe_clean-
+
+## Phase 1~4 보완 이후 출시
+
+DB v4로 기존 정리 분류, 즐겨찾기, 이력 및 설정을 보존합니다. 기존 분석 캐시는 알고리즘 변경으로 한 번 재생성됩니다. 앨범은 시작 시 전체 ID를 페이지로 준비하며 현재 시점의 앨범 스냅샷을 사용합니다. 복귀 시 전체 메타데이터 스캔은 남아 있고, 변경 데이터만 DB에 반영합니다.
+
+```sh
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+flutter build apk --debug
+# macOS에서:
+flutter build ios --simulator
+```
+
+출시 준비는 [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)를 확인하세요.
+`config/store.example.json`을 `config/store.local.json`으로 복사해 실제 앱/배너/상품 ID를 입력한 후:
+
+```sh
+python3 tool/check_release.py
+# Android: 실제 광고 앱 ID를 환경변수로 설정하고 key.properties를 작성한 뒤
+export ORG_GRADLE_PROJECT_ADMOB_APP_ID=실제_Android_광고_앱_ID
+flutter build appbundle --dart-define-from-file=config/store.local.json
+# iOS: macOS/Xcode의 실제 Signing/Team 및 AdMob.xcconfig 설정 후
+flutter build ipa --dart-define-from-file=config/store.local.json
+```
+
+Android Release는 실제 키 설정이 없으면 디버그 키로 서명하지 않습니다.
+Android 스크린샷 검사는 파일명/경로 휴리스틱으로 완전하지 않습니다. 정확 중복은 iOS 복수 리소스 사진을 건너뜁니다. CPU Isolate는 중단 가능하지만 OS의 일부 요청은 완료 콜백까지 대기할 수 있습니다. 임시 파일 청소와 실제 기기 성능/권한/삭제, 결제 및 광고 동의 검증은 별도 기기에서 수행하세요.
+
+## 스와이프 터치 반응 개선
+
+- 좌우 분류 거리를 화면 폭의 10% (30~42dp)로 낮추고, 짧은 빠른 플릭을 인식한다. 위쪽 즐겨찾기는 64dp 이상으로 구분한다.
+- 카드의 터치 슬롭을 줄이고 이동/회전만 프레임별 갱신한다. 다음 이미지를 카드 뒤에 표시하며 판정 후 90ms 이동, 미판정 시 125ms 복귀한다.
+- 기존 분류 안전성과 DB 저장 흐름은 유지한다. 사진 삭제는 사용자 확인 후에만 가능하다.
+- 이 패치는 Python 구문 및 소스 적용을 확인했다. Flutter SDK가 없는 환경에서 dart format, flutter analyze/test 및 실기기 빌드는 재실행하지 못했다. 실제 기기에서 감도를 확인한다.
+
+## 화면 중앙선 기준 스와이프
+
+- 앞선 감도 개선의 각도 및 속도 판정을 화면 중앙선 기준으로 대체한다. 가로로 10dp 이상 움직인 뒤 손을 떼면 화면의 왼쪽 절반은 삭제 후보, 오른쪽 절반은 보존으로 처리한다. 세로 이동량은 제한하지 않는다. 화면 중앙선에서 정확히 놓거나 가로 이동이 부족하면 취소한다.
+- 위로 스와이프하는 즐겨찾기 판정은 없애고 기존 별 버튼을 유지한다. 화면 중앙선 판정의 미리보기와 최종 결과를 일치시킨다.
+- 실제 삭제는 별도 사용자 확인으로만 가능하며 DB 분류 흐름을 유지한다.
+- Python 구문 및 패치 적용은 검증했다. 환경에 Flutter SDK가 없어 dart format, flutter analyze/test 및 실기기 빌드는 실행하지 못했다. 실제 기기에서 감도를 확인한다.
+
+## SwipeClean UI/UX 디자인 개편
+
+- 에메랄드/아이보리 디자인 시스템과 다크 모드, 공통 패널, 버튼 및 탐색 스타일을 사용한다.
+- 홈에 정리 진행률, 남은 항목 수, 시작/이어서 진행 버튼, 사진·동영상·보관·삭제 후보 현황을 배치했다. 기기 저장 공간과 삭제 후보는 별도로 표시한다.
+- 월별/앨범별 사진 정리 화면은 대표 이미지와 진행률을 표시하고 월 목록을 지연 생성한다.
+- 스와이프 화면은 여백을 줄여 사진 크기를 확보하고 날짜·해상도·용량 정보와 좌우 분류 버튼을 구분한다. 이전 화면 중앙선 판정 코드와 DB 분류 흐름은 변경하지 않는다.
+- 삭제 후보에서 선택한 항목을 체크·테두리로 구분한다. 실제 삭제는 기존 확인 다이얼로그 및 OS 삭제 API를 통한다.
+- 설정을 그룹으로 구분하고 분석, 후원, 통계, 원본 미리보기의 시각적 스타일을 통일한다. 한국어/일본어/영어 및 테마 설정을 유지한다.
+- 별도 패키지, 원격 이미지, 서버, 광고 추가, 원본 사진 다운로드를 도입하지 않는다.
+- Python 패치 적용/재실행 및 소스 구조 검사는 실행했다. 환경에 Flutter/Dart SDK가 없어 dart format, flutter analyze, flutter test, iOS/Android 빌드 및 실제 화면 렌더링은 실행하지 못했다. 로컬 환경에서 --verify와 실제 기기 테스트를 실행한다.

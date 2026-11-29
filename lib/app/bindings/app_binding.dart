@@ -13,7 +13,7 @@ class AppBinding extends Bindings {
   void dependencies() {
     Get.put(repository);
     Get.put(BannerAdService());
-    Get.put(DonationService());
+    Get.put(DonationService(repository));
     Get.put(LocalAnalysisService(repository));
     Get.lazyPut(
       () => LibraryController(
