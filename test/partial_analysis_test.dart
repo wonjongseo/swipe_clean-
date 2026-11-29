@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:swipe_clean/app/core/services/analysis/analysis_queries.dart';
@@ -12,9 +13,10 @@ class _FakeAnalysis extends LocalAnalysisService {
   int? stopAt;
   bool backgroundStop = false;
   bool stopInExact = false;
+  bool access = true;
 
   @override
-  Future<bool> hasAnalysisAccess() async => true;
+  Future<bool> hasAnalysisAccess() async => access;
 
   @override
   Future<void> analyzeOne(Map<String, Object?> row) async {
@@ -27,7 +29,7 @@ class _FakeAnalysis extends LocalAnalysisService {
     inspected.add(id);
     if (inspected.length == stopAt) {
       if (backgroundStop) {
-        cancel();
+        didChangeAppLifecycleState(AppLifecycleState.paused);
       } else {
         stopAndPublish();
       }
@@ -51,8 +53,17 @@ void main() {
   late AppDatabase database;
   late _FakeAnalysis service;
   late AnalysisQueries queries;
+  late List<bool> screenFlags;
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   setUp(() async {
+    screenFlags = [];
+    messenger.setMockMethodCallHandler(LocalAnalysisService.channel, (call) async {
+      if (call.method == 'setAnalysisAwake') {
+        screenFlags.add((call.arguments as Map)['enabled'] as bool);
+      }
+      return null;
+    });
     database = await AppDatabase.open(path: inMemoryDatabasePath);
     service = _FakeAnalysis(CleanupRepository(database));
     queries = AnalysisQueries(database.db);
@@ -63,7 +74,10 @@ void main() {
       });
     }
   });
-  tearDown(() async => database.db.close());
+  tearDown(() async {
+    messenger.setMockMethodCallHandler(LocalAnalysisService.channel, null);
+    await database.db.close();
+  });
 
   test('수동 중단은 저장된 사진의 유사 그룹을 공개하고 다음 실행에서 캐시를 재사용한다', () async {
     service.stopAt = 2;
@@ -71,8 +85,12 @@ void main() {
     expect(service.inspected, ['a', 'b']);
     expect(service.running.value, isFalse);
     expect(service.message.value, 'analysisPartialDone');
+    expect(screenFlags, [true, false]);
+    expect(service.keepingScreenOn.value, isFalse);
     final partial = await queries.summary();
     expect(partial['analyzed'], 2);
+    expect((await queries.items('analyzedItems')).map((r) => r['id']).toSet(),
+      {'a', 'b'});
     expect(partial['total'], 4);
     expect(partial['similar'], 1);
     expect(partial['duplicate'], 0);
@@ -92,6 +110,9 @@ void main() {
     service.backgroundStop = true;
     await service.run();
     expect(service.message.value, 'analysisPaused');
+    expect(screenFlags.first, isTrue);
+    expect(screenFlags.skip(1), everyElement(isFalse));
+    expect(service.keepingScreenOn.value, isFalse);
     expect((await queries.summary())['analyzed'], 2);
     expect(await queries.groups('similar'), isEmpty);
   });
@@ -105,6 +126,21 @@ void main() {
     expect((await queries.summary())['duplicate'], 1);
   });
 
+  test('완료·권한 오류·재그룹에서도 화면 유지 설정을 원래대로 돌린다', () async {
+    await service.run();
+    expect(screenFlags, [true, false]);
+    expect(service.keepingScreenOn.value, isFalse);
+    screenFlags.clear();
+    await service.regroup();
+    expect(screenFlags, [true, false]);
+    screenFlags.clear();
+    service.access = false;
+    await service.run();
+    expect(service.message.value, 'error');
+    expect(screenFlags, [true, false]);
+    expect(service.keepingScreenOn.value, isFalse);
+  });
+
   test('현재 수정 버전과 접근 가능한 사진만 결과 건수에 반영한다', () async {
     service.stopAt = 2;
     await service.run();
@@ -114,6 +150,7 @@ void main() {
       where: 'id=?', whereArgs: ['b']);
     final current = await queries.summary();
     expect(current['analyzed'], 0);
+    expect(await queries.items('analyzedItems'), isEmpty);
     expect(current['total'], 3);
     expect(current['similar'], 0);
     expect(current['blurry'], 0);

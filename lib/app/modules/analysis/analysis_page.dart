@@ -33,6 +33,13 @@ class _AnalysisPageState extends State<AnalysisPage> {
     return _summary!;
   }
 
+  Future<void> _openResults(String kind) async {
+    // 종류/그룹별 화면이 같은 위젯 타입이더라도 각각 Navigator 스택에 추가한다.
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => AnalysisResultsPage(kind: kind)),
+    );
+  }
+
   Widget _resultList(Map<String, Object?> summary) {
     int count(String key) => (summary[key] as num? ?? 0).toInt();
     final analyzed = count('analyzed');
@@ -42,11 +49,16 @@ class _AnalysisPageState extends State<AnalysisPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CleanSectionTitle('analysisResults'.tr),
-        CleanPanel(child: Column(
+        CleanPanel(
+          onTap: () => _openResults('analyzedItems'),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${'analyzedItems'.tr} $analyzed / $total',
-              style: theme.textTheme.titleMedium),
+            Row(children: [
+              Expanded(child: Text('${'analyzedItems'.tr} $analyzed / $total',
+                style: theme.textTheme.titleMedium)),
+              const Icon(Icons.chevron_right),
+            ]),
             const SizedBox(height: 8),
             CleanProgress(value: total == 0 ? 0.0 : analyzed / total),
             if (analyzed < total) ...[
@@ -55,6 +67,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
             ],
           ],
         )),
+        const SizedBox(height: 12),
+        Text('analysisOpenResults'.tr, style: theme.textTheme.bodySmall),
         const SizedBox(height: 8),
         for (final kind in [
           'duplicate', 'similar', 'blurry', 'screenshots',
@@ -62,6 +76,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         ])
           Card(
             child: ListTile(
+              key: ValueKey('analysis-result-$kind'),
               leading: CleanIcon(switch (kind) {
                 'duplicate' => Icons.copy_outlined,
                 'similar' => Icons.collections_outlined,
@@ -76,7 +91,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   style: theme.textTheme.bodyMedium),
                 const Icon(Icons.chevron_right),
               ]),
-              onTap: () => Get.to(() => AnalysisResultsPage(kind: kind)),
+              onTap: () => _openResults(kind),
             ),
           ),
       ],
@@ -111,6 +126,13 @@ class _AnalysisPageState extends State<AnalysisPage> {
               children: [
                 if (a.running.value) ...[
                   Text(a.phase.value.tr),
+                  if (a.keepingScreenOn.value)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text('analysisScreenOn'.tr,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall),
+                    ),
                   LinearProgressIndicator(
                     value: a.publishingPartial.value ? null : a.progress.value,
                   ),
@@ -248,6 +270,8 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   List<Map<String, Object?>> rows = [];
   final selected = <String>{};
   bool loading = true, more = true, saving = false, fetching = false;
+  bool loadFailed = false;
+  final scroll = ScrollController();
   int _loadGeneration = 0;
   late final queries = AnalysisQueries(a.repository.db);
   bool get grouped =>
@@ -256,6 +280,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   @override
   void initState() {
     super.initState();
+    scroll.addListener(_loadNearEnd);
     worker = ever(c.revision, (_) {
       if (!saving) load();
     });
@@ -265,13 +290,27 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   @override
   void dispose() {
     worker.dispose();
+    scroll.dispose();
     super.dispose();
   }
 
+  void _loadNearEnd() {
+    if (scroll.hasClients && scroll.position.extentAfter < 400 &&
+        more && !loading && !fetching && !saving && !loadFailed) {
+      load(append: true);
+    }
+  }
+
   Future<void> load({bool append = false}) async {
-    if (append && (fetching || saving)) return;
+    if (append && (fetching || saving || !more)) return;
     final generation = ++_loadGeneration;
-    if (mounted) setState(() => fetching = true);
+    if (mounted) {
+      setState(() {
+        fetching = true;
+        loadFailed = false;
+        if (!append) loading = true;
+      });
+    }
     try {
       final offset = append ? rows.length : 0;
       final result = grouped
@@ -285,12 +324,20 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
           rows = append ? [...rows, ...result] : result;
           more = result.length == 60;
           loading = false;
-          selected.removeWhere((id) => !rows.any((r) => r['id'] == id));
+          final loadedIds = rows.map((row) => row['id']).toSet();
+          selected.removeWhere((id) => !loadedIds.contains(id));
         });
       }
     } catch (_) {
       if (mounted && generation == _loadGeneration) {
-        Get.snackbar('SwipeClean', 'loadError'.tr);
+        setState(() {
+          loadFailed = true;
+          if (!append) {
+            rows = [];
+            selected.clear();
+            more = false;
+          }
+        });
       }
     } finally {
       if (mounted && generation == _loadGeneration) {
@@ -305,11 +352,13 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   Future<void> compare() async {
     if (saving || fetching || rows.length < 2 || widget.group == null) return;
     final revision = c.revision.value;
-    final chosen = await Get.to<String>(() => ComparePage(
-      items: rows.map(MediaRecord.new).toList(),
-      recommended: rows.first['recommended'] as String?,
-      revision: revision,
-    ));
+    final chosen = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => ComparePage(
+        items: rows.map(MediaRecord.new).toList(),
+        recommended: rows.first['recommended'] as String?,
+        revision: revision,
+      )),
+    );
     if (!mounted || chosen == null || revision != c.revision.value) return;
     if (rows.any((row) => row['id'] == chosen)) {
       setState(() => selected.add(chosen));
@@ -317,7 +366,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   }
 
   Future<void> addCandidates() async {
-    if (saving || !c.ready.value || !c.permission.value.hasAccess || a.running.value) return;
+    if (saving || fetching || loadFailed || !c.ready.value || !c.permission.value.hasAccess || a.running.value) return;
     setState(() => saving = true);
     var count = 0;
     try {
@@ -348,11 +397,134 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       }
     }
     if (mounted && count > 0) {
-      await Get.to(() => Scaffold(
-        appBar: AppBar(title: Text('trash'.tr)),
-        body: const SafeArea(child: TrashPage()),
-      ));
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => Scaffold(
+          appBar: AppBar(title: Text('trash'.tr)),
+          body: const SafeArea(child: TrashPage()),
+        )),
+      );
     }
+  }
+
+  Future<void> _openGroup(int group) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AnalysisResultsPage(kind: widget.kind, group: group),
+      ),
+    );
+  }
+
+  Future<void> _openPreview(String id) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => PreviewPage(id)),
+    );
+  }
+
+  Widget _groupTile(Map<String, Object?> row) {
+    final group = row['id'] as int;
+    return Card(
+      child: ListTile(
+        key: ValueKey('analysis-group-$group'),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            width: 64,
+            height: 64,
+            child: MediaThumbnail(row['recommended'] as String),
+          ),
+        ),
+        title: Text('${widget.kind.tr} · ${row['total']} ${'analysisItems'.tr}'),
+        subtitle: Text('analysisOpenGroup'.tr),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _openGroup(group),
+      ),
+    );
+  }
+
+  Widget _photoTile(Map<String, Object?> row, bool canSelect) {
+    final id = row['id'] as String;
+    final checked = selected.contains(id);
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: checked ? colors.primary : colors.outlineVariant,
+          width: checked ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                InkWell(
+                  key: ValueKey('analysis-preview-$id'),
+                  onTap: saving ? null : () => _openPreview(id),
+                  child: MediaThumbnail(id),
+                ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Material(
+                    color: colors.surface,
+                    shape: const CircleBorder(),
+                    child: Checkbox(
+                      key: ValueKey('analysis-select-$id'),
+                      value: checked,
+                      onChanged: canSelect
+                          ? (value) => setState(() {
+                              if (value == true) {
+                                selected.add(id);
+                              } else {
+                                selected.remove(id);
+                              }
+                            })
+                          : null,
+                    ),
+                  ),
+                ),
+                if (id == row['recommended'])
+                  Positioned(
+                    top: 8, left: 8,
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text('recommended'.tr,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colors.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Expanded(child: Text((row['state'] as String).tr,
+                  maxLines: 1, overflow: TextOverflow.ellipsis)),
+                IconButton(
+                  tooltip: 'preview'.tr,
+                  onPressed: saving ? null : () => _openPreview(id),
+                  icon: const Icon(Icons.open_in_full, size: 18),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -362,145 +534,97 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       if (!c.ready.value || !c.permission.value.hasAccess) {
         return Center(child: Text('permission'.tr));
       }
+      final analyzing = a.running.value;
+      final canSelect = !saving && !fetching && !loadFailed && !analyzing;
       return SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text('analysisNotice'.tr),
-          ),
-          if (!grouped)
-            Wrap(
-              children: [
-                if (widget.group != null)
-                  OutlinedButton.icon(
-                    onPressed: saving || fetching || rows.length < 2 ? null : compare,
-                    icon: const Icon(Icons.compare_outlined),
-                    label: Text('comparePhotos'.tr),
-                  ),
-                TextButton(
-                  onPressed: saving
-                      ? null
-                      : () => setState(
-                          () => selected.addAll(
-                            rows
-                                .where(
-                                  (r) =>
-                                      r['id'] != r['recommended'] &&
-                                      r['state'] == 'unreviewed' && r['favorite'] != 1,
-                                )
-                                .map((r) => r['id'] as String),
-                          ),
-                        ),
-                  child: Text('selectExtras'.tr),
-                ),
-                TextButton(
-                  onPressed: saving ? null : () => setState(selected.clear),
-                  child: Text('clear'.tr),
-                ),
-              ],
-            ),
-          Expanded(
-            child: loading
-                ? const Center(child: CircularProgressIndicator())
-                : rows.isEmpty
-                ? Center(child: Text('empty'.tr))
-                : grouped
-                ? ListView.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (context, i) {
-                      final row = rows[i];
-                      return ListTile(
-                        leading: SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: MediaThumbnail(row['recommended'] as String),
-                        ),
-                        title: Text('${widget.kind.tr} · ${row['total']}'),
-                        subtitle: Text('recommended'.tr),
-                        onTap: () => Get.to(
-                          () => AnalysisResultsPage(
-                            kind: widget.kind,
-                            group: row['id'] as int,
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                : GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 180,
-                          childAspectRatio: .8,
-                        ),
-                    itemCount: rows.length,
-                    itemBuilder: (context, i) {
-                      final row = rows[i];
-                      final id = row['id'] as String;
-                      return Card(
-                        child: InkWell(
-                          onTap: saving
-                              ? null
-                              : () => setState(
-                                  () => selected.contains(id)
-                                      ? selected.remove(id)
-                                      : selected.add(id),
-                                ),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    MediaThumbnail(id),
-                                    Align(
-                                      alignment: Alignment.topRight,
-                                      child: Icon(
-                                        selected.contains(id)
-                                            ? Icons.check_circle
-                                            : Icons.radio_button_unchecked,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    if (id == row['recommended'])
-                                      Align(
-                                        alignment: Alignment.topLeft,
-                                        child: Chip(
-                                          label: Text('recommended'.tr),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Text((row['state'] as String).tr),
-                              IconButton(
-                                tooltip: 'preview'.tr,
-                                onPressed: () => Get.to(() => PreviewPage(id)),
-                                icon: const Icon(Icons.zoom_in),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          if (more)
-            TextButton(
-              onPressed: fetching || saving ? null : () => load(append: true),
-              child: Text('more'.tr),
-            ),
-          if (!grouped)
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.all(12),
-              child: FilledButton(
-                onPressed: saving || selected.isEmpty ? null : addCandidates,
-                child: Text('${'addCandidates'.tr} (${selected.length})'),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Text(
+                (grouped ? 'analysisOpenGroup' : 'analysisPreviewHint').tr,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
-        ],
-      ),
-    );
+            if (!grouped && rows.isNotEmpty)
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  if (widget.group != null)
+                    OutlinedButton.icon(
+                      onPressed: canSelect && rows.length >= 2 ? compare : null,
+                      icon: const Icon(Icons.compare_outlined),
+                      label: Text('comparePhotos'.tr),
+                    ),
+                  TextButton(
+                    onPressed: canSelect
+                        ? () => setState(() => selected.addAll(
+                            rows.where((r) =>
+                              r['id'] != r['recommended'] &&
+                              r['state'] == 'unreviewed' && r['favorite'] != 1,
+                            ).map((r) => r['id'] as String),
+                          ))
+                        : null,
+                    child: Text((widget.group == null
+                        ? 'analysisSelectLoaded' : 'selectExtras').tr),
+                  ),
+                  TextButton(
+                    onPressed: saving ? null : () => setState(selected.clear),
+                    child: Text('clear'.tr),
+                  ),
+                ],
+              ),
+            Expanded(
+              child: loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : rows.isEmpty
+                  ? CleanEmptyState(
+                      icon: loadFailed ? Icons.error_outline : Icons.photo_library_outlined,
+                      title: (loadFailed ? 'loadError' : 'empty').tr,
+                      action: loadFailed ? TextButton(
+                        onPressed: () => load(),
+                        child: Text('retry'.tr),
+                      ) : null,
+                    )
+                  : grouped
+                  ? ListView.builder(
+                      controller: scroll,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => _groupTile(rows[i]),
+                    )
+                  : GridView.builder(
+                      controller: scroll,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 180,
+                        childAspectRatio: .8,
+                      ),
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => _photoTile(rows[i], canSelect),
+                    ),
+            ),
+            if (fetching && !loading)
+              const LinearProgressIndicator(),
+            if (rows.isNotEmpty && more)
+              TextButton(
+                onPressed: fetching || saving ? null : () => load(append: true),
+                child: Text((loadFailed ? 'retry' : 'more').tr),
+              ),
+            if (!grouped && rows.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: canSelect && selected.isNotEmpty ? addCandidates : null,
+                    child: Text('${'addCandidates'.tr} (${selected.length})'),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
     }),
   );
 }

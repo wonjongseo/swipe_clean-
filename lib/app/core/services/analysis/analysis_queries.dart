@@ -84,6 +84,8 @@ class AnalysisQueries {
     final args = <Object?>[];
     var condition = '1=1';
     switch (kind) {
+      case 'analyzedItems':
+        condition = 'a.version=2';
       case 'blurry':
         condition = 'm.type=1 AND a.sharpness<?';
         args.add(blurThreshold);

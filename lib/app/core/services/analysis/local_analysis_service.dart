@@ -36,6 +36,7 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
   final CleanupRepository repository;
   final running = false.obs, stopping = false.obs;
   final publishingPartial = false.obs;
+  final keepingScreenOn = false.obs;
   bool _scanActive = false;
   bool _publishPartial = false;
   final progress = 0.0.obs, processed = 0.obs, skipped = 0.obs, total = 0.obs;
@@ -74,7 +75,24 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
   }
 
   // 백그라운드/종료 시에는 결과 생성도 즉시 중단한다.
-  void cancel() => _cancelWork(publishPartial: false);
+  void cancel() {
+    if (!running.value) return;
+    _cancelWork(publishPartial: false);
+    unawaited(_setAnalysisAwake(false));
+  }
+
+  /// 네이티브 화면 유지에는 추가 권한이나 백그라운드 실행 권한이 필요 없다.
+  Future<void> _setAnalysisAwake(bool enabled) async {
+    if (!enabled) keepingScreenOn.value = false;
+    try {
+      await channel.invokeMethod<void>('setAnalysisAwake', {
+        'enabled': enabled,
+      }).timeout(const Duration(seconds: 2));
+      if (enabled && !_cancel) keepingScreenOn.value = true;
+    } catch (_) {
+      // 미지원 플랫폼/종료 중인 엔진에서도 분석 자체는 계속한다.
+    }
+  }
 
   void _cancelWork({required bool publishPartial}) {
     if (!running.value) return;
@@ -171,7 +189,8 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     progress.value = 0;
   }
 
-  void _finish() {
+  Future<void> _finish() async {
+    await _setAnalysisAwake(false);
     if (_cancel) message.value = 'analysisPaused';
     _scanActive = false;
     _publishPartial = false;
@@ -194,6 +213,8 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     _begin();
     _scanActive = true;
     try {
+      await _setAnalysisAwake(true);
+      if (_cancel && !_publishPartial) return;
       if (!await hasAnalysisAccess()) throw StateError('permission');
       final count = Sqflite.firstIntValue(await repository.db.rawQuery(
         'SELECT COUNT(*) FROM media_assets WHERE visible=1',
@@ -243,7 +264,7 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     } catch (_) {
       if (!_cancel) message.value = 'error';
     } finally {
-      _finish();
+      await _finish();
     }
   }
 
@@ -366,12 +387,14 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     if (running.value) return;
     _begin();
     try {
+      await _setAnalysisAwake(true);
+      if (_cancel) return;
       await _regroup();
       if (!_cancel) message.value = 'analysisDone';
     } catch (_) {
       if (!_cancel) message.value = 'error';
     } finally {
-      _finish();
+      await _finish();
     }
   }
 

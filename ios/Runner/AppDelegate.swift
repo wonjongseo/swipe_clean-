@@ -54,6 +54,12 @@ private final class AnalysisCopy {
     return token <= cancelledThrough
   }
 
+  // 화면 유지 플래그는 백그라운드 진입 시에도 반드시 해제한다.
+  override func applicationDidEnterBackground(_ application: UIApplication) {
+    application.isIdleTimerDisabled = false
+    super.applicationDidEnterBackground(application)
+  }
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -65,6 +71,12 @@ private final class AnalysisCopy {
     if let controller = window?.rootViewController as? FlutterViewController {
       FlutterMethodChannel(name: "swipe_clean/device", binaryMessenger: controller.binaryMessenger)
         .setMethodCallHandler { call, result in
+          if call.method == "setAnalysisAwake" {
+            let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
+            UIApplication.shared.isIdleTimerDisabled = enabled && UIApplication.shared.applicationState != .background
+            result(nil)
+            return
+          }
           if call.method == "cancelAnalysis" {
             if let args = call.arguments as? [String: Any], let token = (args["token"] as? NSNumber)?.int64Value {
               self.cancelledThrough = max(self.cancelledThrough, token)

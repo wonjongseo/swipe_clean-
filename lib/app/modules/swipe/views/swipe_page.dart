@@ -10,6 +10,9 @@ import '../../../data/models/media_order.dart';
 import '../../home/controllers/library_controller.dart';
 import '../../../widgets/media_thumbnail.dart';
 import 'preview_page.dart';
+import 'review_history_page.dart';
+import 'review_preview_page.dart';
+import '../widgets/review_filmstrip.dart';
 import '../widgets/swipe_gesture_card.dart';
 
 class SwipePage extends StatefulWidget {
@@ -36,7 +39,25 @@ class _SwipePageState extends State<SwipePage> {
   bool needsReload = false;
   bool loadFailed = false;
   bool _reloading = false;
-  bool get _canReview => !saving && !loading && !loadFailed;
+  bool _browsing = false;
+  bool _filmstripOpen = false;
+  bool _recentLoading = false;
+  bool _recentFailed = false;
+  int _recentGeneration = 0;
+  static const _recentLimit = 6;
+  List<MediaRecord> _recent = [];
+  bool get _canReview => !saving && !loading && !loadFailed && !_browsing;
+
+  // 과거 목록은 최근 결정 순으로 저장하고 화면에는 오래된 항목부터 표시한다.
+  // 현재 카드 및 이미 불러온 다음 두 장은 DB 추가 조회 없이 연결한다.
+  List<MediaRecord> get _filmstripRecords {
+    final visibleQueue = items.take(3).toList();
+    final queueIds = visibleQueue.map((item) => item.id).toSet();
+    return [
+      ..._recent.where((item) => !queueIds.contains(item.id)).toList().reversed,
+      ...visibleQueue,
+    ];
+  }
   MediaScope get scope => MediaScope(
     month: widget.month, type: widget.type, albumId: widget.albumId,
   );
@@ -50,7 +71,9 @@ class _SwipePageState extends State<SwipePage> {
     revisionWorker = ever(c.revision, (_) {
       // 드래그 중 비동기 갱신으로 카드가 바뀌지 않게 다음 동작 전에 반영한다.
       needsReload = true;
-      if (!saving && !loading && !_gestureActive) unawaited(reload());
+      if (!saving && !loading && !_gestureActive && !_browsing && !measuring) {
+        unawaited(reload());
+      }
     });
     reload();
   }
@@ -82,15 +105,90 @@ class _SwipePageState extends State<SwipePage> {
         needsReload = c.revision.value != revision;
       });
       unawaited(preload(result.skip(1).take(2).map((a) => a.id).toList()));
+      if (_filmstripOpen) unawaited(_loadRecent());
     } catch (_) {
       if (mounted) setState(() => loadFailed = true);
     } finally {
       _reloading = false;
       if (mounted) {
         setState(() => loading = false);
-        if (needsReload && !loadFailed && !saving) unawaited(reload());
+        if (needsReload && !loadFailed && !saving && !_browsing) unawaited(reload());
       }
     }
+  }
+
+  Future<void> _loadRecent() async {
+    if (!mounted || !_filmstripOpen) return;
+    final generation = ++_recentGeneration;
+    setState(() {
+      _recentLoading = true;
+      _recentFailed = false;
+      _recent = [];
+    });
+    try {
+      final rows = await c.repository.reviewedRecords(scope: scope, limit: _recentLimit);
+      if (!mounted || generation != _recentGeneration) return;
+      setState(() {
+        final currentIds = items.map((item) => item.id).toSet();
+        _recent = rows.where((item) => !currentIds.contains(item.id)).toList();
+      });
+    } catch (_) {
+      if (mounted && generation == _recentGeneration) {
+        setState(() {
+          _recentFailed = true;
+          _recent = [];
+        });
+      }
+    } finally {
+      if (mounted && generation == _recentGeneration) {
+        setState(() => _recentLoading = false);
+      }
+    }
+  }
+
+  void _toggleFilmstrip() {
+    if (!_canReview || _gestureActive || measuring) return;
+    setState(() {
+      _filmstripOpen = !_filmstripOpen;
+      if (!_filmstripOpen) {
+        _recentGeneration++;
+        _recentLoading = false;
+        _recent = [];
+      }
+    });
+    if (_filmstripOpen) {
+      // 다음 카드가 페이지 끝에 있으면 현재 카드를 포함해 다음 큐를 준비한다.
+      if (items.isNotEmpty && items.length < 3 && remaining > items.length) {
+        unawaited(reload());
+      } else {
+        unawaited(_loadRecent());
+      }
+    }
+  }
+
+  Future<void> _openBrowser(Widget Function() page) async {
+    if (!_canReview || _gestureActive || measuring ||
+        !c.ready.value || !c.permission.value.hasAccess) return;
+    setState(() => _browsing = true);
+    try {
+      await Get.to(page);
+    } finally {
+      if (mounted) {
+        setState(() => _browsing = false);
+        // 미리보기만 했다면 원래 큐와 위치를 그대로 유지한다.
+        // 이전 결정을 바꿨다면 기존 범위·순서 그대로 재검증한다.
+        if (needsReload) await reload();
+      }
+    }
+  }
+
+  void _previewFromStrip(MediaRecord item) {
+    final records = _filmstripRecords;
+    final index = records.indexWhere((a) => a.id == item.id);
+    if (index < 0) return;
+    unawaited(_openBrowser(() => ReviewPreviewPage(
+      records: records, initialIndex: index, scope: scope,
+    )));
   }
 
   Future<void> preload(List<String> ids) async {
@@ -112,7 +210,7 @@ class _SwipePageState extends State<SwipePage> {
   void _onInteractionChanged(bool active) {
     if (!mounted || _gestureActive == active) return;
     setState(() => _gestureActive = active);
-    if (!active && needsReload && !saving && !loading) {
+    if (!active && needsReload && !saving && !loading && !_browsing) {
       unawaited(reload());
     }
   }
@@ -139,18 +237,36 @@ class _SwipePageState extends State<SwipePage> {
     try {
       final externalChange = needsReload;
       final previousRevision = c.revision.value;
-      await c.decide(items.first, state, favorite: favorite);
+      final decided = items.first;
+      await c.decide(decided, state, favorite: favorite);
       needsReload = externalChange || c.revision.value != previousRevision + 1;
       // 준비된 카드 목록을 소비하므로 다음 사진마다 60개를 다시 읽지 않는다.
       if (mounted) {
         setState(() {
           items = items.skip(1).toList();
           remaining = (remaining - 1).clamp(0, total).toInt();
+          if (_filmstripOpen) {
+            // 성공한 결정만 메모리의 최근 목록에 추가한다.
+            // 일반 스와이프마다 이력 SQL이나 원본 조회를 실행하지 않는다.
+            final reviewed = MediaRecord({
+              ...decided.data,
+              'state': state.name,
+              'favorite': favorite || decided.favorite ? 1 : 0,
+            });
+            _recent = [
+              reviewed,
+              ..._recent.where((a) => a.id != reviewed.id),
+            ].take(_recentLimit).toList();
+          }
         });
       }
-      if (items.isEmpty || needsReload) {
+      if (items.isEmpty || needsReload ||
+          (_filmstripOpen && items.length < 3 && remaining > items.length)) {
         await reload();
       } else {
+        if (_filmstripOpen && (_recentLoading || _recentFailed)) {
+          unawaited(_loadRecent());
+        }
         unawaited(preload(items.skip(1).take(2).map((a) => a.id).toList()));
       }
     } catch (_) {
@@ -317,6 +433,17 @@ class _SwipePageState extends State<SwipePage> {
                         ]),
                       ),
                     ],
+                    ReviewFilmstrip(
+                      expanded: _filmstripOpen,
+                      enabled: canAct,
+                      loading: _recentLoading,
+                      failed: _recentFailed,
+                      records: _filmstripRecords,
+                      currentId: item?.id,
+                      onToggle: _toggleFilmstrip,
+                      onShowAll: () => _openBrowser(() => ReviewHistoryPage(scope: scope)),
+                      onPreview: _previewFromStrip,
+                    ),
                     const SizedBox(height: 6),
                     Row(children: [
                       Expanded(child: CleanDecisionButton(

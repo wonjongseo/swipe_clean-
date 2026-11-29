@@ -88,6 +88,37 @@ class CleanupRepository {
     });
   }
 
+  /// 현재 정리 범위에서 실제로 분류한 사진을 최근 결정 순으로 페이지 조회한다.
+  /// 되돌리기·수정·권한 변경·실제 삭제 이후의 현재 상태만 사용한다.
+  Future<List<MediaRecord>> reviewedRecords({
+    required MediaScope scope,
+    int limit = 60,
+    int offset = 0,
+  }) async {
+    final args = <Object?>[];
+    final filter = scope.where(args, alias: 'm');
+    final rows = await db.rawQuery(
+      "SELECT m.*, MAX(a.seq) review_seq FROM cleanup_actions a "
+      "JOIN media_assets m ON m.id=a.asset_id "
+      "WHERE m.visible=1 AND m.state IN ('kept','pendingDeletion') AND $filter "
+      "GROUP BY m.id ORDER BY review_seq DESC,m.id LIMIT ? OFFSET ?",
+      [...args, limit.clamp(1, 60).toInt(), offset < 0 ? 0 : offset],
+    );
+    return rows.map(MediaRecord.new).toList();
+  }
+
+  /// 미리보기 중 사진이 수정되거나 삭제·권한 해제됐는지 현재 DB에서 재확인한다.
+  Future<MediaRecord?> reviewableRecord(String id, {required MediaScope scope}) async {
+    final args = <Object?>[id];
+    final filter = scope.where(args, alias: 'm');
+    final rows = await db.rawQuery(
+      "SELECT m.* FROM media_assets m WHERE m.id=? AND m.visible=1 "
+      "AND m.state!='deleted' AND $filter LIMIT 1",
+      args,
+    );
+    return rows.isEmpty ? null : MediaRecord(rows.first);
+  }
+
   Future<String?> undo({MediaScope scope = const MediaScope()}) =>
       db.transaction((txn) async {
     final args = <Object?>['deleted'];

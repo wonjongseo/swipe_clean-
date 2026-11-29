@@ -3,6 +3,7 @@ package com.example.swipe_clean
 import android.provider.MediaStore
 import android.content.ContentUris
 import android.util.Size
+import android.view.WindowManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
@@ -24,6 +25,12 @@ class MainActivity : FlutterActivity() {
     @Volatile private var cancelledThrough = 0L
     private fun cancelled(token: Long?): Boolean = token != null && token <= cancelledThrough
 
+    // 백그라운드 진입 시 화면 유지 플래그를 해제한다.
+    override fun onStop() {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        super.onStop()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // 이전 비정상 종료에서 남은 분석 임시 파일만 정리한다.
@@ -31,6 +38,15 @@ class MainActivity : FlutterActivity() {
             File(cacheDir, "swipe-analysis").listFiles()?.forEach { it.delete() }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "swipe_clean/device").setMethodCallHandler { call, result ->
+            if (call.method == "setAnalysisAwake") {
+                if (call.argument<Boolean>("enabled") == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method == "cancelAnalysis") {
                 val token = call.argument<Number>("token")?.toLong()
                 if (token != null) {
