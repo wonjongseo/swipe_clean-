@@ -1,171 +1,2247 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SwipeClean UI/UX 디자인 개편 패치.
+"""SwipeClean 분석 중단 후 현재까지의 결과 공개 패치.
 
-지원 소스: 이전 화면 중앙선 스와이프 패치 적용 버전 (Phase 4 포함).
-Flutter/GetX/SQLite, 사진 분류/삭제 절차, 광고와 인앱결제는 유지한다.
-기존 swipe_gesture_card.dart는 변경하지 않는다.
-
-사용:
-  python3 swipe_clean_ui_redesign_patch.py
-  python3 swipe_clean_ui_redesign_patch.py --check
-  python3 swipe_clean_ui_redesign_patch.py --verify
-  python3 swipe_clean_ui_redesign_patch.py --project /path/to/swipe_clean-
+Phase 5 적용 버전 대상. 기존 스와이프, 사진 분류, 실제 삭제를 변경하지 않는다.
+실행: python3 swipe_clean_partial_analysis_patch.py --check
+      python3 swipe_clean_partial_analysis_patch.py
+      python3 swipe_clean_partial_analysis_patch.py --verify
+      python3 swipe_clean_partial_analysis_patch.py --project /path/to/swipe_clean-
 """
-from pathlib import Path
 import argparse
 import hashlib
+import json
 import os
+from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
-# 수정 대상 Dart 소스 (이전 파일의 지문과 새 코드).
-VARIANTS = {'lib/main.dart': {'38d471ea6e6638feb38065eca0bd2451f45d8fafdfd70d76046834b5354266e2': "import 'package:flutter/material.dart';\nimport 'app/core/theme/swipe_theme.dart';\nimport 'package:flutter/services.dart';\nimport 'package:flutter_localizations/flutter_localizations.dart';\nimport 'package:get/get.dart';\nimport 'app/bindings/app_binding.dart';\nimport 'app/core/services/ads/reward_service.dart';\nimport 'app/data/database/app_database.dart';\nimport 'app/data/repositories/cleanup_repository.dart';\nimport 'app/core/translations/app_translations.dart';\nimport 'app/modules/home/views/shell_page.dart';\n\nFuture<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  // 압축 데이터 캐시와 별도로 Flutter의 디코딩 캐시도 상한을 둔다.\n  PaintingBinding.instance.imageCache.maximumSize = 32;\n  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;\n  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);\n  final repository = CleanupRepository(await AppDatabase.open());\n  final language = await repository.setting('language');\n  final theme = await repository.setting('theme');\n  final mode = ThemeMode.values.firstWhere(\n    (m) => m.name == theme,\n    orElse: () => ThemeMode.system,\n  );\n  Get.put(ThemePreferences(mode));\n  runApp(\n    SwipeCleanApp(\n      repository: repository,\n      locale: language == null ? null : Locale(language),\n      mode: mode,\n    ),\n  );\n}\n\nclass SwipeCleanApp extends StatelessWidget {\n  const SwipeCleanApp({\n    super.key,\n    required this.repository,\n    this.locale,\n    this.mode = ThemeMode.system,\n  });\n  final CleanupRepository repository;\n  final Locale? locale;\n  final ThemeMode mode;\n  @override\n  Widget build(BuildContext context) => GetMaterialApp(\n    title: 'SwipeClean',\n    debugShowCheckedModeBanner: false,\n    translations: AppTranslations(),\n    locale: locale ?? Get.deviceLocale,\n    fallbackLocale: const Locale('en'),\n    supportedLocales: const [Locale('ko'), Locale('ja'), Locale('en')],\n    localizationsDelegates: GlobalMaterialLocalizations.delegates,\n    themeMode: mode,\n    theme: SwipeTheme.build(Brightness.light),\n    darkTheme: SwipeTheme.build(Brightness.dark),\n    // 한 개의 배너를 Navigator 외부에 유지해 화면 전환 시 다시 로드하지 않는다.\n    builder: (context, child) => Column(\n      children: [\n        Expanded(child: child ?? const SizedBox.shrink()),\n        const BannerAdSlot(),\n      ],\n    ),\n    initialBinding: AppBinding(repository),\n    home: const ShellPage(),\n  );\n}\n", 'ca470538a71f2f16890afc3cfff6a6764ad2197dcdbebe95b78175a9464310bb': "import 'package:flutter/material.dart';\nimport 'app/core/theme/swipe_theme.dart';\nimport 'package:flutter/services.dart';\nimport 'package:flutter_localizations/flutter_localizations.dart';\nimport 'package:get/get.dart';\nimport 'app/bindings/app_binding.dart';\nimport 'app/data/database/app_database.dart';\nimport 'app/data/repositories/cleanup_repository.dart';\nimport 'app/core/translations/app_translations.dart';\nimport 'app/modules/home/views/shell_page.dart';\n\nFuture<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);\n  final repository = CleanupRepository(await AppDatabase.open());\n  final language = await repository.setting('language');\n  final theme = await repository.setting('theme');\n  final mode = ThemeMode.values.firstWhere(\n    (m) => m.name == theme,\n    orElse: () => ThemeMode.system,\n  );\n  Get.put(ThemePreferences(mode));\n  runApp(\n    SwipeCleanApp(\n      repository: repository,\n      locale: language == null ? null : Locale(language),\n      mode: mode,\n    ),\n  );\n}\n\nclass SwipeCleanApp extends StatelessWidget {\n  const SwipeCleanApp({\n    super.key,\n    required this.repository,\n    this.locale,\n    this.mode = ThemeMode.system,\n  });\n  final CleanupRepository repository;\n  final Locale? locale;\n  final ThemeMode mode;\n  @override\n  Widget build(BuildContext context) => GetMaterialApp(\n    title: 'SwipeClean',\n    debugShowCheckedModeBanner: false,\n    translations: AppTranslations(),\n    locale: locale ?? Get.deviceLocale,\n    fallbackLocale: const Locale('en'),\n    supportedLocales: const [Locale('ko'), Locale('ja'), Locale('en')],\n    localizationsDelegates: GlobalMaterialLocalizations.delegates,\n    themeMode: mode,\n    theme: SwipeTheme.build(Brightness.light),\n    darkTheme: SwipeTheme.build(Brightness.dark),\n    initialBinding: AppBinding(repository),\n    home: const ShellPage(),\n  );\n}\n"}, 'lib/app/modules/home/views/shell_page.dart': {'74dd4a0ae9d0ea5461159e09d4cb880751925b16e0f9e49c3050aeaeefd200ce': "import 'package:flutter/material.dart';\nimport '../../../widgets/clean_ui.dart';\nimport '../../../core/theme/swipe_theme.dart';\nimport '../../analysis/analysis_page.dart';\nimport '../../statistics/statistics_page.dart';\nimport '../../donation/donation_page.dart';\nimport '../../../core/services/analysis/local_analysis_service.dart';\nimport '../../../core/services/ads/reward_service.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport '../controllers/library_controller.dart';\nimport '../../swipe/views/swipe_page.dart';\nimport '../../trash/views/trash_page.dart';\nimport '../../../widgets/media_thumbnail.dart';\n\nclass ShellPage extends StatefulWidget {\n  const ShellPage({super.key});\n  @override\n  State<ShellPage> createState() => _ShellPageState();\n}\n\nclass _ShellPageState extends State<ShellPage> {\n  int index = 0;\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final labels = ['home', 'clean', 'trash', 'settings'];\n    return Scaffold(\n      appBar: AppBar(\n        title: index == 0\n            ? Row(mainAxisSize: MainAxisSize.min, children: [\n                Container(\n                  width: 34, height: 34,\n                  decoration: BoxDecoration(color: SwipeTheme.forest, borderRadius: BorderRadius.circular(11)),\n                  child: const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 20),\n                ),\n                const SizedBox(width: 10),\n                const Flexible(child: Text('SwipeClean', overflow: TextOverflow.ellipsis)),\n              ])\n            : Text(labels[index].tr),\n        actions: [\n          IconButton(\n            onPressed: () => c.sync(),\n            icon: const Icon(Icons.refresh_rounded),\n            tooltip: 'retry'.tr,\n          ),\n        ],\n      ),\n      body: SafeArea(\n        child: Column(\n          children: [\n            Obx(\n              () => c.busy.value\n                  ? Column(\n                      children: [\n                        const LinearProgressIndicator(),\n                        Text('${'loading'.tr} · ${c.indexed.value}'),\n                      ],\n                    )\n                  : const SizedBox.shrink(),\n            ),\n            Obx(\n              () => c.error.value.isEmpty\n                  ? const SizedBox.shrink()\n                  : ListTile(\n                      title: Text(c.error.value.tr),\n                      trailing: TextButton(\n                        onPressed: () => c.sync(),\n                        child: Text('retry'.tr),\n                      ),\n                    ),\n            ),\n            Expanded(\n              child: Obx(() {\n                final access = c.permission.value.hasAccess;\n                if (index != 3 && !access) {\n                  return CleanEmptyState(\n                    icon: Icons.photo_library_outlined,\n                    title: 'access'.tr,\n                    subtitle: 'permission'.tr,\n                    action: Column(mainAxisSize: MainAxisSize.min, children: [\n                      FilledButton.icon(\n                        onPressed: () => c.sync(request: true),\n                        icon: const Icon(Icons.photo_library_outlined),\n                        label: Text('access'.tr),\n                      ),\n                      TextButton(onPressed: () => PhotoManager.openSetting(), child: Text('manage'.tr)),\n                    ]),\n                  );\n                }\n                if (index != 3 && !c.ready.value) {\n                  return Center(child: c.busy.value\n                      ? const CircularProgressIndicator()\n                      : FilledButton(onPressed: () => c.sync(), child: Text('retry'.tr)));\n                }\n                return [\n                  const HomePage(),\n                  const CleanPage(),\n                  const TrashPage(),\n                  const SettingsPage(),\n                ][index];\n              }),\n            ),\n          ],\n        ),\n      ),\n      bottomNavigationBar: Column(\n        mainAxisSize: MainAxisSize.min,\n        children: [\n          NavigationBar(\n            selectedIndex: index,\n            onDestinationSelected: (v) => setState(() => index = v),\n            destinations: [\n              for (var i = 0; i < 4; i++)\n                NavigationDestination(\n                  icon: Icon(\n                    [\n                      Icons.home_outlined,\n                      Icons.layers_outlined,\n                      Icons.delete_outline,\n                      Icons.settings_outlined,\n                    ][i],\n                  ),\n                  selectedIcon: Icon([\n                    Icons.home_rounded,\n                    Icons.layers_rounded,\n                    Icons.delete_rounded,\n                    Icons.settings_rounded,\n                  ][i]),\n                  label: labels[i].tr,\n                ),\n            ],\n          ),\n        ],\n      ),\n    );\n  }\n}\n\nclass HomePage extends StatelessWidget {\n  const HomePage({super.key});\n\n  Future<void> _resume(LibraryController c) async {\n    final month = await c.repository.setting('lastMonth');\n    final type = int.tryParse(await c.repository.setting('lastType') ?? '') ?? 1;\n    Get.to(() => SwipePage(month: month == null || month.isEmpty ? null : month, type: type));\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final theme = Theme.of(context);\n    final colors = theme.colorScheme;\n    return Obx(() {\n      c.revision.value;\n      final limited = c.permission.value == PermissionState.limited;\n      final free = c.storage['free'] as num?;\n      final capacity = c.storage['total'] as num?;\n      return FutureBuilder<Map<String, Object?>>(\n        future: c.stats(),\n        builder: (context, snapshot) {\n          if (snapshot.hasError) {\n            return CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,\n              action: FilledButton(onPressed: () => c.sync(), child: Text('retry'.tr)));\n          }\n          final data = snapshot.data;\n          if (data == null) return const Center(child: CircularProgressIndicator());\n          int count(String key) => (data[key] as num? ?? 0).toInt();\n          final total = count('total');\n          final remaining = count('remaining');\n          final reviewed = (total - remaining).clamp(0, total).toInt();\n          final progress = total == 0 ? 0.0 : reviewed / total;\n          return ListView(\n            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),\n            children: [\n              Text('homeHeading'.tr, style: theme.textTheme.headlineMedium),\n              const SizedBox(height: 4),\n              Text('homeSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),\n              const SizedBox(height: 18),\n              if (limited) ...[\n                CleanPanel(\n                  onTap: () => PhotoManager.presentLimited(),\n                  child: Row(children: [\n                    const CleanIcon(Icons.lock_outline),\n                    const SizedBox(width: 12),\n                    Expanded(child: Text('limited'.tr, style: theme.textTheme.titleSmall)),\n                    const Icon(Icons.chevron_right),\n                  ]),\n                ),\n                const SizedBox(height: 12),\n              ],\n              // 핵심 CTA와 정리 상태를 한 곳에 집중한다.\n              Container(\n                padding: const EdgeInsets.all(20),\n                decoration: BoxDecoration(\n                  color: SwipeTheme.forest,\n                  borderRadius: BorderRadius.circular(26),\n                  gradient: const LinearGradient(\n                    begin: Alignment.topLeft, end: Alignment.bottomRight,\n                    colors: [Color(0xff123c32), Color(0xff205747)],\n                  ),\n                ),\n                child: Column(\n                  crossAxisAlignment: CrossAxisAlignment.start,\n                  children: [\n                    Row(children: [\n                      const Icon(Icons.auto_awesome_outlined, size: 17, color: SwipeTheme.mint),\n                      const SizedBox(width: 7),\n                      Expanded(child: Text('reviewProgress'.tr,\n                        style: theme.textTheme.labelLarge?.copyWith(color: SwipeTheme.mint))),\n                    ]),\n                    const SizedBox(height: 18),\n                    Row(children: [\n                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                        Text('remaining'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),\n                        const SizedBox(height: 3),\n                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,\n                          child: Text('$remaining', style: const TextStyle(\n                            color: Colors.white, fontSize: 43, fontWeight: FontWeight.w800, height: 1.1, letterSpacing: -2,\n                          ))),\n                        const SizedBox(height: 6),\n                        Text('${'reviewed'.tr}  $reviewed / $total', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),\n                      ])),\n                      const SizedBox(width: 14),\n                      SizedBox(width: 88, height: 88, child: Stack(\n                        fit: StackFit.expand,\n                        children: [\n                          CircularProgressIndicator(\n                            value: progress, strokeWidth: 8, color: SwipeTheme.mint,\n                            backgroundColor: Colors.white.withValues(alpha: .15),\n                          ),\n                          Center(child: FittedBox(fit: BoxFit.scaleDown,\n                            child: Text('${(progress * 100).round()}%',\n                              style: const TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.w800)))),\n                        ],\n                      )),\n                    ]),\n                    const SizedBox(height: 20),\n                    SizedBox(width: double.infinity, child: FilledButton.icon(\n                      style: FilledButton.styleFrom(backgroundColor: SwipeTheme.mint, foregroundColor: SwipeTheme.forest),\n                      onPressed: () => Get.to(() => const MediaStartPage()),\n                      icon: const Icon(Icons.swipe_rounded),\n                      label: Text('start'.tr),\n                    )),\n                    Center(child: TextButton.icon(\n                      style: TextButton.styleFrom(foregroundColor: Colors.white),\n                      onPressed: () => _resume(c),\n                      icon: const Icon(Icons.history, size: 18),\n                      label: Text('resumeSession'.tr),\n                    )),\n                  ],\n                ),\n              ),\n              const SizedBox(height: 20),\n              CleanSectionTitle('libraryOverview'.tr),\n              Row(children: [\n                Expanded(child: _HomeMetric(icon: Icons.photo_outlined, label: 'photos'.tr, value: count('photos'),\n                  onTap: () => Get.to(() => const SwipePage(type: 1)))),\n                const SizedBox(width: 10),\n                Expanded(child: _HomeMetric(icon: Icons.videocam_outlined, label: 'videos'.tr, value: count('videos'),\n                  onTap: () => Get.to(() => const SwipePage(type: 2)))),\n              ]),\n              const SizedBox(height: 10),\n              Row(children: [\n                Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'))),\n                const SizedBox(width: 10),\n                Expanded(child: _HomeMetric(icon: Icons.delete_outline, label: 'pending'.tr, value: count('pending'), danger: true,\n                  onTap: () => Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)),\n                    body: const SafeArea(child: TrashPage()))))),\n              ]),\n              const SizedBox(height: 20),\n              CleanSectionTitle('storage'.tr),\n              CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                Row(children: [\n                  const CleanIcon(Icons.sd_storage_outlined),\n                  const SizedBox(width: 12),\n                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                    Text(formatBytes(free), style: theme.textTheme.headlineSmall),\n                    Text('available'.tr, style: theme.textTheme.bodySmall),\n                  ])),\n                  if (capacity != null) Text(formatBytes(capacity), style: theme.textTheme.bodySmall),\n                ]),\n                if (capacity != null && capacity > 0 && free != null) ...[\n                  const SizedBox(height: 16),\n                  CleanProgress(value: (1 - free / capacity).toDouble(), height: 8),\n                ],\n              ])),\n              if (Get.isRegistered<LocalAnalysisService>()) ...[\n                const SizedBox(height: 20),\n                CleanSectionTitle('analysis'.tr),\n                CleanPanel(\n                  onTap: () => Get.to(() => const AnalysisPage()),\n                  child: Row(children: [\n                    const CleanIcon(Icons.auto_awesome, size: 52),\n                    const SizedBox(width: 12),\n                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                      Text('analysis'.tr, style: theme.textTheme.titleMedium),\n                      const SizedBox(height: 4),\n                      Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),\n                    ])),\n                    const Icon(Icons.arrow_forward_rounded),\n                  ]),\n                ),\n              ],\n              const SizedBox(height: 20),\n              CleanSectionTitle('history'.tr),\n              FutureBuilder<List<Map<String, Object?>>>(\n                future: c.repository.db.query('cleanup_history', orderBy: 'created DESC', limit: 10),\n                builder: (context, history) {\n                  if (history.connectionState == ConnectionState.waiting && !history.hasData) {\n                    return const LinearProgressIndicator();\n                  }\n                  final rows = history.data ?? [];\n                  return CleanPanel(\n                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),\n                    child: Column(children: [\n                      if (history.hasError) ListTile(title: Text('loadError'.tr))\n                      else if (rows.isEmpty) ListTile(\n                        leading: const CleanIcon(Icons.history),\n                        title: Text('noHistory'.tr),\n                      )\n                      else for (final row in rows)\n                        ListTile(\n                          leading: const CleanIcon(Icons.check_circle_outline),\n                          title: Text(DateTime.fromMillisecondsSinceEpoch(row['created'] as int).toLocal().toString().split('.').first),\n                          subtitle: Text(formatBytes(row['bytes'] as num?)),\n                        ),\n                    ]),\n                  );\n                },\n              ),\n            ],\n          );\n        },\n      );\n    });\n  }\n}\n\nclass _HomeMetric extends StatelessWidget {\n  const _HomeMetric({required this.icon, required this.label, required this.value, this.danger = false, this.onTap});\n  final IconData icon;\n  final String label;\n  final int value;\n  final bool danger;\n  final VoidCallback? onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    final theme = Theme.of(context);\n    return CleanPanel(\n      onTap: onTap,\n      padding: const EdgeInsets.all(13),\n      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n        Row(children: [\n          CleanIcon(icon, danger: danger, size: 38),\n          const Spacer(),\n          if (onTap != null) Icon(Icons.north_east, size: 16, color: theme.colorScheme.onSurfaceVariant),\n        ]),\n        const SizedBox(height: 10),\n        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,\n          child: Text('$value', style: theme.textTheme.headlineMedium?.copyWith(\n            color: danger ? theme.colorScheme.error : theme.colorScheme.onSurface))),\n        Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),\n      ]),\n    );\n  }\n}\n\nclass MediaStartPage extends StatelessWidget {\n  const MediaStartPage({super.key});\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text('start'.tr)),\n    body: SafeArea(child: ListView(\n      padding: const EdgeInsets.all(18),\n      children: [\n        Text('chooseMedia'.tr, style: Theme.of(context).textTheme.headlineMedium),\n        const SizedBox(height: 20),\n        for (final type in [1, 2]) ...[\n          CleanPanel(\n            onTap: () => Get.to(() => SwipePage(type: type)),\n            child: Row(children: [\n              CleanIcon(type == 1 ? Icons.photo_library_outlined : Icons.video_library_outlined, size: 64),\n              const SizedBox(width: 16),\n              Expanded(child: Text((type == 1 ? 'photos' : 'videos').tr, style: Theme.of(context).textTheme.titleLarge)),\n              const Icon(Icons.arrow_forward_rounded),\n            ]),\n          ),\n          const SizedBox(height: 12),\n        ],\n      ],\n    )),\n  );\n}\n\nclass CleanPage extends StatefulWidget {\n  const CleanPage({super.key});\n  @override\n  State<CleanPage> createState() => _CleanPageState();\n}\n\nclass _CleanPageState extends State<CleanPage> {\n  String? year;\n  int mediaType = 1;\n\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final theme = Theme.of(context);\n    return Obx(() {\n      c.revision.value;\n      final albums = c.albums.toList();\n      return FutureBuilder<List<Map<String, Object?>>>(\n        key: ValueKey(mediaType),\n        future: c.months(type: mediaType),\n        builder: (context, snapshot) {\n          final rows = snapshot.data ?? [];\n          final years = rows.map((r) => (r['month'] as String).substring(0, 4)).toSet().toList();\n          final activeYear = years.contains(year) ? year : null;\n          final filtered = rows.where((r) => activeYear == null || (r['month'] as String).startsWith(activeYear)).toList();\n          return CustomScrollView(\n            slivers: [\n              SliverPadding(\n                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),\n                sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [\n                  Text('cleanHeading'.tr, style: theme.textTheme.headlineMedium),\n                  const SizedBox(height: 5),\n                  Text('cleanSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),\n                  const SizedBox(height: 16),\n                  SegmentedButton<int>(\n                    segments: [\n                      ButtonSegment(value: 1, label: Text('photos'.tr), icon: const Icon(Icons.photo_outlined)),\n                      ButtonSegment(value: 2, label: Text('videos'.tr), icon: const Icon(Icons.videocam_outlined)),\n                    ],\n                    selected: {mediaType},\n                    onSelectionChanged: (values) => setState(() { mediaType = values.first; year = null; }),\n                  ),\n                  const SizedBox(height: 14),\n                  CleanPanel(\n                    onTap: () => Get.to(() => SwipePage(type: mediaType)),\n                    child: Row(children: [\n                      CleanIcon(mediaType == 1 ? Icons.collections_outlined : Icons.video_library_outlined, size: 48),\n                      const SizedBox(width: 14),\n                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                        Text('all'.tr, style: theme.textTheme.titleMedium),\n                        Text('start'.tr, style: theme.textTheme.bodySmall),\n                      ])),\n                      const Icon(Icons.arrow_forward_rounded),\n                    ]),\n                  ),\n                  const SizedBox(height: 18),\n                  CleanPanel(\n                    padding: EdgeInsets.zero,\n                    child: ExpansionTile(\n                      leading: const Icon(Icons.folder_open_outlined),\n                      title: Text((mediaType == 1 ? 'photoAlbums' : 'videoAlbums').tr),\n                      children: [\n                        if (albums.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('empty'.tr)),\n                        for (final album in albums)\n                          ListTile(title: Text(album.name), trailing: const Icon(Icons.chevron_right),\n                            onTap: () => Get.to(() => AlbumPage(album, type: mediaType))),\n                      ],\n                    ),\n                  ),\n                  const SizedBox(height: 18),\n                  Row(children: [\n                    Expanded(child: Text('months'.tr, style: theme.textTheme.titleLarge)),\n                    DropdownButton<String>(\n                      value: activeYear,\n                      hint: Text('year'.tr),\n                      items: [\n                        DropdownMenuItem<String>(value: null, child: Text('all'.tr)),\n                        ...years.map((y) => DropdownMenuItem(value: y, child: Text(y))),\n                      ],\n                      onChanged: (v) => setState(() => year = v),\n                    ),\n                  ]),\n                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData)\n                    const LinearProgressIndicator()\n                  else if (snapshot.hasError)\n                    CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,\n                      action: TextButton(onPressed: () => c.sync(), child: Text('retry'.tr)))\n                  else if (filtered.isEmpty)\n                    CleanEmptyState(icon: Icons.calendar_month_outlined, title: 'empty'.tr),\n                ])),\n              ),\n              SliverPadding(\n                padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),\n                sliver: SliverList.builder(\n                  itemCount: filtered.length,\n                  itemBuilder: (context, index) {\n                    final row = filtered[index];\n                    final total = (row['total'] as num).toInt();\n                    final reviewed = (row['reviewed'] as num? ?? 0).toInt();\n                    final progress = total == 0 ? 0.0 : (reviewed / total).clamp(0.0, 1.0).toDouble();\n                    final month = row['month'] as String;\n                    return Padding(\n                      padding: const EdgeInsets.only(bottom: 10),\n                      child: CleanPanel(\n                        padding: const EdgeInsets.all(12),\n                        onTap: () => Get.to(() => SwipePage(month: month, type: mediaType)),\n                        child: Row(children: [\n                          ClipRRect(borderRadius: BorderRadius.circular(13),\n                            child: SizedBox(width: 68, height: 68, child: MediaThumbnail(row['cover'] as String))),\n                          const SizedBox(width: 12),\n                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                            Text(month, style: theme.textTheme.titleMedium),\n                            const SizedBox(height: 6),\n                            Text('${'reviewed'.tr} $reviewed / $total', style: theme.textTheme.bodySmall),\n                            const SizedBox(height: 7),\n                            CleanProgress(value: progress),\n                          ])),\n                          const SizedBox(width: 10),\n                          Icon(progress == 1 ? Icons.check_circle_rounded : Icons.chevron_right_rounded,\n                            color: progress == 1 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),\n                        ]),\n                      ),\n                    );\n                  },\n                ),\n              ),\n            ],\n          );\n        },\n      );\n    });\n  }\n}\n\nclass AlbumPage extends StatefulWidget {\n  const AlbumPage(this.album, {super.key, this.type = 1});\n  final AssetPathEntity album;\n  final int type;\n  @override\n  State<AlbumPage> createState() => _AlbumPageState();\n}\n\nclass _AlbumPageState extends State<AlbumPage> {\n  final assets = <AssetEntity>[];\n  bool more = true;\n  bool busy = false;\n  int page = 0;\n  bool preparing = false;\n  @override\n  void initState() {\n    super.initState();\n    load();\n  }\n\n  Future<void> load() async {\n    if (busy) return;\n    setState(() => busy = true);\n    try {\n      final batch = await widget.album.getAssetListPaged(page: page, size: 200);\n      final filtered = batch\n          .where(\n            (asset) => widget.type == 1\n                ? asset.type == AssetType.image\n                : asset.type == AssetType.video,\n          )\n          .toList();\n      if (mounted) {\n        setState(() {\n          assets.addAll(filtered);\n          page++;\n          more = batch.length == 200;\n        });\n      }\n    } catch (_) {\n      Get.snackbar('SwipeClean', 'loadError'.tr);\n    } finally {\n      if (mounted) setState(() => busy = false);\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(widget.album.name)),\n    body: Column(\n      children: [\n        Padding(\n          padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),\n          child: Row(children: [\n            const CleanIcon(Icons.folder_open_outlined),\n            const SizedBox(width: 12),\n            Expanded(child: Text('${assets.length} ${'loaded'.tr}', style: Theme.of(context).textTheme.titleMedium)),\n          ]),\n        ),\n        FilledButton(\n          onPressed: busy || preparing\n              ? null\n              : () async {\n                  setState(() => preparing = true);\n                  try {\n                    final c = Get.find<LibraryController>();\n                    await c.prepareAlbum(widget.album);\n                    if (!mounted) return;\n                    await Get.to(() => SwipePage(\n                      albumId: widget.album.id,\n                      title: widget.album.name,\n                      type: widget.type,\n                    ));\n                  } catch (_) {\n                    Get.snackbar('SwipeClean', 'loadError'.tr);\n                  } finally {\n                    if (mounted) setState(() => preparing = false);\n                  }\n                },\n          child: Text((preparing ? 'loading' : 'start').tr),\n        ),\n        Expanded(\n          child: GridView.builder(\n            padding: const EdgeInsets.all(14),\n            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(\n              maxCrossAxisExtent: 150,\n              crossAxisSpacing: 6,\n              mainAxisSpacing: 6,\n            ),\n            itemCount: assets.length,\n            itemBuilder: (context, i) => ClipRRect(\n              borderRadius: BorderRadius.circular(12),\n              child: MediaThumbnail(assets[i].id),\n            ),\n          ),\n        ),\n        if (more)\n          TextButton(onPressed: busy || preparing ? null : load, child: Text('more'.tr)),\n      ],\n    ),\n  );\n}\n\nclass SettingsPage extends StatelessWidget {\n  const SettingsPage({super.key});\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    return ListView(\n      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),\n      children: [\n        Text('settingsHeading'.tr, style: Theme.of(context).textTheme.headlineMedium),\n        const SizedBox(height: 6),\n        Text('settingsSubheading'.tr, style: Theme.of(context).textTheme.bodyMedium),\n        const SizedBox(height: 18),\n        CleanSectionTitle('appearanceSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.language_rounded, size: 38),\n          title: Text('language'.tr),\n          trailing: DropdownButton<String>(\n            value: ['ko', 'ja', 'en'].contains(Get.locale?.languageCode)\n                ? Get.locale!.languageCode\n                : 'en',\n            items: const [\n              DropdownMenuItem(value: 'ko', child: Text('한국어')),\n              DropdownMenuItem(value: 'ja', child: Text('日本語')),\n              DropdownMenuItem(value: 'en', child: Text('English')),\n            ],\n            onChanged: (v) async {\n              if (v != null) {\n                await c.repository.setSetting('language', v);\n                Get.updateLocale(Locale(v));\n              }\n            },\n          ),\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.palette_outlined, size: 38),\n          title: Text('theme'.tr),\n          trailing: DropdownButton<ThemeMode>(\n            value: Get.find<ThemePreferences>().mode.value,\n            items: ThemeMode.values\n                .map((t) => DropdownMenuItem(value: t, child: Text(t.name.tr)))\n                .toList(),\n            onChanged: (v) async {\n              if (v != null) {\n                await c.repository.setSetting('theme', v.name);\n                Get.find<ThemePreferences>().mode.value = v;\n                Get.changeThemeMode(v);\n              }\n            },\n          ),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('accessSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.photo_library_outlined, size: 38),\n          title: Text('manage'.tr),\n          onTap: () => PhotoManager.openSetting(),\n        ),\n        if (c.permission.value == PermissionState.limited)\n          ListTile(\n            title: Text('limited'.tr),\n            onTap: () => PhotoManager.presentLimited(),\n          ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('toolsSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        if (Get.isRegistered<LocalAnalysisService>())\n          ListTile(\n            leading: const CleanIcon(Icons.auto_awesome, size: 38),\n            title: Text('analysis'.tr),\n            onTap: () => Get.to(() => const AnalysisPage()),\n          ),\n        ListTile(\n          leading: const CleanIcon(Icons.bar_chart_rounded, size: 38),\n          title: Text('statistics'.tr),\n          onTap: () => Get.to(() => const StatisticsPage()),\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.volunteer_activism_outlined, size: 38),\n          title: Text('donationTitle'.tr),\n          subtitle: Text('donationShortDescription'.tr),\n          onTap: () => Get.to(() => const DonationPage()),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('privacy'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.security_outlined, size: 38),\n          title: Text('adPrivacy'.tr),\n          onTap: () async {\n            final result = await Get.find<BannerAdService>().privacyOptions();\n            if (!result) Get.snackbar('SwipeClean', 'adPrivacyUnavailable'.tr);\n          },\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.description_outlined, size: 38),\n          title: Text('terms'.tr),\n          onTap: () => Get.dialog(\n            AlertDialog(\n              title: Text('terms'.tr),\n              content: Text('termsText'.tr),\n              actions: [\n                TextButton(\n                  onPressed: () => Get.back(),\n                  child: Text('confirm'.tr),\n                ),\n              ],\n            ),\n          ),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('dataSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.cleaning_services_outlined, size: 38),\n          title: Text('cache'.tr),\n          onTap: () async {\n            if (Get.isRegistered<LocalAnalysisService>()) {\n              final analysis = Get.find<LocalAnalysisService>();\n              if (analysis.running.value) {\n                Get.snackbar('SwipeClean', 'analysisStopping'.tr);\n                return;\n              }\n              await analysis.clearCache();\n              c.revision.value++;\n            }\n            await c.repository.db.delete('media_analysis');\n            Get.snackbar('SwipeClean', 'saved'.tr);\n          },\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.restart_alt_rounded, size: 38, danger: true),\n          title: Text('reset'.tr),\n          onTap: () async {\n            if (c.deleting.value || (Get.isRegistered<LocalAnalysisService>() && Get.find<LocalAnalysisService>().running.value)) return;\n            final yes = await Get.dialog<bool>(\n              AlertDialog(\n                title: Text('reset'.tr),\n                content: Text('resetWarning'.tr),\n                actions: [\n                  TextButton(\n                    onPressed: () => Get.back(result: false),\n                    child: Text('cancel'.tr),\n                  ),\n                  TextButton(\n                    onPressed: () => Get.back(result: true),\n                    child: Text('confirm'.tr),\n                  ),\n                ],\n              ),\n            );\n            if (yes == true && !c.deleting.value) {\n              await c.repository.reset();\n              c.revision.value++;\n              Get.snackbar('SwipeClean', 'saved'.tr);\n            }\n          },\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.lock_outline_rounded, size: 38),\n          title: Text('privacy'.tr),\n          onTap: () => Get.dialog(\n            AlertDialog(\n              title: Text('privacy'.tr),\n              content: Text('privacyDetails'.tr),\n              actions: [\n                TextButton(\n                  onPressed: () => Get.back(),\n                  child: Text('confirm'.tr),\n                ),\n              ],\n            ),\n          ),\n        ),\n        ListTile(leading: const CleanIcon(Icons.info_outline, size: 38), title: Text('version'.tr), trailing: const Text('1.1.0')),\n        ])),\n      ],\n    );\n  }\n}\n\nclass ThemePreferences extends GetxService {\n  ThemePreferences(ThemeMode initial) : mode = initial.obs;\n  final Rx<ThemeMode> mode;\n}\n", '35da80584a261be8a9b06e0212decfd369ffc56d30cb0736a6a32038cb4063b3': "import 'package:flutter/material.dart';\nimport '../../../widgets/clean_ui.dart';\nimport '../../../core/theme/swipe_theme.dart';\nimport '../../analysis/analysis_page.dart';\nimport '../../statistics/statistics_page.dart';\nimport '../../donation/donation_page.dart';\nimport '../../../core/services/analysis/local_analysis_service.dart';\nimport '../../../core/services/ads/reward_service.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport '../controllers/library_controller.dart';\nimport '../../swipe/views/swipe_page.dart';\nimport '../../trash/views/trash_page.dart';\nimport '../../../widgets/media_thumbnail.dart';\n\nclass ShellPage extends StatefulWidget {\n  const ShellPage({super.key});\n  @override\n  State<ShellPage> createState() => _ShellPageState();\n}\n\nclass _ShellPageState extends State<ShellPage> {\n  int index = 0;\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final labels = ['home', 'clean', 'trash', 'settings'];\n    return Scaffold(\n      appBar: AppBar(\n        title: index == 0\n            ? Row(mainAxisSize: MainAxisSize.min, children: [\n                Container(\n                  width: 34, height: 34,\n                  decoration: BoxDecoration(color: SwipeTheme.forest, borderRadius: BorderRadius.circular(11)),\n                  child: const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 20),\n                ),\n                const SizedBox(width: 10),\n                const Flexible(child: Text('SwipeClean', overflow: TextOverflow.ellipsis)),\n              ])\n            : Text(labels[index].tr),\n        actions: [\n          IconButton(\n            onPressed: () => c.sync(),\n            icon: const Icon(Icons.refresh_rounded),\n            tooltip: 'retry'.tr,\n          ),\n        ],\n      ),\n      body: SafeArea(\n        child: Column(\n          children: [\n            Obx(\n              () => c.busy.value\n                  ? Column(\n                      children: [\n                        const LinearProgressIndicator(),\n                        Text('${'loading'.tr} · ${c.indexed.value}'),\n                      ],\n                    )\n                  : const SizedBox.shrink(),\n            ),\n            Obx(\n              () => c.error.value.isEmpty\n                  ? const SizedBox.shrink()\n                  : ListTile(\n                      title: Text(c.error.value.tr),\n                      trailing: TextButton(\n                        onPressed: () => c.sync(),\n                        child: Text('retry'.tr),\n                      ),\n                    ),\n            ),\n            Expanded(\n              child: Obx(() {\n                final access = c.permission.value.hasAccess;\n                if (index != 3 && !access) {\n                  return CleanEmptyState(\n                    icon: Icons.photo_library_outlined,\n                    title: 'access'.tr,\n                    subtitle: 'permission'.tr,\n                    action: Column(mainAxisSize: MainAxisSize.min, children: [\n                      FilledButton.icon(\n                        onPressed: () => c.sync(request: true),\n                        icon: const Icon(Icons.photo_library_outlined),\n                        label: Text('access'.tr),\n                      ),\n                      TextButton(onPressed: () => PhotoManager.openSetting(), child: Text('manage'.tr)),\n                    ]),\n                  );\n                }\n                return [\n                  const HomePage(),\n                  const CleanPage(),\n                  const TrashPage(),\n                  const SettingsPage(),\n                ][index];\n              }),\n            ),\n          ],\n        ),\n      ),\n      bottomNavigationBar: Column(\n        mainAxisSize: MainAxisSize.min,\n        children: [\n          const BannerAdSlot(),\n          NavigationBar(\n            selectedIndex: index,\n            onDestinationSelected: (v) => setState(() => index = v),\n            destinations: [\n              for (var i = 0; i < 4; i++)\n                NavigationDestination(\n                  icon: Icon(\n                    [\n                      Icons.home_outlined,\n                      Icons.layers_outlined,\n                      Icons.delete_outline,\n                      Icons.settings_outlined,\n                    ][i],\n                  ),\n                  selectedIcon: Icon([\n                    Icons.home_rounded,\n                    Icons.layers_rounded,\n                    Icons.delete_rounded,\n                    Icons.settings_rounded,\n                  ][i]),\n                  label: labels[i].tr,\n                ),\n            ],\n          ),\n        ],\n      ),\n    );\n  }\n}\n\nclass HomePage extends StatelessWidget {\n  const HomePage({super.key});\n\n  Future<void> _resume(LibraryController c) async {\n    final month = await c.repository.setting('lastMonth');\n    final type = int.tryParse(await c.repository.setting('lastType') ?? '') ?? 1;\n    Get.to(() => SwipePage(month: month == null || month.isEmpty ? null : month, type: type));\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final theme = Theme.of(context);\n    final colors = theme.colorScheme;\n    return Obx(() {\n      c.revision.value;\n      final limited = c.permission.value == PermissionState.limited;\n      final free = c.storage['free'] as num?;\n      final capacity = c.storage['total'] as num?;\n      return FutureBuilder<Map<String, Object?>>(\n        future: c.stats(),\n        builder: (context, snapshot) {\n          if (snapshot.hasError) {\n            return CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,\n              action: FilledButton(onPressed: () => c.sync(), child: Text('retry'.tr)));\n          }\n          final data = snapshot.data;\n          if (data == null) return const Center(child: CircularProgressIndicator());\n          int count(String key) => (data[key] as num? ?? 0).toInt();\n          final total = count('total');\n          final remaining = count('remaining');\n          final reviewed = (total - remaining).clamp(0, total).toInt();\n          final progress = total == 0 ? 0.0 : reviewed / total;\n          return ListView(\n            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),\n            children: [\n              Text('homeHeading'.tr, style: theme.textTheme.headlineMedium),\n              const SizedBox(height: 4),\n              Text('homeSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),\n              const SizedBox(height: 18),\n              if (limited) ...[\n                CleanPanel(\n                  onTap: () => PhotoManager.presentLimited(),\n                  child: Row(children: [\n                    const CleanIcon(Icons.lock_outline),\n                    const SizedBox(width: 12),\n                    Expanded(child: Text('limited'.tr, style: theme.textTheme.titleSmall)),\n                    const Icon(Icons.chevron_right),\n                  ]),\n                ),\n                const SizedBox(height: 12),\n              ],\n              // 핵심 CTA와 정리 상태를 한 곳에 집중한다.\n              Container(\n                padding: const EdgeInsets.all(20),\n                decoration: BoxDecoration(\n                  color: SwipeTheme.forest,\n                  borderRadius: BorderRadius.circular(26),\n                  gradient: const LinearGradient(\n                    begin: Alignment.topLeft, end: Alignment.bottomRight,\n                    colors: [Color(0xff123c32), Color(0xff205747)],\n                  ),\n                ),\n                child: Column(\n                  crossAxisAlignment: CrossAxisAlignment.start,\n                  children: [\n                    Row(children: [\n                      const Icon(Icons.auto_awesome_outlined, size: 17, color: SwipeTheme.mint),\n                      const SizedBox(width: 7),\n                      Expanded(child: Text('reviewProgress'.tr,\n                        style: theme.textTheme.labelLarge?.copyWith(color: SwipeTheme.mint))),\n                    ]),\n                    const SizedBox(height: 18),\n                    Row(children: [\n                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                        Text('remaining'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),\n                        const SizedBox(height: 3),\n                        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,\n                          child: Text('$remaining', style: const TextStyle(\n                            color: Colors.white, fontSize: 43, fontWeight: FontWeight.w800, height: 1.1, letterSpacing: -2,\n                          ))),\n                        const SizedBox(height: 6),\n                        Text('${'reviewed'.tr}  $reviewed / $total', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),\n                      ])),\n                      const SizedBox(width: 14),\n                      SizedBox(width: 88, height: 88, child: Stack(\n                        fit: StackFit.expand,\n                        children: [\n                          CircularProgressIndicator(\n                            value: progress, strokeWidth: 8, color: SwipeTheme.mint,\n                            backgroundColor: Colors.white.withValues(alpha: .15),\n                          ),\n                          Center(child: FittedBox(fit: BoxFit.scaleDown,\n                            child: Text('${(progress * 100).round()}%',\n                              style: const TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.w800)))),\n                        ],\n                      )),\n                    ]),\n                    const SizedBox(height: 20),\n                    SizedBox(width: double.infinity, child: FilledButton.icon(\n                      style: FilledButton.styleFrom(backgroundColor: SwipeTheme.mint, foregroundColor: SwipeTheme.forest),\n                      onPressed: () => Get.to(() => const MediaStartPage()),\n                      icon: const Icon(Icons.swipe_rounded),\n                      label: Text('start'.tr),\n                    )),\n                    Center(child: TextButton.icon(\n                      style: TextButton.styleFrom(foregroundColor: Colors.white),\n                      onPressed: () => _resume(c),\n                      icon: const Icon(Icons.history, size: 18),\n                      label: Text('resumeSession'.tr),\n                    )),\n                  ],\n                ),\n              ),\n              const SizedBox(height: 20),\n              CleanSectionTitle('libraryOverview'.tr),\n              Row(children: [\n                Expanded(child: _HomeMetric(icon: Icons.photo_outlined, label: 'photos'.tr, value: count('photos'),\n                  onTap: () => Get.to(() => const SwipePage(type: 1)))),\n                const SizedBox(width: 10),\n                Expanded(child: _HomeMetric(icon: Icons.videocam_outlined, label: 'videos'.tr, value: count('videos'),\n                  onTap: () => Get.to(() => const SwipePage(type: 2)))),\n              ]),\n              const SizedBox(height: 10),\n              Row(children: [\n                Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'))),\n                const SizedBox(width: 10),\n                Expanded(child: _HomeMetric(icon: Icons.delete_outline, label: 'pending'.tr, value: count('pending'), danger: true,\n                  onTap: () => Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)),\n                    body: const SafeArea(child: TrashPage()))))),\n              ]),\n              const SizedBox(height: 20),\n              CleanSectionTitle('storage'.tr),\n              CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                Row(children: [\n                  const CleanIcon(Icons.sd_storage_outlined),\n                  const SizedBox(width: 12),\n                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                    Text(formatBytes(free), style: theme.textTheme.headlineSmall),\n                    Text('available'.tr, style: theme.textTheme.bodySmall),\n                  ])),\n                  if (capacity != null) Text(formatBytes(capacity), style: theme.textTheme.bodySmall),\n                ]),\n                if (capacity != null && capacity > 0 && free != null) ...[\n                  const SizedBox(height: 16),\n                  CleanProgress(value: (1 - free / capacity).toDouble(), height: 8),\n                ],\n              ])),\n              if (Get.isRegistered<LocalAnalysisService>()) ...[\n                const SizedBox(height: 20),\n                CleanSectionTitle('analysis'.tr),\n                CleanPanel(\n                  onTap: () => Get.to(() => const AnalysisPage()),\n                  child: Row(children: [\n                    const CleanIcon(Icons.auto_awesome, size: 52),\n                    const SizedBox(width: 12),\n                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                      Text('analysis'.tr, style: theme.textTheme.titleMedium),\n                      const SizedBox(height: 4),\n                      Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),\n                    ])),\n                    const Icon(Icons.arrow_forward_rounded),\n                  ]),\n                ),\n              ],\n              const SizedBox(height: 20),\n              CleanSectionTitle('history'.tr),\n              FutureBuilder<List<Map<String, Object?>>>(\n                future: c.repository.db.query('cleanup_history', orderBy: 'created DESC', limit: 10),\n                builder: (context, history) {\n                  if (history.connectionState == ConnectionState.waiting && !history.hasData) {\n                    return const LinearProgressIndicator();\n                  }\n                  final rows = history.data ?? [];\n                  return CleanPanel(\n                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),\n                    child: Column(children: [\n                      if (history.hasError) ListTile(title: Text('loadError'.tr))\n                      else if (rows.isEmpty) ListTile(\n                        leading: const CleanIcon(Icons.history),\n                        title: Text('noHistory'.tr),\n                      )\n                      else for (final row in rows)\n                        ListTile(\n                          leading: const CleanIcon(Icons.check_circle_outline),\n                          title: Text(DateTime.fromMillisecondsSinceEpoch(row['created'] as int).toLocal().toString().split('.').first),\n                          subtitle: Text(formatBytes(row['bytes'] as num?)),\n                        ),\n                    ]),\n                  );\n                },\n              ),\n            ],\n          );\n        },\n      );\n    });\n  }\n}\n\nclass _HomeMetric extends StatelessWidget {\n  const _HomeMetric({required this.icon, required this.label, required this.value, this.danger = false, this.onTap});\n  final IconData icon;\n  final String label;\n  final int value;\n  final bool danger;\n  final VoidCallback? onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    final theme = Theme.of(context);\n    return CleanPanel(\n      onTap: onTap,\n      padding: const EdgeInsets.all(13),\n      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n        Row(children: [\n          CleanIcon(icon, danger: danger, size: 38),\n          const Spacer(),\n          if (onTap != null) Icon(Icons.north_east, size: 16, color: theme.colorScheme.onSurfaceVariant),\n        ]),\n        const SizedBox(height: 10),\n        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,\n          child: Text('$value', style: theme.textTheme.headlineMedium?.copyWith(\n            color: danger ? theme.colorScheme.error : theme.colorScheme.onSurface))),\n        Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),\n      ]),\n    );\n  }\n}\n\nclass MediaStartPage extends StatelessWidget {\n  const MediaStartPage({super.key});\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text('start'.tr)),\n    body: SafeArea(child: ListView(\n      padding: const EdgeInsets.all(18),\n      children: [\n        Text('chooseMedia'.tr, style: Theme.of(context).textTheme.headlineMedium),\n        const SizedBox(height: 20),\n        for (final type in [1, 2]) ...[\n          CleanPanel(\n            onTap: () => Get.to(() => SwipePage(type: type)),\n            child: Row(children: [\n              CleanIcon(type == 1 ? Icons.photo_library_outlined : Icons.video_library_outlined, size: 64),\n              const SizedBox(width: 16),\n              Expanded(child: Text((type == 1 ? 'photos' : 'videos').tr, style: Theme.of(context).textTheme.titleLarge)),\n              const Icon(Icons.arrow_forward_rounded),\n            ]),\n          ),\n          const SizedBox(height: 12),\n        ],\n      ],\n    )),\n  );\n}\n\nclass CleanPage extends StatefulWidget {\n  const CleanPage({super.key});\n  @override\n  State<CleanPage> createState() => _CleanPageState();\n}\n\nclass _CleanPageState extends State<CleanPage> {\n  String? year;\n  int mediaType = 1;\n\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    final theme = Theme.of(context);\n    return Obx(() {\n      c.revision.value;\n      final albums = c.albums.toList();\n      return FutureBuilder<List<Map<String, Object?>>>(\n        key: ValueKey(mediaType),\n        future: c.months(type: mediaType),\n        builder: (context, snapshot) {\n          final rows = snapshot.data ?? [];\n          final years = rows.map((r) => (r['month'] as String).substring(0, 4)).toSet().toList();\n          final activeYear = years.contains(year) ? year : null;\n          final filtered = rows.where((r) => activeYear == null || (r['month'] as String).startsWith(activeYear)).toList();\n          return CustomScrollView(\n            slivers: [\n              SliverPadding(\n                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),\n                sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [\n                  Text('cleanHeading'.tr, style: theme.textTheme.headlineMedium),\n                  const SizedBox(height: 5),\n                  Text('cleanSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),\n                  const SizedBox(height: 16),\n                  SegmentedButton<int>(\n                    segments: [\n                      ButtonSegment(value: 1, label: Text('photos'.tr), icon: const Icon(Icons.photo_outlined)),\n                      ButtonSegment(value: 2, label: Text('videos'.tr), icon: const Icon(Icons.videocam_outlined)),\n                    ],\n                    selected: {mediaType},\n                    onSelectionChanged: (values) => setState(() { mediaType = values.first; year = null; }),\n                  ),\n                  const SizedBox(height: 14),\n                  CleanPanel(\n                    onTap: () => Get.to(() => SwipePage(type: mediaType)),\n                    child: Row(children: [\n                      CleanIcon(mediaType == 1 ? Icons.collections_outlined : Icons.video_library_outlined, size: 48),\n                      const SizedBox(width: 14),\n                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                        Text('all'.tr, style: theme.textTheme.titleMedium),\n                        Text('start'.tr, style: theme.textTheme.bodySmall),\n                      ])),\n                      const Icon(Icons.arrow_forward_rounded),\n                    ]),\n                  ),\n                  const SizedBox(height: 18),\n                  CleanPanel(\n                    padding: EdgeInsets.zero,\n                    child: ExpansionTile(\n                      leading: const Icon(Icons.folder_open_outlined),\n                      title: Text((mediaType == 1 ? 'photoAlbums' : 'videoAlbums').tr),\n                      children: [\n                        if (albums.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('empty'.tr)),\n                        for (final album in albums)\n                          ListTile(title: Text(album.name), trailing: const Icon(Icons.chevron_right),\n                            onTap: () => Get.to(() => AlbumPage(album, type: mediaType))),\n                      ],\n                    ),\n                  ),\n                  const SizedBox(height: 18),\n                  Row(children: [\n                    Expanded(child: Text('months'.tr, style: theme.textTheme.titleLarge)),\n                    DropdownButton<String>(\n                      value: activeYear,\n                      hint: Text('year'.tr),\n                      items: [\n                        DropdownMenuItem<String>(value: null, child: Text('all'.tr)),\n                        ...years.map((y) => DropdownMenuItem(value: y, child: Text(y))),\n                      ],\n                      onChanged: (v) => setState(() => year = v),\n                    ),\n                  ]),\n                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData)\n                    const LinearProgressIndicator()\n                  else if (snapshot.hasError)\n                    CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr,\n                      action: TextButton(onPressed: () => c.sync(), child: Text('retry'.tr)))\n                  else if (filtered.isEmpty)\n                    CleanEmptyState(icon: Icons.calendar_month_outlined, title: 'empty'.tr),\n                ])),\n              ),\n              SliverPadding(\n                padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),\n                sliver: SliverList.builder(\n                  itemCount: filtered.length,\n                  itemBuilder: (context, index) {\n                    final row = filtered[index];\n                    final total = (row['total'] as num).toInt();\n                    final reviewed = (row['reviewed'] as num? ?? 0).toInt();\n                    final progress = total == 0 ? 0.0 : (reviewed / total).clamp(0.0, 1.0).toDouble();\n                    final month = row['month'] as String;\n                    return Padding(\n                      padding: const EdgeInsets.only(bottom: 10),\n                      child: CleanPanel(\n                        padding: const EdgeInsets.all(12),\n                        onTap: () => Get.to(() => SwipePage(month: month, type: mediaType)),\n                        child: Row(children: [\n                          ClipRRect(borderRadius: BorderRadius.circular(13),\n                            child: SizedBox(width: 68, height: 68, child: MediaThumbnail(row['cover'] as String))),\n                          const SizedBox(width: 12),\n                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                            Text(month, style: theme.textTheme.titleMedium),\n                            const SizedBox(height: 6),\n                            Text('${'reviewed'.tr} $reviewed / $total', style: theme.textTheme.bodySmall),\n                            const SizedBox(height: 7),\n                            CleanProgress(value: progress),\n                          ])),\n                          const SizedBox(width: 10),\n                          Icon(progress == 1 ? Icons.check_circle_rounded : Icons.chevron_right_rounded,\n                            color: progress == 1 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),\n                        ]),\n                      ),\n                    );\n                  },\n                ),\n              ),\n            ],\n          );\n        },\n      );\n    });\n  }\n}\n\nclass AlbumPage extends StatefulWidget {\n  const AlbumPage(this.album, {super.key, this.type = 1});\n  final AssetPathEntity album;\n  final int type;\n  @override\n  State<AlbumPage> createState() => _AlbumPageState();\n}\n\nclass _AlbumPageState extends State<AlbumPage> {\n  final assets = <AssetEntity>[];\n  bool more = true;\n  bool busy = false;\n  int page = 0;\n  int total = 0;\n  @override\n  void initState() {\n    super.initState();\n    load();\n  }\n\n  Future<void> load() async {\n    if (busy) return;\n    setState(() => busy = true);\n    try {\n      final batch = await widget.album.getAssetListPaged(page: page, size: 200);\n      final filtered = batch\n          .where(\n            (asset) => widget.type == 1\n                ? asset.type == AssetType.image\n                : asset.type == AssetType.video,\n          )\n          .toList();\n      if (mounted) {\n        setState(() {\n          assets.addAll(filtered);\n          page++;\n          more = batch.length == 200;\n        });\n      }\n    } catch (_) {\n      Get.snackbar('SwipeClean', 'loadError'.tr);\n    } finally {\n      if (mounted) setState(() => busy = false);\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(widget.album.name)),\n    body: Column(\n      children: [\n        Padding(\n          padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),\n          child: Row(children: [\n            const CleanIcon(Icons.folder_open_outlined),\n            const SizedBox(width: 12),\n            Expanded(child: Text('${assets.length} ${'loaded'.tr}', style: Theme.of(context).textTheme.titleMedium)),\n          ]),\n        ),\n        FilledButton(\n          onPressed: assets.isEmpty\n              ? null\n              : () => Get.to(\n                  () => SwipePage(\n                    ids: assets.map((a) => a.id).toList(),\n                    title: widget.album.name,\n                    type: widget.type,\n                  ),\n                ),\n          child: Text('start'.tr),\n        ),\n        Expanded(\n          child: GridView.builder(\n            padding: const EdgeInsets.all(14),\n            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(\n              maxCrossAxisExtent: 150,\n              crossAxisSpacing: 6,\n              mainAxisSpacing: 6,\n            ),\n            itemCount: assets.length,\n            itemBuilder: (context, i) => ClipRRect(\n              borderRadius: BorderRadius.circular(12),\n              child: MediaThumbnail(assets[i].id),\n            ),\n          ),\n        ),\n        if (more)\n          TextButton(onPressed: busy ? null : load, child: Text('more'.tr)),\n      ],\n    ),\n  );\n}\n\nclass SettingsPage extends StatelessWidget {\n  const SettingsPage({super.key});\n  @override\n  Widget build(BuildContext context) {\n    final c = Get.find<LibraryController>();\n    return ListView(\n      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),\n      children: [\n        Text('settingsHeading'.tr, style: Theme.of(context).textTheme.headlineMedium),\n        const SizedBox(height: 6),\n        Text('settingsSubheading'.tr, style: Theme.of(context).textTheme.bodyMedium),\n        const SizedBox(height: 18),\n        CleanSectionTitle('appearanceSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.language_rounded, size: 38),\n          title: Text('language'.tr),\n          trailing: DropdownButton<String>(\n            value: ['ko', 'ja', 'en'].contains(Get.locale?.languageCode)\n                ? Get.locale!.languageCode\n                : 'en',\n            items: const [\n              DropdownMenuItem(value: 'ko', child: Text('한국어')),\n              DropdownMenuItem(value: 'ja', child: Text('日本語')),\n              DropdownMenuItem(value: 'en', child: Text('English')),\n            ],\n            onChanged: (v) async {\n              if (v != null) {\n                await c.repository.setSetting('language', v);\n                Get.updateLocale(Locale(v));\n              }\n            },\n          ),\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.palette_outlined, size: 38),\n          title: Text('theme'.tr),\n          trailing: DropdownButton<ThemeMode>(\n            value: Get.find<ThemePreferences>().mode.value,\n            items: ThemeMode.values\n                .map((t) => DropdownMenuItem(value: t, child: Text(t.name.tr)))\n                .toList(),\n            onChanged: (v) async {\n              if (v != null) {\n                await c.repository.setSetting('theme', v.name);\n                Get.find<ThemePreferences>().mode.value = v;\n                Get.changeThemeMode(v);\n              }\n            },\n          ),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('accessSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.photo_library_outlined, size: 38),\n          title: Text('manage'.tr),\n          onTap: () => PhotoManager.openSetting(),\n        ),\n        if (c.permission.value == PermissionState.limited)\n          ListTile(\n            title: Text('limited'.tr),\n            onTap: () => PhotoManager.presentLimited(),\n          ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('toolsSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        if (Get.isRegistered<LocalAnalysisService>())\n          ListTile(\n            leading: const CleanIcon(Icons.auto_awesome, size: 38),\n            title: Text('analysis'.tr),\n            onTap: () => Get.to(() => const AnalysisPage()),\n          ),\n        ListTile(\n          leading: const CleanIcon(Icons.bar_chart_rounded, size: 38),\n          title: Text('statistics'.tr),\n          onTap: () => Get.to(() => const StatisticsPage()),\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.volunteer_activism_outlined, size: 38),\n          title: Text('donationTitle'.tr),\n          subtitle: Text('donationShortDescription'.tr),\n          onTap: () => Get.to(() => const DonationPage()),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('privacy'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.security_outlined, size: 38),\n          title: Text('adPrivacy'.tr),\n          onTap: () => Get.find<BannerAdService>().privacyOptions(),\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.description_outlined, size: 38),\n          title: Text('terms'.tr),\n          onTap: () => Get.dialog(\n            AlertDialog(\n              title: Text('terms'.tr),\n              content: Text('termsText'.tr),\n              actions: [\n                TextButton(\n                  onPressed: () => Get.back(),\n                  child: Text('confirm'.tr),\n                ),\n              ],\n            ),\n          ),\n        ),\n        ])),\n        const SizedBox(height: 12),\n        CleanSectionTitle('dataSection'.tr),\n        CleanPanel(padding: EdgeInsets.zero, child: Column(children: [\n        ListTile(\n          leading: const CleanIcon(Icons.cleaning_services_outlined, size: 38),\n          title: Text('cache'.tr),\n          onTap: () async {\n            if (Get.isRegistered<LocalAnalysisService>()) {\n              await Get.find<LocalAnalysisService>().clearCache();\n            }\n            await c.repository.db.delete('media_analysis');\n            Get.snackbar('SwipeClean', 'saved'.tr);\n          },\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.restart_alt_rounded, size: 38, danger: true),\n          title: Text('reset'.tr),\n          onTap: () async {\n            final yes = await Get.dialog<bool>(\n              AlertDialog(\n                title: Text('reset'.tr),\n                content: Text('resetWarning'.tr),\n                actions: [\n                  TextButton(\n                    onPressed: () => Get.back(result: false),\n                    child: Text('cancel'.tr),\n                  ),\n                  TextButton(\n                    onPressed: () => Get.back(result: true),\n                    child: Text('confirm'.tr),\n                  ),\n                ],\n              ),\n            );\n            if (yes == true) {\n              await c.repository.reset();\n              c.revision.value++;\n              Get.snackbar('SwipeClean', 'saved'.tr);\n            }\n          },\n        ),\n        ListTile(\n          leading: const CleanIcon(Icons.lock_outline_rounded, size: 38),\n          title: Text('privacy'.tr),\n          onTap: () => Get.dialog(\n            AlertDialog(\n              title: Text('privacy'.tr),\n              content: Text('privacyDetails'.tr),\n              actions: [\n                TextButton(\n                  onPressed: () => Get.back(),\n                  child: Text('confirm'.tr),\n                ),\n              ],\n            ),\n          ),\n        ),\n        ListTile(leading: const CleanIcon(Icons.info_outline, size: 38), title: Text('version'.tr), trailing: const Text('1.1.0')),\n        ])),\n      ],\n    );\n  }\n}\n\nclass ThemePreferences extends GetxService {\n  ThemePreferences(ThemeMode initial) : mode = initial.obs;\n  final Rx<ThemeMode> mode;\n}\n"}, 'lib/app/modules/swipe/views/swipe_page.dart': {'85ebeea9552a93a236716f726e4fcc91b31a46ac56b154e3d6e508b9bd4c6262': 'import \'dart:async\';\nimport \'../../../core/services/media/thumbnail_cache.dart\';\nimport \'package:flutter/material.dart\';\nimport \'../../../widgets/clean_ui.dart\';\nimport \'package:get/get.dart\';\nimport \'package:photo_manager/photo_manager.dart\';\nimport \'../../../data/models/media_record.dart\';\nimport \'../../../data/models/media_scope.dart\';\nimport \'../../home/controllers/library_controller.dart\';\nimport \'../../../widgets/media_thumbnail.dart\';\nimport \'preview_page.dart\';\nimport \'../widgets/swipe_gesture_card.dart\';\n\nclass SwipePage extends StatefulWidget {\n  const SwipePage({super.key, this.month, this.albumId, this.title, this.type = 1});\n  final String? month;\n  final String? albumId;\n  final String? title;\n  final int type;\n  @override\n  State<SwipePage> createState() => _SwipePageState();\n}\n\nclass _SwipePageState extends State<SwipePage> {\n  final c = Get.find<LibraryController>();\n  List<MediaRecord> items = [];\n  bool loading = true;\n  bool saving = false;\n  bool _gestureActive = false;\n  int total = 0;\n  int remaining = 0;\n  bool measuring = false;\n  late Worker revisionWorker;\n  bool needsReload = false;\n  bool loadFailed = false;\n  bool _reloading = false;\n  bool get _canReview => !saving && !loading && !loadFailed;\n  MediaScope get scope => MediaScope(\n    month: widget.month, type: widget.type, albumId: widget.albumId,\n  );\n  @override\n  void initState() {\n    super.initState();\n    if (widget.albumId == null) {\n      unawaited(c.repository.setSetting(\'lastMonth\', widget.month ?? \'\'));\n      unawaited(c.repository.setSetting(\'lastType\', widget.type.toString()));\n    }\n    revisionWorker = ever(c.revision, (_) {\n      // 드래그 중 비동기 갱신으로 카드가 바뀌지 않게 다음 동작 전에 반영한다.\n      needsReload = true;\n      if (!saving && !loading && !_gestureActive) unawaited(reload());\n    });\n    reload();\n  }\n\n  Future<void> reload() async {\n    if (_reloading || !mounted) return;\n    _reloading = true;\n    final revision = c.revision.value;\n    setState(() {\n      loading = true;\n      loadFailed = false;\n    });\n    try {\n      final result = await c.records(\n        month: widget.month,\n        state: \'unreviewed\',\n        type: widget.type,\n        albumId: widget.albumId,\n      );\n      final stats = await c.statsForType(\n        widget.type, month: widget.month, albumId: widget.albumId,\n      );\n      if (!mounted) return;\n      setState(() {\n        items = result;\n        total = (stats[\'total\'] as num).toInt();\n        remaining = (stats[\'remaining\'] as num).toInt();\n        needsReload = c.revision.value != revision;\n      });\n      unawaited(preload(result.skip(1).take(2).map((a) => a.id).toList()));\n    } catch (_) {\n      if (mounted) setState(() => loadFailed = true);\n    } finally {\n      _reloading = false;\n      if (mounted) {\n        setState(() => loading = false);\n        if (needsReload && !loadFailed && !saving) unawaited(reload());\n      }\n    }\n  }\n\n  Future<void> preload(List<String> ids) async {\n    if (!mounted) return;\n    for (final id in ids) {\n      if (!mounted) return;\n      await ThumbnailCache.load(id, 1080);\n    }\n  }\n\n  @override\n  void dispose() {\n    revisionWorker.dispose();\n\n    super.dispose();\n  }\n\n  // 드래그 상태는 시작/끝에서만 전달하며 프레임별 이동은 카드 내부에서 처리한다.\n  void _onInteractionChanged(bool active) {\n    if (!mounted || _gestureActive == active) return;\n    setState(() => _gestureActive = active);\n    if (!active && needsReload && !saving && !loading) {\n      unawaited(reload());\n    }\n  }\n\n  Future<void> _onGestureDecision(SwipeAction action) async {\n    if (!mounted) return;\n    switch (action) {\n      case SwipeAction.keep:\n        await decide(ReviewState.kept, fromGesture: true);\n      case SwipeAction.pendingDeletion:\n        await decide(ReviewState.pendingDeletion, fromGesture: true);\n      case SwipeAction.favorite:\n        await decide(ReviewState.kept, favorite: true, fromGesture: true);\n    }\n  }\n\n  Future<void> decide(\n    ReviewState state, {\n    bool favorite = false,\n    bool fromGesture = false,\n  }) async {\n    if (!_canReview || items.isEmpty || (_gestureActive && !fromGesture)) return;\n    setState(() => saving = true);\n    try {\n      final externalChange = needsReload;\n      final previousRevision = c.revision.value;\n      await c.decide(items.first, state, favorite: favorite);\n      needsReload = externalChange || c.revision.value != previousRevision + 1;\n      // 준비된 카드 목록을 소비하므로 다음 사진마다 60개를 다시 읽지 않는다.\n      if (mounted) {\n        setState(() {\n          items = items.skip(1).toList();\n          remaining = (remaining - 1).clamp(0, total).toInt();\n        });\n      }\n      if (items.isEmpty || needsReload) {\n        await reload();\n      } else {\n        unawaited(preload(items.skip(1).take(2).map((a) => a.id).toList()));\n      }\n    } catch (_) {\n      Get.snackbar(\'SwipeClean\', \'error\'.tr);\n      await reload();\n    } finally {\n      if (mounted) {\n        setState(() {\n          saving = false;\n          _gestureActive = false;\n        });\n        if (needsReload && !loadFailed) unawaited(reload());\n      }\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(\n      title: Text(widget.title ?? widget.month ?? \'all\'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),\n    ),\n    body: SafeArea(\n      child: loading\n          ? const Center(child: CircularProgressIndicator())\n          : loadFailed\n          ? CleanEmptyState(icon: Icons.error_outline, title: \'loadError\'.tr,\n              action: FilledButton(onPressed: reload, child: Text(\'retry\'.tr)))\n          : Obx(() {\n              if (!c.permission.value.hasAccess || !c.ready.value) {\n                return CleanEmptyState(icon: Icons.lock_outline, title: \'permission\'.tr);\n              }\n              final theme = Theme.of(context);\n              final canAct = _canReview && !_gestureActive && !measuring;\n              final ready = canAct && items.isNotEmpty;\n              final progress = total == 0 ? 0.0 : ((total - remaining) / total).clamp(0.0, 1.0).toDouble();\n              final item = items.isEmpty ? null : items.first;\n              final metadata = item == null ? \'\' : [\n                \'${item.data[\'width\']} × ${item.data[\'height\']}\',\n                item.bytes == null ? \'unknown\'.tr : formatBytes(item.bytes),\n                if (item.type == 2) \'${item.data[\'duration\']}s\',\n              ].join(\' · \');\n              return Padding(\n                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),\n                child: Column(\n                  children: [\n                    // 사진 영역을 넓게 유지하면서 진행률과 보조 조작을 한 줄에 배치한다.\n                    Padding(\n                      padding: const EdgeInsets.symmetric(horizontal: 4),\n                      child: Row(\n                        children: [\n                          Expanded(child: Column(\n                            crossAxisAlignment: CrossAxisAlignment.start,\n                            children: [\n                              Text(\'${\'reviewed\'.tr}  ${total - remaining} / $total\',\n                                maxLines: 1, overflow: TextOverflow.ellipsis,\n                                style: theme.textTheme.titleSmall),\n                              const SizedBox(height: 6),\n                              CleanProgress(value: progress),\n                              const SizedBox(height: 4),\n                              Text(\'${\'remaining\'.tr}: $remaining\',\n                                style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                            ],\n                          )),\n                          const SizedBox(width: 10),\n                          IconButton.filledTonal(\n                            tooltip: \'undo\'.tr,\n                            onPressed: !canAct ? null : () async {\n                              setState(() => saving = true);\n                              try {\n                                await c.undo(scope: scope);\n                                await reload();\n                              } finally {\n                                if (mounted) setState(() => saving = false);\n                              }\n                            },\n                            icon: const Icon(Icons.undo_rounded),\n                          ),\n                          IconButton.filledTonal(\n                            tooltip: \'favorite\'.tr,\n                            onPressed: !ready ? null : () => decide(ReviewState.kept, favorite: true),\n                            icon: Icon(Icons.star_outline_rounded, color: ready ? theme.colorScheme.primary : null),\n                          ),\n                        ],\n                      ),\n                    ),\n                    const SizedBox(height: 10),\n                    Expanded(\n                      child: item == null\n                          ? CleanEmptyState(icon: Icons.check_circle_outline_rounded, title: \'done\'.tr,\n                              subtitle: \'doneSubtitle\'.tr)\n                          : SwipeGestureCard(\n                              key: ValueKey("${item.id}:${item.data[\'modified\']}"),\n                              enabled: _canReview && !measuring,\n                              onInteractionChanged: _onInteractionChanged,\n                              onDecision: _onGestureDecision,\n                              onTap: () => Get.to(() => PreviewPage(item.id)),\n                              child: ColoredBox(\n                                color: const Color(0xff17211e),\n                                child: MediaThumbnail(item.id, size: 1080, fit: BoxFit.contain),\n                              ),\n                              nextCard: items.length > 1\n                                  ? ColoredBox(\n                                      color: const Color(0xff17211e),\n                                      child: MediaThumbnail(items[1].id, size: 1080, fit: BoxFit.contain),\n                                    )\n                                  : null,\n                            ),\n                    ),\n                    if (item != null) ...[\n                      const SizedBox(height: 8),\n                      Padding(\n                        padding: const EdgeInsets.symmetric(horizontal: 5),\n                        child: Row(children: [\n                          Icon(item.type == 2 ? Icons.videocam_outlined : Icons.photo_outlined,\n                            size: 20, color: theme.colorScheme.onSurfaceVariant),\n                          const SizedBox(width: 9),\n                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                            Text(item.created.toLocal().toString().split(\' \').first,\n                              style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                            Text(metadata,\n                              style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                          ])),\n                          if (item.bytes == null)\n                            IconButton(\n                              tooltip: \'measureSize\'.tr,\n                              onPressed: !canAct ? null : () async {\n                                final target = item;\n                                setState(() => measuring = true);\n                                try {\n                                  await c.measureSize(target);\n                                  if (mounted && items.isNotEmpty && items.first.id == target.id) {\n                                    await reload();\n                                  }\n                                } finally {\n                                  if (mounted) setState(() => measuring = false);\n                                }\n                              },\n                              icon: measuring\n                                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))\n                                  : const Icon(Icons.data_usage_outlined),\n                            ),\n                          IconButton(\n                            tooltip: \'preview\'.tr,\n                            onPressed: !canAct ? null : () => Get.to(() => PreviewPage(item.id)),\n                            icon: const Icon(Icons.open_in_full_rounded, size: 20),\n                          ),\n                        ]),\n                      ),\n                    ],\n                    const SizedBox(height: 6),\n                    Row(children: [\n                      Expanded(child: CleanDecisionButton(\n                        label: \'pending\'.tr,\n                        icon: Icons.delete_outline_rounded,\n                        danger: true,\n                        onPressed: !ready ? null : () => decide(ReviewState.pendingDeletion),\n                      )),\n                      const SizedBox(width: 10),\n                      Expanded(child: CleanDecisionButton(\n                        label: \'keep\'.tr,\n                        icon: Icons.check_rounded,\n                        onPressed: !ready ? null : () => decide(ReviewState.kept),\n                      )),\n                    ]),\n                    const SizedBox(height: 6),\n                    Text(\'swipeSideHint\'.tr,\n                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),\n                      maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),\n                  ],\n                ),\n              );\n            }),\n    ),\n  );\n}\n', '3a208203d3c2b1965b2c8d33dbfb488235a1a58b55c30c10e0355a390d2903cd': 'import \'dart:async\';\nimport \'../../../core/services/media/thumbnail_cache.dart\';\nimport \'package:flutter/material.dart\';\nimport \'../../../widgets/clean_ui.dart\';\nimport \'package:get/get.dart\';\nimport \'../../../data/models/media_record.dart\';\nimport \'../../home/controllers/library_controller.dart\';\nimport \'../../../widgets/media_thumbnail.dart\';\nimport \'preview_page.dart\';\nimport \'../widgets/swipe_gesture_card.dart\';\n\nclass SwipePage extends StatefulWidget {\n  const SwipePage({super.key, this.month, this.ids, this.title, this.type = 1});\n  final String? month;\n  final List<String>? ids;\n  final String? title;\n  final int type;\n  @override\n  State<SwipePage> createState() => _SwipePageState();\n}\n\nclass _SwipePageState extends State<SwipePage> {\n  final c = Get.find<LibraryController>();\n  List<MediaRecord> items = [];\n  bool loading = true;\n  bool saving = false;\n  bool _gestureActive = false;\n  int total = 0;\n  int remaining = 0;\n  bool measuring = false;\n  late Worker revisionWorker;\n  bool needsReload = false;\n  @override\n  void initState() {\n    super.initState();\n    if (widget.ids == null) {\n      unawaited(c.repository.setSetting(\'lastMonth\', widget.month ?? \'\'));\n      unawaited(c.repository.setSetting(\'lastType\', widget.type.toString()));\n    }\n    revisionWorker = ever(c.revision, (_) {\n      // 드래그 중 비동기 갱신으로 카드가 바뀌지 않게 다음 동작 전에 반영한다.\n      needsReload = true;\n      if (!saving && !loading && !_gestureActive) unawaited(reload());\n    });\n    reload();\n  }\n\n  Future<void> reload() async {\n    final result = await c.records(\n      month: widget.month,\n      state: \'unreviewed\',\n      type: widget.type,\n      ids: widget.ids,\n    );\n    if (result.isNotEmpty) {\n      unawaited(preload(result.skip(1).take(2).map((a) => a.id).toList()));\n    }\n    final stats = await c.statsForType(widget.type);\n    if (mounted) {\n      setState(() {\n        items = result;\n        loading = false;\n        total = stats[\'total\'] as int;\n        remaining = stats[\'remaining\'] as int;\n        needsReload = false;\n      });\n    }\n  }\n\n  Future<void> preload(List<String> ids) async {\n    if (!mounted) return;\n    for (final id in ids) {\n      if (!mounted) return;\n      await ThumbnailCache.load(id, 1080);\n    }\n  }\n\n  @override\n  void dispose() {\n    revisionWorker.dispose();\n\n    super.dispose();\n  }\n\n  // 드래그 상태는 시작/끝에서만 전달하며 프레임별 이동은 카드 내부에서 처리한다.\n  void _onInteractionChanged(bool active) {\n    if (!mounted || _gestureActive == active) return;\n    setState(() => _gestureActive = active);\n    if (!active && needsReload && !saving && !loading) {\n      unawaited(reload());\n    }\n  }\n\n  Future<void> _onGestureDecision(SwipeAction action) async {\n    if (!mounted) return;\n    switch (action) {\n      case SwipeAction.keep:\n        await decide(ReviewState.kept, fromGesture: true);\n      case SwipeAction.pendingDeletion:\n        await decide(ReviewState.pendingDeletion, fromGesture: true);\n      case SwipeAction.favorite:\n        await decide(ReviewState.kept, favorite: true, fromGesture: true);\n    }\n  }\n\n  Future<void> decide(\n    ReviewState state, {\n    bool favorite = false,\n    bool fromGesture = false,\n  }) async {\n    if (saving || loading || items.isEmpty || (_gestureActive && !fromGesture)) return;\n    setState(() => saving = true);\n    try {\n      final externalChange = needsReload;\n      await c.decide(items.first, state, favorite: favorite);\n      needsReload = externalChange;\n      // 준비된 카드 목록을 소비하므로 다음 사진마다 60개를 다시 읽지 않는다.\n      if (mounted) {\n        setState(() {\n          items = items.skip(1).toList();\n          remaining = (remaining - 1).clamp(0, total);\n        });\n      }\n      if (items.isEmpty || needsReload) {\n        await reload();\n      } else {\n        unawaited(preload(items.skip(1).take(2).map((a) => a.id).toList()));\n      }\n    } catch (_) {\n      Get.snackbar(\'SwipeClean\', \'error\'.tr);\n    } finally {\n      if (mounted) {\n        setState(() {\n          saving = false;\n          _gestureActive = false;\n        });\n      }\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(\n      title: Text(widget.title ?? widget.month ?? \'all\'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),\n    ),\n    body: SafeArea(\n      child: loading\n          ? const Center(child: CircularProgressIndicator())\n          : Builder(builder: (context) {\n              final theme = Theme.of(context);\n              final canAct = (!saving && !loading) && !_gestureActive && !measuring;\n              final ready = canAct && items.isNotEmpty;\n              final progress = total == 0 ? 0.0 : ((total - remaining) / total).clamp(0.0, 1.0).toDouble();\n              final item = items.isEmpty ? null : items.first;\n              final metadata = item == null ? \'\' : [\n                \'${item.data[\'width\']} × ${item.data[\'height\']}\',\n                item.bytes == null ? \'unknown\'.tr : formatBytes(item.bytes),\n                if (item.type == 2) \'${item.data[\'duration\']}s\',\n              ].join(\' · \');\n              return Padding(\n                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),\n                child: Column(\n                  children: [\n                    // 사진 영역을 넓게 유지하면서 진행률과 보조 조작을 한 줄에 배치한다.\n                    Padding(\n                      padding: const EdgeInsets.symmetric(horizontal: 4),\n                      child: Row(\n                        children: [\n                          Expanded(child: Column(\n                            crossAxisAlignment: CrossAxisAlignment.start,\n                            children: [\n                              Text(\'${\'reviewed\'.tr}  ${total - remaining} / $total\',\n                                maxLines: 1, overflow: TextOverflow.ellipsis,\n                                style: theme.textTheme.titleSmall),\n                              const SizedBox(height: 6),\n                              CleanProgress(value: progress),\n                              const SizedBox(height: 4),\n                              Text(\'${\'remaining\'.tr}: $remaining\',\n                                style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                            ],\n                          )),\n                          const SizedBox(width: 10),\n                          IconButton.filledTonal(\n                            tooltip: \'undo\'.tr,\n                            onPressed: !canAct ? null : () async {\n                              setState(() => saving = true);\n                              try {\n                                await c.undo();\n                                await reload();\n                              } finally {\n                                if (mounted) setState(() => saving = false);\n                              }\n                            },\n                            icon: const Icon(Icons.undo_rounded),\n                          ),\n                          IconButton.filledTonal(\n                            tooltip: \'favorite\'.tr,\n                            onPressed: !ready ? null : () => decide(ReviewState.kept, favorite: true),\n                            icon: Icon(Icons.star_outline_rounded, color: ready ? theme.colorScheme.primary : null),\n                          ),\n                        ],\n                      ),\n                    ),\n                    const SizedBox(height: 10),\n                    Expanded(\n                      child: item == null\n                          ? CleanEmptyState(icon: Icons.check_circle_outline_rounded, title: \'done\'.tr,\n                              subtitle: \'doneSubtitle\'.tr)\n                          : SwipeGestureCard(\n                              key: ValueKey("${item.id}:${item.data[\'modified\']}"),\n                              enabled: (!saving && !loading) && !measuring,\n                              onInteractionChanged: _onInteractionChanged,\n                              onDecision: _onGestureDecision,\n                              onTap: () => Get.to(() => PreviewPage(item.id)),\n                              child: ColoredBox(\n                                color: const Color(0xff17211e),\n                                child: MediaThumbnail(item.id, size: 1080),\n                              ),\n                              nextCard: items.length > 1\n                                  ? ColoredBox(\n                                      color: const Color(0xff17211e),\n                                      child: MediaThumbnail(items[1].id, size: 1080),\n                                    )\n                                  : null,\n                            ),\n                    ),\n                    if (item != null) ...[\n                      const SizedBox(height: 8),\n                      Padding(\n                        padding: const EdgeInsets.symmetric(horizontal: 5),\n                        child: Row(children: [\n                          Icon(item.type == 2 ? Icons.videocam_outlined : Icons.photo_outlined,\n                            size: 20, color: theme.colorScheme.onSurfaceVariant),\n                          const SizedBox(width: 9),\n                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                            Text(item.created.toLocal().toString().split(\' \').first,\n                              style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                            Text(metadata,\n                              style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),\n                          ])),\n                          if (item.bytes == null)\n                            IconButton(\n                              tooltip: \'measureSize\'.tr,\n                              onPressed: !canAct ? null : () async {\n                                final target = item;\n                                setState(() => measuring = true);\n                                try {\n                                  await c.measureSize(target);\n                                  if (mounted && items.isNotEmpty && items.first.id == target.id) {\n                                    await reload();\n                                  }\n                                } finally {\n                                  if (mounted) setState(() => measuring = false);\n                                }\n                              },\n                              icon: measuring\n                                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))\n                                  : const Icon(Icons.data_usage_outlined),\n                            ),\n                          IconButton(\n                            tooltip: \'preview\'.tr,\n                            onPressed: !canAct ? null : () => Get.to(() => PreviewPage(item.id)),\n                            icon: const Icon(Icons.open_in_full_rounded, size: 20),\n                          ),\n                        ]),\n                      ),\n                    ],\n                    const SizedBox(height: 6),\n                    Row(children: [\n                      Expanded(child: CleanDecisionButton(\n                        label: \'pending\'.tr,\n                        icon: Icons.delete_outline_rounded,\n                        danger: true,\n                        onPressed: !ready ? null : () => decide(ReviewState.pendingDeletion),\n                      )),\n                      const SizedBox(width: 10),\n                      Expanded(child: CleanDecisionButton(\n                        label: \'keep\'.tr,\n                        icon: Icons.check_rounded,\n                        onPressed: !ready ? null : () => decide(ReviewState.kept),\n                      )),\n                    ]),\n                    const SizedBox(height: 6),\n                    Text(\'swipeSideHint\'.tr,\n                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),\n                      maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),\n                  ],\n                ),\n              );\n            }),\n    ),\n  );\n}\n'}, 'lib/app/modules/trash/views/trash_page.dart': {'ad6d732278dac3bab69c45daab58d19542222a3d38d011167235b41abda096fd': "import 'package:flutter/material.dart';\nimport '../../../widgets/clean_ui.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport '../../../data/models/media_record.dart';\nimport '../../home/controllers/library_controller.dart';\nimport '../../swipe/views/preview_page.dart';\nimport '../../../widgets/media_thumbnail.dart';\n\nclass TrashPage extends StatefulWidget {\n  const TrashPage({super.key});\n  @override\n  State<TrashPage> createState() => _TrashPageState();\n}\n\nclass _TrashPageState extends State<TrashPage> {\n  final c = Get.find<LibraryController>();\n  final selected = <String>{};\n  List<MediaRecord> items = [];\n  bool loading = true;\n  bool more = true;\n  int _loadGeneration = 0;\n  bool fetching = false;\n  late Worker worker;\n  @override\n  void initState() {\n    super.initState();\n    worker = ever(c.revision, (_) => load());\n    load();\n  }\n\n  @override\n  void dispose() {\n    worker.dispose();\n    super.dispose();\n  }\n\n  Future<void> load({bool append = false}) async {\n    if (append && fetching) return;\n    final generation = ++_loadGeneration;\n    if (mounted) setState(() => fetching = true);\n    try {\n    final rows = await c.records(\n      state: 'pendingDeletion',\n      offset: append ? items.length : 0,\n    );\n    if (mounted && generation == _loadGeneration) {\n      setState(() {\n        items = append ? [...items, ...rows] : rows;\n        more = rows.length == 60;\n        loading = false;\n        selected.removeWhere((id) => !items.any((a) => a.id == id));\n      });\n    }\n    } catch (_) {\n      if (mounted && generation == _loadGeneration) {\n        Get.snackbar('SwipeClean', 'loadError'.tr);\n      }\n    } finally {\n      if (mounted && generation == _loadGeneration) {\n        setState(() {\n          fetching = false;\n          loading = false;\n        });\n      }\n    }\n  }\n\n  Future<void> remove() async {\n    final ids = selected.toList();\n    for (final item in items.where((item) => ids.contains(item.id))) {\n      try {\n        await c.decide(item, ReviewState.unreviewed);\n      } catch (_) {\n        Get.snackbar('SwipeClean', 'error'.tr);\n        break;\n      }\n    }\n    selected.clear();\n    if (mounted) setState(() {});\n  }\n\n  Future<void> delete() async {\n    final candidates = items.where((item) => selected.contains(item.id)).toList();\n    if (candidates.isEmpty) return;\n    final approved = await Get.dialog<bool>(\n      AlertDialog(\n        title: Text('${'delete'.tr} (${candidates.length})'),\n        content: Text('warning'.tr),\n        actions: [\n          TextButton(\n            onPressed: () => Get.back(result: false),\n            child: Text('cancel'.tr),\n          ),\n          FilledButton(\n            style: FilledButton.styleFrom(\n              backgroundColor: Theme.of(context).colorScheme.error,\n              foregroundColor: Theme.of(context).colorScheme.onError,\n            ),\n            onPressed: () => Get.back(result: true),\n            child: Text('confirm'.tr),\n          ),\n        ],\n      ),\n    );\n    if (approved != true) return;\n    try {\n      final count = await c.deleteSelected(candidates, confirmed: approved == true);\n      await Get.to(\n        () => Scaffold(\n          appBar: AppBar(title: Text('result'.tr)),\n          body: Center(\n            child: Padding(\n              padding: const EdgeInsets.all(24),\n              child: Column(\n                mainAxisSize: MainAxisSize.min,\n                children: [\n                  const Icon(Icons.task_alt, size: 72),\n                  Text(\n                    '${'success'.tr}: $count',\n                    style: Get.textTheme.headlineMedium,\n                  ),\n                  Text('${'failed'.tr}: ${candidates.length - count}'),\n                  const SizedBox(height: 20),\n                  Text('warning'.tr),\n                ],\n              ),\n            ),\n          ),\n        ),\n      );\n    } catch (_) {\n      Get.snackbar('SwipeClean', 'error'.tr);\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Obx(() {\n    if (!c.ready.value || !c.permission.value.hasAccess) {\n      return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);\n    }\n    final theme = Theme.of(context);\n    final colors = theme.colorScheme;\n    final deleting = c.deleting.value;\n    final syncing = c.busy.value;\n    final chosen = items.where((a) => selected.contains(a.id)).toList();\n    final bytes = chosen.fold<int>(0, (v, a) => v + (a.bytes ?? 0));\n    final unknown = chosen.where((a) => a.bytes == null).length;\n    final sizeText = [formatBytes(bytes), if (unknown > 0) '${'unknown'.tr}: $unknown'].join(' · ');\n    return Column(\n      children: [\n        Padding(\n          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),\n          child: CleanPanel(\n            padding: const EdgeInsets.all(14),\n            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n              Row(children: [\n                const CleanIcon(Icons.delete_outline_rounded, danger: true, size: 48),\n                const SizedBox(width: 12),\n                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                  Text('${'selected'.tr} ${selected.length} / ${items.length}', style: theme.textTheme.titleLarge),\n                  Text(sizeText,\n                    style: theme.textTheme.bodySmall),\n                ])),\n              ]),\n              const SizedBox(height: 8),\n              Text('bytesNotice'.tr, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),\n              const SizedBox(height: 8),\n              Wrap(\n                spacing: 4,\n                runSpacing: 0,\n                children: [\n                  TextButton.icon(\n                    onPressed: deleting || items.isEmpty ? null : () => setState(() => selected.addAll(items.map((a) => a.id))),\n                    icon: const Icon(Icons.select_all, size: 18),\n                    label: Text('selectAll'.tr),\n                  ),\n                  TextButton(\n                    onPressed: deleting || selected.isEmpty ? null : () => setState(selected.clear),\n                    child: Text('clear'.tr),\n                  ),\n                  TextButton.icon(\n                    onPressed: selected.isEmpty || deleting ? null : remove,\n                    icon: const Icon(Icons.restore, size: 18),\n                    label: Text('remove'.tr),\n                  ),\n                ],\n              ),\n            ]),\n          ),\n        ),\n        Expanded(\n          child: loading\n              ? const Center(child: CircularProgressIndicator())\n              : items.isEmpty\n              ? CleanEmptyState(icon: Icons.delete_outline, title: 'empty'.tr, subtitle: 'trashEmptySubtitle'.tr)\n              : GridView.builder(\n                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),\n                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(\n                    maxCrossAxisExtent: 148,\n                    crossAxisSpacing: 8,\n                    mainAxisSpacing: 8,\n                  ),\n                  itemCount: items.length,\n                  itemBuilder: (context, index) {\n                    final a = items[index];\n                    final marked = selected.contains(a.id);\n                    return Semantics(\n                      selected: marked,\n                      button: true,\n                      child: Material(\n                        color: colors.surfaceContainerHighest,\n                        borderRadius: BorderRadius.circular(15),\n                        clipBehavior: Clip.antiAlias,\n                        child: InkWell(\n                          onTap: deleting ? null : () => setState(() =>\n                            marked ? selected.remove(a.id) : selected.add(a.id)),\n                          onLongPress: () => Get.to(() => PreviewPage(a.id)),\n                          child: Stack(fit: StackFit.expand, children: [\n                            MediaThumbnail(a.id),\n                            if (marked)\n                              IgnorePointer(child: DecoratedBox(\n                                decoration: BoxDecoration(\n                                  color: colors.primary.withValues(alpha: .14),\n                                  border: Border.all(color: colors.primary, width: 3),\n                                  borderRadius: BorderRadius.circular(15),\n                                ),\n                              )),\n                            Positioned(\n                              top: 6, right: 6,\n                              child: DecoratedBox(\n                                decoration: BoxDecoration(\n                                  color: marked ? colors.primary : Colors.black54,\n                                  shape: BoxShape.circle,\n                                ),\n                                child: Padding(\n                                  padding: const EdgeInsets.all(4),\n                                  child: Icon(marked ? Icons.check_rounded : Icons.circle_outlined,\n                                    size: 19, color: marked ? colors.onPrimary : Colors.white),\n                                ),\n                              ),\n                            ),\n                            Positioned(\n                              bottom: 4, right: 4,\n                              child: IconButton(\n                                tooltip: 'preview'.tr,\n                                style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),\n                                icon: const Icon(Icons.zoom_in_rounded, size: 20),\n                                onPressed: () => Get.to(() => PreviewPage(a.id)),\n                              ),\n                            ),\n                            if (a.type == 2)\n                              const Positioned(bottom: 12, left: 10,\n                                child: Icon(Icons.videocam_rounded, color: Colors.white, shadows: [Shadow(color: Colors.black, blurRadius: 5)])),\n                          ]),\n                        ),\n                      ),\n                    );\n                  },\n                ),\n        ),\n        if (more && !loading)\n          TextButton(onPressed: fetching ? null : () => load(append: true), child: Text('more'.tr)),\n        Padding(\n          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),\n          child: SizedBox(\n            width: double.infinity,\n            child: FilledButton.icon(\n              style: FilledButton.styleFrom(backgroundColor: colors.error, foregroundColor: colors.onError,\n                minimumSize: const Size(0, 54)),\n              onPressed: selected.isEmpty || deleting || syncing || !c.ready.value ? null : delete,\n              icon: deleting\n                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: colors.onError))\n                  : const Icon(Icons.delete_outline_rounded),\n              label: Text('${'delete'.tr} (${selected.length})'),\n            ),\n          ),\n        ),\n      ],\n    );\n  });\n}\n", '54bfde974f94ce775251878999f4bf9fc9af30d138b8fa210ffaefba77046fd0': "import 'package:flutter/material.dart';\nimport '../../../widgets/clean_ui.dart';\nimport 'package:get/get.dart';\nimport '../../../data/models/media_record.dart';\nimport '../../home/controllers/library_controller.dart';\nimport '../../swipe/views/preview_page.dart';\nimport '../../../widgets/media_thumbnail.dart';\n\nclass TrashPage extends StatefulWidget {\n  const TrashPage({super.key});\n  @override\n  State<TrashPage> createState() => _TrashPageState();\n}\n\nclass _TrashPageState extends State<TrashPage> {\n  final c = Get.find<LibraryController>();\n  final selected = <String>{};\n  List<MediaRecord> items = [];\n  bool loading = true;\n  bool more = true;\n  late Worker worker;\n  @override\n  void initState() {\n    super.initState();\n    worker = ever(c.revision, (_) => load());\n    load();\n  }\n\n  @override\n  void dispose() {\n    worker.dispose();\n    super.dispose();\n  }\n\n  Future<void> load({bool append = false}) async {\n    final rows = await c.records(\n      state: 'pendingDeletion',\n      offset: append ? items.length : 0,\n    );\n    if (mounted) {\n      setState(() {\n        items = append ? [...items, ...rows] : rows;\n        more = rows.length == 60;\n        loading = false;\n        selected.removeWhere((id) => !items.any((a) => a.id == id));\n      });\n    }\n  }\n\n  Future<void> remove() async {\n    final ids = selected.toList();\n    for (final id in ids) {\n      await c.repository.decide(id, ReviewState.unreviewed);\n    }\n    c.revision.value++;\n  }\n\n  Future<void> delete() async {\n    final ids = selected.toList();\n    final approved = await Get.dialog<bool>(\n      AlertDialog(\n        title: Text('${'delete'.tr} (${ids.length})'),\n        content: Text('warning'.tr),\n        actions: [\n          TextButton(\n            onPressed: () => Get.back(result: false),\n            child: Text('cancel'.tr),\n          ),\n          FilledButton(\n            style: FilledButton.styleFrom(\n              backgroundColor: Theme.of(context).colorScheme.error,\n              foregroundColor: Theme.of(context).colorScheme.onError,\n            ),\n            onPressed: () => Get.back(result: true),\n            child: Text('confirm'.tr),\n          ),\n        ],\n      ),\n    );\n    if (approved != true) return;\n    try {\n      final count = await c.deleteSelected(ids);\n      await Get.to(\n        () => Scaffold(\n          appBar: AppBar(title: Text('result'.tr)),\n          body: Center(\n            child: Padding(\n              padding: const EdgeInsets.all(24),\n              child: Column(\n                mainAxisSize: MainAxisSize.min,\n                children: [\n                  const Icon(Icons.task_alt, size: 72),\n                  Text(\n                    '${'success'.tr}: $count',\n                    style: Get.textTheme.headlineMedium,\n                  ),\n                  Text('${'failed'.tr}: ${ids.length - count}'),\n                  const SizedBox(height: 20),\n                  Text('warning'.tr),\n                ],\n              ),\n            ),\n          ),\n        ),\n      );\n    } catch (_) {\n      Get.snackbar('SwipeClean', 'error'.tr);\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Obx(() {\n    final theme = Theme.of(context);\n    final colors = theme.colorScheme;\n    final deleting = c.deleting.value;\n    final syncing = c.busy.value;\n    final chosen = items.where((a) => selected.contains(a.id)).toList();\n    final bytes = chosen.fold<int>(0, (v, a) => v + (a.bytes ?? 0));\n    final unknown = chosen.where((a) => a.bytes == null).length;\n    final sizeText = [formatBytes(bytes), if (unknown > 0) '${'unknown'.tr}: $unknown'].join(' · ');\n    return Column(\n      children: [\n        Padding(\n          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),\n          child: CleanPanel(\n            padding: const EdgeInsets.all(14),\n            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n              Row(children: [\n                const CleanIcon(Icons.delete_outline_rounded, danger: true, size: 48),\n                const SizedBox(width: 12),\n                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                  Text('${'selected'.tr} ${selected.length} / ${items.length}', style: theme.textTheme.titleLarge),\n                  Text(sizeText,\n                    style: theme.textTheme.bodySmall),\n                ])),\n              ]),\n              const SizedBox(height: 8),\n              Text('bytesNotice'.tr, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),\n              const SizedBox(height: 8),\n              Wrap(\n                spacing: 4,\n                runSpacing: 0,\n                children: [\n                  TextButton.icon(\n                    onPressed: deleting || items.isEmpty ? null : () => setState(() => selected.addAll(items.map((a) => a.id))),\n                    icon: const Icon(Icons.select_all, size: 18),\n                    label: Text('selectAll'.tr),\n                  ),\n                  TextButton(\n                    onPressed: deleting || selected.isEmpty ? null : () => setState(selected.clear),\n                    child: Text('clear'.tr),\n                  ),\n                  TextButton.icon(\n                    onPressed: selected.isEmpty || deleting ? null : remove,\n                    icon: const Icon(Icons.restore, size: 18),\n                    label: Text('remove'.tr),\n                  ),\n                ],\n              ),\n            ]),\n          ),\n        ),\n        Expanded(\n          child: loading\n              ? const Center(child: CircularProgressIndicator())\n              : items.isEmpty\n              ? CleanEmptyState(icon: Icons.delete_outline, title: 'empty'.tr, subtitle: 'trashEmptySubtitle'.tr)\n              : GridView.builder(\n                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),\n                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(\n                    maxCrossAxisExtent: 148,\n                    crossAxisSpacing: 8,\n                    mainAxisSpacing: 8,\n                  ),\n                  itemCount: items.length,\n                  itemBuilder: (context, index) {\n                    final a = items[index];\n                    final marked = selected.contains(a.id);\n                    return Semantics(\n                      selected: marked,\n                      button: true,\n                      child: Material(\n                        color: colors.surfaceContainerHighest,\n                        borderRadius: BorderRadius.circular(15),\n                        clipBehavior: Clip.antiAlias,\n                        child: InkWell(\n                          onTap: deleting ? null : () => setState(() =>\n                            marked ? selected.remove(a.id) : selected.add(a.id)),\n                          onLongPress: () => Get.to(() => PreviewPage(a.id)),\n                          child: Stack(fit: StackFit.expand, children: [\n                            MediaThumbnail(a.id),\n                            if (marked)\n                              IgnorePointer(child: DecoratedBox(\n                                decoration: BoxDecoration(\n                                  color: colors.primary.withValues(alpha: .14),\n                                  border: Border.all(color: colors.primary, width: 3),\n                                  borderRadius: BorderRadius.circular(15),\n                                ),\n                              )),\n                            Positioned(\n                              top: 6, right: 6,\n                              child: DecoratedBox(\n                                decoration: BoxDecoration(\n                                  color: marked ? colors.primary : Colors.black54,\n                                  shape: BoxShape.circle,\n                                ),\n                                child: Padding(\n                                  padding: const EdgeInsets.all(4),\n                                  child: Icon(marked ? Icons.check_rounded : Icons.circle_outlined,\n                                    size: 19, color: marked ? colors.onPrimary : Colors.white),\n                                ),\n                              ),\n                            ),\n                            Positioned(\n                              bottom: 4, right: 4,\n                              child: IconButton(\n                                tooltip: 'preview'.tr,\n                                style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),\n                                icon: const Icon(Icons.zoom_in_rounded, size: 20),\n                                onPressed: () => Get.to(() => PreviewPage(a.id)),\n                              ),\n                            ),\n                            if (a.type == 2)\n                              const Positioned(bottom: 12, left: 10,\n                                child: Icon(Icons.videocam_rounded, color: Colors.white, shadows: [Shadow(color: Colors.black, blurRadius: 5)])),\n                          ]),\n                        ),\n                      ),\n                    );\n                  },\n                ),\n        ),\n        if (more && !loading)\n          TextButton(onPressed: () => load(append: true), child: Text('more'.tr)),\n        Padding(\n          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),\n          child: SizedBox(\n            width: double.infinity,\n            child: FilledButton.icon(\n              style: FilledButton.styleFrom(backgroundColor: colors.error, foregroundColor: colors.onError,\n                minimumSize: const Size(0, 54)),\n              onPressed: selected.isEmpty || deleting || syncing ? null : delete,\n              icon: deleting\n                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: colors.onError))\n                  : const Icon(Icons.delete_outline_rounded),\n              label: Text('${'delete'.tr} (${selected.length})'),\n            ),\n          ),\n        ),\n      ],\n    );\n  });\n}\n"}, 'lib/app/core/translations/app_translations.dart': {'7418e5e0ff175ca57b394a1610c8b4dddb99f25e49f017256a7746d2496ef61d': 'import \'package:get/get.dart\';\n\nclass AppTranslations extends Translations {\n  @override\n  Map<String, Map<String, String>> get keys => {\n    \'en\': {\n      \'homeHeading\': "Make room for life",\n      \'homeSubheading\': "A little progress every day.",\n      \'reviewProgress\': "Your review progress",\n      \'libraryOverview\': "Your library",\n      \'cleanHeading\': "Organize your library",\n      \'cleanSubheading\': "Choose a month or an album.",\n      \'settingsHeading\': "Make it yours",\n      \'settingsSubheading\': "Control appearance and access.",\n      \'appearanceSection\': "Appearance",\n      \'accessSection\': "Photo access",\n      \'toolsSection\': "Tools & support",\n      \'dataSection\': "Data management",\n      \'doneSubtitle\': "Everything in this collection has been reviewed.",\n      \'swipeSideHint\': "Left: candidate · Right: keep",\n      \'trashEmptySubtitle\': "Candidates appear here after swiping left.",\n      \'analysisThumbnail\': \'Analyzing thumbnails and metadata\',\n      \'analysisExact\': \'Comparing local originals\',\n      \'analysisGroup\': \'Building groups\',\n      \'analysisStopping\': \'Stopping safely…\',\n      \'staleCandidates\': \'The selected photos changed. Review them again.\',\n      \'adPrivacyUnavailable\': \'No privacy form is available right now.\',\n      \'donationPending\': \'The store is processing your purchase.\',\n      \'donationCanceled\': \'Purchase cancelled.\',\n      \'photoAlbums\': \'Photo albums\',\n      \'videoAlbums\': \'Video albums\',\n      \'loaded\': \'loaded\',\n\n      \'resumeSession\': \'Resume last session\',\n      "analysis": "Photo analysis",\n      "analysisSummary": "Duplicates · similar · blurry",\n      "analysisNotice":\n          "Analysis is a suggestion. Night scenes and intentional blur may be misclassified. Review before deletion.",\n      "skipped": "Skipped",\n      "exactScan": "Include exact file comparison",\n      "exactNotice":\n          "Reads local originals with SHA-256. Uses time, battery and temporary storage. iCloud originals are not downloaded.",\n      "pauseAnalysis": "Stop analysis",\n      "startAnalysis": "Analyze new or changed items",\n      "analysisPaused": "Stopped · resume on next run",\n      "analysisDone": "Analysis complete",\n      "similarDistance": "Similarity distance",\n      "blurThreshold": "Blur sensitivity",\n      "duplicate": "Duplicate photos",\n      "similar": "Similar photos",\n      "blurry": "Blurry photos",\n      "screenshots": "Screenshots",\n      "largeVideos": "Videos over 100 MB",\n      "unreviewed": "Unreviewed",\n      "kept": "Kept",\n      "pendingDeletion": "Deletion candidate",\n      "deleted": "Deleted",\n      "selectExtras": "Select loaded alternatives",\n      "recommended": "Recommended",\n      "addCandidates": "Add candidates",\n      "adPrivacy": "Ad privacy choices",\n      "statistics": "Deletion statistics",\n      "donationTitle": "Support SwipeClean",\n      "donationShortDescription": "One-time voluntary support",\n      "donationDescription":\n          "SwipeClean is free to use. If it has been helpful, you can support its development with a one-time contribution.",\n      "donationDisclaimer":\n          "A voluntary one-time purchase. It does not unlock features or change app behavior.",\n      "donationRestore": "Restore purchases",\n      "donationNotConfigured": "Donation options are not available yet.",\n      "donationStoreUnavailable": "The store is currently unavailable.",\n      "donationProductsNotFound": "Donation products could not be loaded.",\n      "donationError": "The purchase could not be completed. Please try again.",\n      "donationThankYou": "Thank you for supporting SwipeClean!",\n      "donationRestoreStarted": "Checking previous contributions…",\n      "daily": "Daily",\n      "weekly": "Weekly",\n      "monthly": "Monthly",\n      "privacyDetails":\n          "Photos and analysis results stay on the device and are not sent to external AI or servers. Google advertising may process device and network information according to consent settings. Photos, location and EXIF are not supplied for advertising.",\n      "terms": "Terms",\n      "termsText":\n          "Analysis is advisory; you decide what to delete. OS trash policies may delay reclaimed space. Operator and support details must be added to the published terms before release.",\n      \'measureSize\': \'Calculate size (may take time)\',\n      \'home\': \'Home\',\n      \'clean\': \'Clean\',\n      \'trash\': \'Trash\',\n      \'settings\': \'Settings\',\n      \'start\': \'Start cleaning\',\n      \'chooseMedia\': \'Choose what to organize\',\n      \'access\': \'Allow photo access\',\n      \'permission\':\n          \'Photo access is needed to organize your library. Photos stay on your device.\',\n      \'limited\': \'Limited photo access\',\n      \'manage\': \'Manage access\',\n      \'empty\': \'No photos to display\',\n      \'loading\': \'Indexing library\',\n      \'loadError\': \'Could not load the library. Please retry.\',\n      \'retry\': \'Retry\',\n      \'all\': \'All media\',\n      \'keep\': \'Keep\',\n      \'favorite\': \'Favorite\',\n      \'undo\': \'Undo\',\n      \'delete\': \'Delete selected\',\n      \'cancel\': \'Cancel\',\n      \'confirm\': \'Continue\',\n      \'warning\':\n          \'Only selected candidates will be sent to the system deletion dialog. Recently Deleted or Trash may retain files; disk space may not be freed immediately.\',\n      \'result\': \'Deletion result\',\n      \'success\': \'Completed\',\n      \'failed\': \'Cancelled or unsuccessful\',\n      \'unknown\': \'Size unknown\',\n      \'remaining\': \'Remaining\',\n      \'reviewed\': \'Reviewed\',\n      \'photos\': \'Photos\',\n      \'videos\': \'Videos\',\n      \'pending\': \'Candidates\',\n      \'theme\': \'Theme\',\n      \'system\': \'System\',\n      \'light\': \'Light\',\n      \'dark\': \'Dark\',\n      \'language\': \'Language\',\n      \'reset\': \'Reset review history\',\n      \'resetWarning\':\n          \'Reset decisions and history? Your actual photos will not be deleted.\',\n      \'cache\': \'Clear analysis cache\',\n      \'privacy\': \'Privacy\',\n      \'privacyText\':\n          \'Photos and videos are processed on this device. This version has banner ads but no account or photo-processing server. Deletion requires your confirmation.\',\n      \'version\': \'Version\',\n      \'preview\': \'Preview\',\n      \'unavailable\': \'Media unavailable or stored in iCloud\',\n      \'download\': \'Load this item from iCloud\',\n      \'albums\': \'Albums\',\n      \'months\': \'Months\',\n      \'storage\': \'Device storage\',\n      \'available\': \'Available\',\n      \'selected\': \'Selected\',\n      \'remove\': \'Remove candidate\',\n      \'selectAll\': \'Select all loaded\',\n      \'clear\': \'Clear selection\',\n      \'more\': \'Load more\',\n      \'history\': \'Recent deletions\',\n      \'noHistory\': \'No deletion history\',\n      \'year\': \'Year\',\n      \'done\': \'All caught up\',\n      \'hint\': \'Release on left: candidate · right: keep · Star: favorite\',\n      \'bytesNotice\':\n          \'Candidate sizes may be unknown. This is not freed disk space.\',\n      \'error\': \'The operation failed. Your candidates are retained.\',\n      \'saved\': \'Saved\',\n      \'play\': \'Play / pause\',\n    },\n    \'ko\': {\n      \'homeHeading\': "사진을 가볍게,\\n추억은 오래",\n      \'homeSubheading\': "소중한 순간만 남겨보세요.",\n      \'reviewProgress\': "내 정리 현황",\n      \'libraryOverview\': "내 사진 보관함",\n      \'cleanHeading\': "나만의 사진 정리",\n      \'cleanSubheading\': "월별 또는 앨범별로 빠르게 분류하세요.",\n      \'settingsHeading\': "나에게 맞는 설정",\n      \'settingsSubheading\': "화면 구성과 접근 권한을 관리하세요.",\n      \'appearanceSection\': "화면 설정",\n      \'accessSection\': "사진 접근",\n      \'toolsSection\': "도구 및 지원",\n      \'dataSection\': "데이터 관리",\n      \'doneSubtitle\': "이 범위의 사진을 모두 확인했어요.",\n      \'swipeSideHint\': "왼쪽으로 놓기 · 삭제 후보 / 오른쪽 · 보존",\n      \'trashEmptySubtitle\': "왼쪽으로 분류한 사진이 여기에 표시됩니다.",\n      \'analysisThumbnail\': \'썸네일·메타데이터 분석 중\',\n      \'analysisExact\': \'로컬 원본 중복 확인 중\',\n      \'analysisGroup\': \'유사·중복 그룹 생성 중\',\n      \'analysisStopping\': \'안전하게 중단 중…\',\n      \'staleCandidates\': \'선택한 사진이 변경되었습니다. 다시 확인해 주세요.\',\n      \'adPrivacyUnavailable\': \'현재 표시할 광고 개인정보 양식이 없습니다.\',\n      \'donationPending\': \'스토어에서 결제를 처리 중입니다.\',\n      \'donationCanceled\': \'결제가 취소되었습니다.\',\n      \'photoAlbums\': \'사진 앨범\',\n      \'videoAlbums\': \'동영상 앨범\',\n      \'loaded\': \'불러옴\',\n\n      \'resumeSession\': \'최근 정리 이어서\',\n      "analysis": "사진 자동 분석",\n      "analysisSummary": "중복 · 유사 · 흐릿한 사진",\n      "analysisNotice":\n          "분석 결과는 참고용입니다. 야간·배경 흐림 사진은 오분류될 수 있습니다. 삭제 전 직접 확인하세요.",\n      "skipped": "건너뜀",\n      "exactScan": "원본 중복 검사 포함",\n      "exactNotice":\n          "로컬 원본을 읽어 SHA-256으로 비교합니다. 대량 사진은 시간·배터리·임시 공간을 사용합니다. iCloud 원본은 다운로드하지 않습니다.",\n      "pauseAnalysis": "분석 중단",\n      "startAnalysis": "증분 분석 시작",\n      "analysisPaused": "중단됨 · 다음 실행에서 이어서 분석",\n      "analysisDone": "분석 완료",\n      "similarDistance": "유사도 허용 차이",\n      "blurThreshold": "흐림 민감도",\n      "duplicate": "중복 사진",\n      "similar": "유사 사진",\n      "blurry": "흐릿한 사진",\n      "screenshots": "스크린샷",\n      "largeVideos": "100 MB 이상 동영상",\n      "unreviewed": "아직 정리하지 않음",\n      "kept": "보관됨",\n      "pendingDeletion": "삭제 후보",\n      "deleted": "삭제 완료",\n      "selectExtras": "불러온 항목 중 추천 외 선택",\n      "recommended": "보관 추천",\n      "addCandidates": "삭제 후보 추가",\n      "adPrivacy": "광고 개인정보 선택",\n      "statistics": "삭제 통계",\n      "donationTitle": "SwipeClean 후원하기",\n      "donationShortDescription": "원하는 금액으로 일회성 후원",\n      "donationDescription":\n          "SwipeClean은 무료로 이용할 수 있습니다. 앱이 도움이 되었다면 원하는 금액으로 개발을 후원해 주세요.",\n      "donationDisclaimer": "자발적인 일회성 후원입니다. 기능 잠금 해제나 앱 동작 변경은 없습니다.",\n      "donationRestore": "이전 후원 복원",\n      "donationNotConfigured": "아직 후원 상품이 준비되지 않았습니다.",\n      "donationStoreUnavailable": "현재 스토어에 연결할 수 없습니다.",\n      "donationProductsNotFound": "후원 상품을 불러오지 못했습니다.",\n      "donationError": "후원을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.",\n      "donationThankYou": "SwipeClean을 후원해 주셔서 감사합니다!",\n      "donationRestoreStarted": "이전 후원을 확인하고 있습니다…",\n      "daily": "일별",\n      "weekly": "주별",\n      "monthly": "월별",\n      "privacyDetails":\n          "사진과 분석 결과는 기기 내부에 저장되며 외부 AI나 서버로 전송하지 않습니다. 앱 화면 하단에 배너 광고가 표시되며, Google 광고 SDK가 동의 설정에 따라 네트워크와 기기 정보를 처리할 수 있습니다. 광고에 사진·위치·EXIF를 제공하지 않습니다. 앱 삭제 시 로컬 기록이 제거됩니다.",\n      "terms": "이용 안내",\n      "termsText":\n          "분석은 참고 정보이며 사진 삭제 결정은 사용자가 합니다. OS 휴지통 정책에 따라 즉시 공간이 확보되지 않을 수 있습니다. 출시 전 운영자 정보와 고객지원 연락처가 포함된 정식 약관을 제공할 예정입니다.",\n      \'measureSize\': \'용량 계산 (시간이 걸릴 수 있음)\',\n      \'home\': \'홈\',\n      \'clean\': \'정리\',\n      \'trash\': \'삭제 후보\',\n      \'settings\': \'설정\',\n      \'start\': \'사진 정리 시작\',\n      \'chooseMedia\': \'정리할 항목을 선택하세요\',\n      \'access\': \'사진 접근 허용\',\n      \'permission\': \'사진을 정리하려면 라이브러리 접근이 필요합니다. 사진은 기기 안에서만 처리합니다.\',\n      \'limited\': \'선택한 사진만 접근 가능\',\n      \'manage\': \'접근 권한 관리\',\n      \'empty\': \'표시할 사진이 없습니다\',\n      \'loading\': \'사진 목록 동기화 중\',\n      \'loadError\': \'목록을 불러오지 못했습니다. 다시 시도해 주세요.\',\n      \'retry\': \'다시 시도\',\n      \'all\': \'전체 사진·동영상\',\n      \'keep\': \'보존\',\n      \'favorite\': \'즐겨찾기\',\n      \'undo\': \'되돌리기\',\n      \'delete\': \'선택 항목 삭제\',\n      \'cancel\': \'취소\',\n      \'confirm\': \'계속\',\n      \'warning\':\n          \'선택한 후보만 OS 삭제 확인 절차로 전달합니다. 최근 삭제된 항목 또는 휴지통에 보관될 수 있어 저장 공간이 즉시 확보되지 않을 수 있습니다.\',\n      \'result\': \'삭제 결과\',\n      \'success\': \'삭제 완료\',\n      \'failed\': \'취소 또는 실패\',\n      \'unknown\': \'용량 확인 불가\',\n      \'remaining\': \'남은 항목\',\n      \'reviewed\': \'정리 완료\',\n      \'photos\': \'사진\',\n      \'videos\': \'동영상\',\n      \'pending\': \'삭제 후보\',\n      \'theme\': \'테마\',\n      \'system\': \'시스템 설정\',\n      \'light\': \'라이트\',\n      \'dark\': \'다크\',\n      \'language\': \'언어\',\n      \'reset\': \'정리 기록 초기화\',\n      \'resetWarning\': \'분류와 정리 기록을 초기화할까요? 실제 사진은 삭제하지 않습니다.\',\n      \'cache\': \'분석 캐시 삭제\',\n      \'privacy\': \'개인정보 처리 안내\',\n      \'privacyText\':\n          \'사진과 동영상은 기기 내부에서 처리합니다. 하단 광고가 표시되며 계정이나 사진 분석 서버는 사용하지 않습니다. 사진 삭제에는 사용자 확인이 필요합니다.\',\n      \'version\': \'버전\',\n      \'preview\': \'미리보기\',\n      \'unavailable\': \'사진에 접근할 수 없거나 iCloud에 저장되어 있습니다\',\n      \'download\': \'이 항목을 iCloud에서 불러오기\',\n      \'albums\': \'앨범별\',\n      \'months\': \'월별\',\n      \'storage\': \'기기 저장 공간\',\n      \'available\': \'사용 가능\',\n      \'selected\': \'선택됨\',\n      \'remove\': \'후보에서 제거\',\n      \'selectAll\': \'불러온 항목 전체 선택\',\n      \'clear\': \'전체 선택 해제\',\n      \'more\': \'더 불러오기\',\n      \'history\': \'최근 삭제 기록\',\n      \'noHistory\': \'삭제 기록이 없습니다\',\n      \'year\': \'연도\',\n      \'done\': \'정리가 완료되었습니다\',\n      \'hint\': \'왼쪽에서 놓기: 삭제 후보 · 오른쪽: 보존 · 별 버튼: 즐겨찾기\',\n      \'bytesNotice\': \'확인되지 않은 용량이 포함될 수 있습니다. 실제 확보된 공간이 아닙니다.\',\n      \'error\': \'작업을 완료하지 못했습니다. 삭제 후보는 유지됩니다.\',\n      \'saved\': \'저장했습니다\',\n      \'play\': \'재생 / 일시 정지\',\n    },\n    \'ja\': {\n      \'homeHeading\': "写真をすっきり、\\n思い出はそのまま",\n      \'homeSubheading\': "大切な瞬間だけを残しましょう。",\n      \'reviewProgress\': "整理の進み具合",\n      \'libraryOverview\': "ライブラリ",\n      \'cleanHeading\': "写真を整理しよう",\n      \'cleanSubheading\': "月別・アルバム別に整理できます。",\n      \'settingsHeading\': "自分好みに設定",\n      \'settingsSubheading\': "表示やアクセス権限を管理します。",\n      \'appearanceSection\': "表示設定",\n      \'accessSection\': "写真へのアクセス",\n      \'toolsSection\': "ツールとサポート",\n      \'dataSection\': "データ管理",\n      \'doneSubtitle\': "この範囲の写真をすべて確認しました。",\n      \'swipeSideHint\': "左側で離す：削除候補 / 右側：保存",\n      \'trashEmptySubtitle\': "左にスワイプした写真がここに表示されます。",\n      \'analysisThumbnail\': \'サムネイル・メタデータを分析中\',\n      \'analysisExact\': \'ローカルの元ファイルを比較中\',\n      \'analysisGroup\': \'類似・重複グループを作成中\',\n      \'analysisStopping\': \'安全に停止中…\',\n      \'staleCandidates\': \'選択した写真が変更されました。もう一度確認してください。\',\n      \'adPrivacyUnavailable\': \'現在表示できる広告プライバシーフォームはありません。\',\n      \'donationPending\': \'ストアで購入を処理しています。\',\n      \'donationCanceled\': \'購入がキャンセルされました。\',\n      \'photoAlbums\': \'写真アルバム\',\n      \'videoAlbums\': \'動画アルバム\',\n      \'loaded\': \'件を読み込み\',\n\n      \'resumeSession\': \'前回の整理を続ける\',\n      "analysis": "写真の自動分析",\n      "analysisSummary": "重複・類似・ぼやけた写真",\n      "analysisNotice": "分析は参考情報です。夜景や背景ぼけは誤判定される場合があります。削除前に確認してください。",\n      "skipped": "スキップ",\n      "exactScan": "元ファイルの重複も検査",\n      "exactNotice":\n          "ローカルの元ファイルをSHA-256で比較します。時間・電池・一時容量を使用します。iCloudはダウンロードしません。",\n      "pauseAnalysis": "分析を停止",\n      "startAnalysis": "差分分析を開始",\n      "analysisPaused": "停止済み・次回に続行",\n      "analysisDone": "分析完了",\n      "similarDistance": "類似度の許容差",\n      "blurThreshold": "ぼけの感度",\n      "duplicate": "重複写真",\n      "similar": "類似写真",\n      "blurry": "ぼやけた写真",\n      "screenshots": "スクリーンショット",\n      "largeVideos": "100 MB以上の動画",\n      "unreviewed": "未整理",\n      "kept": "保存済み",\n      "pendingDeletion": "削除候補",\n      "deleted": "削除済み",\n      "selectExtras": "読み込み済みの推奨以外を選択",\n      "recommended": "保存を推奨",\n      "addCandidates": "削除候補に追加",\n      "adPrivacy": "広告プライバシー設定",\n      "statistics": "削除統計",\n      "donationTitle": "SwipeCleanを応援",\n      "donationShortDescription": "任意の金額で一回限りの支援",\n      "donationDescription": "SwipeCleanは無料で利用できます。お役に立てた場合は、任意の金額で開発をご支援ください。",\n      "donationDisclaimer": "任意の一回限りの購入です。機能の解除やアプリの動作変更はありません。",\n      "donationRestore": "以前の購入を復元",\n      "donationNotConfigured": "支援商品はまだ利用できません。",\n      "donationStoreUnavailable": "現在ストアに接続できません。",\n      "donationProductsNotFound": "支援商品を読み込めませんでした。",\n      "donationError": "購入を完了できませんでした。もう一度お試しください。",\n      "donationThankYou": "SwipeCleanへのご支援ありがとうございます！",\n      "donationRestoreStarted": "以前のご支援を確認しています…",\n      "daily": "日別",\n      "weekly": "週別",\n      "monthly": "月別",\n      "privacyDetails":\n          "写真と分析結果は端末内に保存され、外部AIやサーバーに送信しません。画面下部にバナー広告を表示します。Google広告SDKは同意設定に従ってネットワークや端末情報を処理する場合があります。写真・位置・EXIFは広告に提供しません。アプリ削除でローカル履歴が消去されます。",\n      "terms": "利用案内",\n      "termsText":\n          "分析は参考情報です。削除は利用者が決めます。OSのゴミ箱により空き容量がすぐ増えない場合があります。公開前に運営者・連絡先を含む正式な規約を提供します。",\n      \'measureSize\': \'容量を計算（時間がかかる場合があります）\',\n      \'home\': \'ホーム\',\n      \'clean\': \'整理\',\n      \'trash\': \'削除候補\',\n      \'settings\': \'設定\',\n      \'start\': \'写真を整理\',\n      \'chooseMedia\': \'整理する項目を選択してください\',\n      \'access\': \'写真へのアクセスを許可\',\n      \'permission\': \'整理するには写真へのアクセスが必要です。写真は端末内で処理します。\',\n      \'limited\': \'選択した写真のみアクセス可能\',\n      \'manage\': \'アクセス権限を管理\',\n      \'empty\': \'表示する写真がありません\',\n      \'loading\': \'ライブラリを同期中\',\n      \'loadError\': \'読み込めませんでした。再試行してください。\',\n      \'retry\': \'再試行\',\n      \'all\': \'すべての写真・動画\',\n      \'keep\': \'保存\',\n      \'favorite\': \'お気に入り\',\n      \'undo\': \'元に戻す\',\n      \'delete\': \'選択項目を削除\',\n      \'cancel\': \'キャンセル\',\n      \'confirm\': \'続ける\',\n      \'warning\': \'選択した候補のみシステムの削除確認に送ります。最近削除した項目やゴミ箱に保存され、空き容量がすぐ増えない場合があります。\',\n      \'result\': \'削除結果\',\n      \'success\': \'削除完了\',\n      \'failed\': \'キャンセルまたは失敗\',\n      \'unknown\': \'容量不明\',\n      \'remaining\': \'残り\',\n      \'reviewed\': \'整理済み\',\n      \'photos\': \'写真\',\n      \'videos\': \'動画\',\n      \'pending\': \'削除候補\',\n      \'theme\': \'テーマ\',\n      \'system\': \'システム\',\n      \'light\': \'ライト\',\n      \'dark\': \'ダーク\',\n      \'language\': \'言語\',\n      \'reset\': \'整理履歴をリセット\',\n      \'resetWarning\': \'分類と履歴をリセットしますか？実際の写真は削除されません。\',\n      \'cache\': \'分析キャッシュを削除\',\n      \'privacy\': \'プライバシー\',\n      \'privacyText\':\n          \'写真と動画は端末内で処理します。バナー広告を表示しますが、アカウントや写真分析サーバーは使用しません。削除には確認が必要です。\',\n      \'version\': \'バージョン\',\n      \'preview\': \'プレビュー\',\n      \'unavailable\': \'アクセスできないかiCloudに保存されています\',\n      \'download\': \'この項目をiCloudから読み込む\',\n      \'albums\': \'アルバム\',\n      \'months\': \'月別\',\n      \'storage\': \'端末ストレージ\',\n      \'available\': \'空き容量\',\n      \'selected\': \'選択済み\',\n      \'remove\': \'候補から除外\',\n      \'selectAll\': \'読み込み済みをすべて選択\',\n      \'clear\': \'選択を解除\',\n      \'more\': \'さらに読み込む\',\n      \'history\': \'最近の削除履歴\',\n      \'noHistory\': \'削除履歴はありません\',\n      \'year\': \'年\',\n      \'done\': \'整理が完了しました\',\n      \'hint\': \'左側で離す：削除候補・右側：保存・星：お気に入り\',\n      \'bytesNotice\': \'不明な容量を含む場合があります。実際に空いた容量ではありません。\',\n      \'error\': \'操作に失敗しました。削除候補は保持されます。\',\n      \'saved\': \'保存しました\',\n      \'play\': \'再生 / 一時停止\',\n    },\n  };\n}\n', '61c1f36ada2cefdf5a96ae46105f5b8d2d21ed3f6f9a441f510593d93fbde4ad': 'import \'package:get/get.dart\';\n\nclass AppTranslations extends Translations {\n  @override\n  Map<String, Map<String, String>> get keys => {\n    \'en\': {\n      \'homeHeading\': "Make room for life",\n      \'homeSubheading\': "A little progress every day.",\n      \'reviewProgress\': "Your review progress",\n      \'libraryOverview\': "Your library",\n      \'cleanHeading\': "Organize your library",\n      \'cleanSubheading\': "Choose a month or an album.",\n      \'settingsHeading\': "Make it yours",\n      \'settingsSubheading\': "Control appearance and access.",\n      \'appearanceSection\': "Appearance",\n      \'accessSection\': "Photo access",\n      \'toolsSection\': "Tools & support",\n      \'dataSection\': "Data management",\n      \'doneSubtitle\': "Everything in this collection has been reviewed.",\n      \'swipeSideHint\': "Left: candidate · Right: keep",\n      \'trashEmptySubtitle\': "Candidates appear here after swiping left.",\n      \'photoAlbums\': \'Photo albums\',\n      \'videoAlbums\': \'Video albums\',\n      \'loaded\': \'loaded\',\n\n      \'resumeSession\': \'Resume last session\',\n      "analysis": "Photo analysis",\n      "analysisSummary": "Duplicates · similar · blurry",\n      "analysisNotice":\n          "Analysis is a suggestion. Night scenes and intentional blur may be misclassified. Review before deletion.",\n      "skipped": "Skipped",\n      "exactScan": "Include exact file comparison",\n      "exactNotice":\n          "Reads local originals with SHA-256. Uses time, battery and temporary storage. iCloud originals are not downloaded.",\n      "pauseAnalysis": "Stop analysis",\n      "startAnalysis": "Analyze new or changed items",\n      "analysisPaused": "Stopped · resume on next run",\n      "analysisDone": "Analysis complete",\n      "similarDistance": "Similarity distance",\n      "blurThreshold": "Blur sensitivity",\n      "duplicate": "Duplicate photos",\n      "similar": "Similar photos",\n      "blurry": "Blurry photos",\n      "screenshots": "Screenshots",\n      "largeVideos": "Videos over 100 MB",\n      "unreviewed": "Unreviewed",\n      "kept": "Kept",\n      "pendingDeletion": "Deletion candidate",\n      "deleted": "Deleted",\n      "selectExtras": "Select loaded alternatives",\n      "recommended": "Recommended",\n      "addCandidates": "Add candidates",\n      "adPrivacy": "Ad privacy choices",\n      "statistics": "Deletion statistics",\n      "donationTitle": "Support SwipeClean",\n      "donationShortDescription": "One-time voluntary support",\n      "donationDescription":\n          "SwipeClean is free to use. If it has been helpful, you can support its development with a one-time contribution.",\n      "donationDisclaimer":\n          "A voluntary one-time purchase. It does not unlock features or change app behavior.",\n      "donationRestore": "Restore purchases",\n      "donationNotConfigured": "Donation options are not available yet.",\n      "donationStoreUnavailable": "The store is currently unavailable.",\n      "donationProductsNotFound": "Donation products could not be loaded.",\n      "donationError": "The purchase could not be completed. Please try again.",\n      "donationThankYou": "Thank you for supporting SwipeClean!",\n      "donationRestoreStarted": "Checking previous contributions…",\n      "daily": "Daily",\n      "weekly": "Weekly",\n      "monthly": "Monthly",\n      "privacyDetails":\n          "写真と分析結果は端末内に保存し、外部AIやサーバーに送信しません。画面下部のバナー広告では、同意設定に応じてGoogleが端末・ネットワーク情報を処理する場合があります。写真・位置・EXIFは広告に提供しません。",\n      "terms": "Terms",\n      "termsText":\n          "Analysis is advisory; you decide what to delete. OS trash policies may delay reclaimed space. Operator and support details must be added to the published terms before release.",\n      \'measureSize\': \'Calculate size (may take time)\',\n      \'home\': \'Home\',\n      \'clean\': \'Clean\',\n      \'trash\': \'Trash\',\n      \'settings\': \'Settings\',\n      \'start\': \'Start cleaning\',\n      \'chooseMedia\': \'Choose what to organize\',\n      \'access\': \'Allow photo access\',\n      \'permission\':\n          \'Photo access is needed to organize your library. Photos stay on your device.\',\n      \'limited\': \'Limited photo access\',\n      \'manage\': \'Manage access\',\n      \'empty\': \'No photos to display\',\n      \'loading\': \'Indexing library\',\n      \'loadError\': \'Could not load the library. Please retry.\',\n      \'retry\': \'Retry\',\n      \'all\': \'All media\',\n      \'keep\': \'Keep\',\n      \'favorite\': \'Favorite\',\n      \'undo\': \'Undo\',\n      \'delete\': \'Delete selected\',\n      \'cancel\': \'Cancel\',\n      \'confirm\': \'Continue\',\n      \'warning\':\n          \'Only selected candidates will be sent to the system deletion dialog. Recently Deleted or Trash may retain files; disk space may not be freed immediately.\',\n      \'result\': \'Deletion result\',\n      \'success\': \'Completed\',\n      \'failed\': \'Cancelled or unsuccessful\',\n      \'unknown\': \'Size unknown\',\n      \'remaining\': \'Remaining\',\n      \'reviewed\': \'Reviewed\',\n      \'photos\': \'Photos\',\n      \'videos\': \'Videos\',\n      \'pending\': \'Candidates\',\n      \'theme\': \'Theme\',\n      \'system\': \'System\',\n      \'light\': \'Light\',\n      \'dark\': \'Dark\',\n      \'language\': \'Language\',\n      \'reset\': \'Reset review history\',\n      \'resetWarning\':\n          \'Reset decisions and history? Your actual photos will not be deleted.\',\n      \'cache\': \'Clear analysis cache\',\n      \'privacy\': \'Privacy\',\n      \'privacyText\':\n          \'Photos and videos are processed on this device. This version has no ads, accounts, servers or external analytics. Deletion requires your confirmation.\',\n      \'version\': \'Version\',\n      \'preview\': \'Preview\',\n      \'unavailable\': \'Media unavailable or stored in iCloud\',\n      \'download\': \'Load this item from iCloud\',\n      \'albums\': \'Albums\',\n      \'months\': \'Months\',\n      \'storage\': \'Device storage\',\n      \'available\': \'Available\',\n      \'selected\': \'Selected\',\n      \'remove\': \'Remove candidate\',\n      \'selectAll\': \'Select all loaded\',\n      \'clear\': \'Clear selection\',\n      \'more\': \'Load more\',\n      \'history\': \'Recent deletions\',\n      \'noHistory\': \'No deletion history\',\n      \'year\': \'Year\',\n      \'done\': \'All caught up\',\n      \'hint\': \'Release on left: candidate · right: keep · Star: favorite\',\n      \'bytesNotice\':\n          \'Candidate sizes may be unknown. This is not freed disk space.\',\n      \'error\': \'The operation failed. Your candidates are retained.\',\n      \'saved\': \'Saved\',\n      \'play\': \'Play / pause\',\n    },\n    \'ko\': {\n      \'homeHeading\': "사진을 가볍게,\\n추억은 오래",\n      \'homeSubheading\': "소중한 순간만 남겨보세요.",\n      \'reviewProgress\': "내 정리 현황",\n      \'libraryOverview\': "내 사진 보관함",\n      \'cleanHeading\': "나만의 사진 정리",\n      \'cleanSubheading\': "월별 또는 앨범별로 빠르게 분류하세요.",\n      \'settingsHeading\': "나에게 맞는 설정",\n      \'settingsSubheading\': "화면 구성과 접근 권한을 관리하세요.",\n      \'appearanceSection\': "화면 설정",\n      \'accessSection\': "사진 접근",\n      \'toolsSection\': "도구 및 지원",\n      \'dataSection\': "데이터 관리",\n      \'doneSubtitle\': "이 범위의 사진을 모두 확인했어요.",\n      \'swipeSideHint\': "왼쪽으로 놓기 · 삭제 후보 / 오른쪽 · 보존",\n      \'trashEmptySubtitle\': "왼쪽으로 분류한 사진이 여기에 표시됩니다.",\n      \'photoAlbums\': \'사진 앨범\',\n      \'videoAlbums\': \'동영상 앨범\',\n      \'loaded\': \'불러옴\',\n\n      \'resumeSession\': \'최근 정리 이어서\',\n      "analysis": "사진 자동 분석",\n      "analysisSummary": "중복 · 유사 · 흐릿한 사진",\n      "analysisNotice":\n          "분석 결과는 참고용입니다. 야간·배경 흐림 사진은 오분류될 수 있습니다. 삭제 전 직접 확인하세요.",\n      "skipped": "건너뜀",\n      "exactScan": "원본 중복 검사 포함",\n      "exactNotice":\n          "로컬 원본을 읽어 SHA-256으로 비교합니다. 대량 사진은 시간·배터리·임시 공간을 사용합니다. iCloud 원본은 다운로드하지 않습니다.",\n      "pauseAnalysis": "분석 중단",\n      "startAnalysis": "증분 분석 시작",\n      "analysisPaused": "중단됨 · 다음 실행에서 이어서 분석",\n      "analysisDone": "분석 완료",\n      "similarDistance": "유사도 허용 차이",\n      "blurThreshold": "흐림 민감도",\n      "duplicate": "중복 사진",\n      "similar": "유사 사진",\n      "blurry": "흐릿한 사진",\n      "screenshots": "스크린샷",\n      "largeVideos": "100 MB 이상 동영상",\n      "unreviewed": "아직 정리하지 않음",\n      "kept": "보관됨",\n      "pendingDeletion": "삭제 후보",\n      "deleted": "삭제 완료",\n      "selectExtras": "불러온 항목 중 추천 외 선택",\n      "recommended": "보관 추천",\n      "addCandidates": "삭제 후보 추가",\n      "adPrivacy": "광고 개인정보 선택",\n      "statistics": "삭제 통계",\n      "donationTitle": "SwipeClean 후원하기",\n      "donationShortDescription": "원하는 금액으로 일회성 후원",\n      "donationDescription":\n          "SwipeClean은 무료로 이용할 수 있습니다. 앱이 도움이 되었다면 원하는 금액으로 개발을 후원해 주세요.",\n      "donationDisclaimer": "자발적인 일회성 후원입니다. 기능 잠금 해제나 앱 동작 변경은 없습니다.",\n      "donationRestore": "이전 후원 복원",\n      "donationNotConfigured": "아직 후원 상품이 준비되지 않았습니다.",\n      "donationStoreUnavailable": "현재 스토어에 연결할 수 없습니다.",\n      "donationProductsNotFound": "후원 상품을 불러오지 못했습니다.",\n      "donationError": "후원을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.",\n      "donationThankYou": "SwipeClean을 후원해 주셔서 감사합니다!",\n      "donationRestoreStarted": "이전 후원을 확인하고 있습니다…",\n      "daily": "일별",\n      "weekly": "주별",\n      "monthly": "월별",\n      "privacyDetails":\n          "사진과 분석 결과는 기기 내부에 저장되며 외부 AI나 서버로 전송하지 않습니다. 앱 화면 하단에 배너 광고가 표시되며, Google 광고 SDK가 동의 설정에 따라 네트워크와 기기 정보를 처리할 수 있습니다. 광고에 사진·위치·EXIF를 제공하지 않습니다. 앱 삭제 시 로컬 기록이 제거됩니다.",\n      "terms": "이용 안내",\n      "termsText":\n          "분석은 참고 정보이며 사진 삭제 결정은 사용자가 합니다. OS 휴지통 정책에 따라 즉시 공간이 확보되지 않을 수 있습니다. 출시 전 운영자 정보와 고객지원 연락처가 포함된 정식 약관을 제공할 예정입니다.",\n      \'measureSize\': \'용량 계산 (시간이 걸릴 수 있음)\',\n      \'home\': \'홈\',\n      \'clean\': \'정리\',\n      \'trash\': \'삭제 후보\',\n      \'settings\': \'설정\',\n      \'start\': \'사진 정리 시작\',\n      \'chooseMedia\': \'정리할 항목을 선택하세요\',\n      \'access\': \'사진 접근 허용\',\n      \'permission\': \'사진을 정리하려면 라이브러리 접근이 필요합니다. 사진은 기기 안에서만 처리합니다.\',\n      \'limited\': \'선택한 사진만 접근 가능\',\n      \'manage\': \'접근 권한 관리\',\n      \'empty\': \'표시할 사진이 없습니다\',\n      \'loading\': \'사진 목록 동기화 중\',\n      \'loadError\': \'목록을 불러오지 못했습니다. 다시 시도해 주세요.\',\n      \'retry\': \'다시 시도\',\n      \'all\': \'전체 사진·동영상\',\n      \'keep\': \'보존\',\n      \'favorite\': \'즐겨찾기\',\n      \'undo\': \'되돌리기\',\n      \'delete\': \'선택 항목 삭제\',\n      \'cancel\': \'취소\',\n      \'confirm\': \'계속\',\n      \'warning\':\n          \'선택한 후보만 OS 삭제 확인 절차로 전달합니다. 최근 삭제된 항목 또는 휴지통에 보관될 수 있어 저장 공간이 즉시 확보되지 않을 수 있습니다.\',\n      \'result\': \'삭제 결과\',\n      \'success\': \'삭제 완료\',\n      \'failed\': \'취소 또는 실패\',\n      \'unknown\': \'용량 확인 불가\',\n      \'remaining\': \'남은 항목\',\n      \'reviewed\': \'정리 완료\',\n      \'photos\': \'사진\',\n      \'videos\': \'동영상\',\n      \'pending\': \'삭제 후보\',\n      \'theme\': \'테마\',\n      \'system\': \'시스템 설정\',\n      \'light\': \'라이트\',\n      \'dark\': \'다크\',\n      \'language\': \'언어\',\n      \'reset\': \'정리 기록 초기화\',\n      \'resetWarning\': \'분류와 정리 기록을 초기화할까요? 실제 사진은 삭제하지 않습니다.\',\n      \'cache\': \'분석 캐시 삭제\',\n      \'privacy\': \'개인정보 처리 안내\',\n      \'privacyText\':\n          \'사진과 동영상은 기기 내부에서 처리합니다. 현재 버전에는 광고, 계정, 서버, 외부 분석 도구가 없습니다. 사진 삭제에는 사용자 확인이 필요합니다.\',\n      \'version\': \'버전\',\n      \'preview\': \'미리보기\',\n      \'unavailable\': \'사진에 접근할 수 없거나 iCloud에 저장되어 있습니다\',\n      \'download\': \'이 항목을 iCloud에서 불러오기\',\n      \'albums\': \'앨범별\',\n      \'months\': \'월별\',\n      \'storage\': \'기기 저장 공간\',\n      \'available\': \'사용 가능\',\n      \'selected\': \'선택됨\',\n      \'remove\': \'후보에서 제거\',\n      \'selectAll\': \'불러온 항목 전체 선택\',\n      \'clear\': \'전체 선택 해제\',\n      \'more\': \'더 불러오기\',\n      \'history\': \'최근 삭제 기록\',\n      \'noHistory\': \'삭제 기록이 없습니다\',\n      \'year\': \'연도\',\n      \'done\': \'정리가 완료되었습니다\',\n      \'hint\': \'왼쪽에서 놓기: 삭제 후보 · 오른쪽: 보존 · 별 버튼: 즐겨찾기\',\n      \'bytesNotice\': \'확인되지 않은 용량이 포함될 수 있습니다. 실제 확보된 공간이 아닙니다.\',\n      \'error\': \'작업을 완료하지 못했습니다. 삭제 후보는 유지됩니다.\',\n      \'saved\': \'저장했습니다\',\n      \'play\': \'재생 / 일시 정지\',\n    },\n    \'ja\': {\n      \'homeHeading\': "写真をすっきり、\\n思い出はそのまま",\n      \'homeSubheading\': "大切な瞬間だけを残しましょう。",\n      \'reviewProgress\': "整理の進み具合",\n      \'libraryOverview\': "ライブラリ",\n      \'cleanHeading\': "写真を整理しよう",\n      \'cleanSubheading\': "月別・アルバム別に整理できます。",\n      \'settingsHeading\': "自分好みに設定",\n      \'settingsSubheading\': "表示やアクセス権限を管理します。",\n      \'appearanceSection\': "表示設定",\n      \'accessSection\': "写真へのアクセス",\n      \'toolsSection\': "ツールとサポート",\n      \'dataSection\': "データ管理",\n      \'doneSubtitle\': "この範囲の写真をすべて確認しました。",\n      \'swipeSideHint\': "左側で離す：削除候補 / 右側：保存",\n      \'trashEmptySubtitle\': "左にスワイプした写真がここに表示されます。",\n      \'photoAlbums\': \'写真アルバム\',\n      \'videoAlbums\': \'動画アルバム\',\n      \'loaded\': \'件を読み込み\',\n\n      \'resumeSession\': \'前回の整理を続ける\',\n      "analysis": "写真の自動分析",\n      "analysisSummary": "重複・類似・ぼやけた写真",\n      "analysisNotice": "分析は参考情報です。夜景や背景ぼけは誤判定される場合があります。削除前に確認してください。",\n      "skipped": "スキップ",\n      "exactScan": "元ファイルの重複も検査",\n      "exactNotice":\n          "ローカルの元ファイルをSHA-256で比較します。時間・電池・一時容量を使用します。iCloudはダウンロードしません。",\n      "pauseAnalysis": "分析を停止",\n      "startAnalysis": "差分分析を開始",\n      "analysisPaused": "停止済み・次回に続行",\n      "analysisDone": "分析完了",\n      "similarDistance": "類似度の許容差",\n      "blurThreshold": "ぼけの感度",\n      "duplicate": "重複写真",\n      "similar": "類似写真",\n      "blurry": "ぼやけた写真",\n      "screenshots": "スクリーンショット",\n      "largeVideos": "100 MB以上の動画",\n      "unreviewed": "未整理",\n      "kept": "保存済み",\n      "pendingDeletion": "削除候補",\n      "deleted": "削除済み",\n      "selectExtras": "読み込み済みの推奨以外を選択",\n      "recommended": "保存を推奨",\n      "addCandidates": "削除候補に追加",\n      "adPrivacy": "広告プライバシー設定",\n      "statistics": "削除統計",\n      "donationTitle": "SwipeCleanを応援",\n      "donationShortDescription": "任意の金額で一回限りの支援",\n      "donationDescription": "SwipeCleanは無料で利用できます。お役に立てた場合は、任意の金額で開発をご支援ください。",\n      "donationDisclaimer": "任意の一回限りの購入です。機能の解除やアプリの動作変更はありません。",\n      "donationRestore": "以前の購入を復元",\n      "donationNotConfigured": "支援商品はまだ利用できません。",\n      "donationStoreUnavailable": "現在ストアに接続できません。",\n      "donationProductsNotFound": "支援商品を読み込めませんでした。",\n      "donationError": "購入を完了できませんでした。もう一度お試しください。",\n      "donationThankYou": "SwipeCleanへのご支援ありがとうございます！",\n      "donationRestoreStarted": "以前のご支援を確認しています…",\n      "daily": "日別",\n      "weekly": "週別",\n      "monthly": "月別",\n      "privacyDetails":\n          "写真と分析結果は端末内に保存され、外部AIやサーバーに送信しません。画面下部にバナー広告を表示します。Google広告SDKは同意設定に従ってネットワークや端末情報を処理する場合があります。写真・位置・EXIFは広告に提供しません。アプリ削除でローカル履歴が消去されます。",\n      "terms": "利用案内",\n      "termsText":\n          "分析は参考情報です。削除は利用者が決めます。OSのゴミ箱により空き容量がすぐ増えない場合があります。公開前に運営者・連絡先を含む正式な規約を提供します。",\n      \'measureSize\': \'容量を計算（時間がかかる場合があります）\',\n      \'home\': \'ホーム\',\n      \'clean\': \'整理\',\n      \'trash\': \'削除候補\',\n      \'settings\': \'設定\',\n      \'start\': \'写真を整理\',\n      \'chooseMedia\': \'整理する項目を選択してください\',\n      \'access\': \'写真へのアクセスを許可\',\n      \'permission\': \'整理するには写真へのアクセスが必要です。写真は端末内で処理します。\',\n      \'limited\': \'選択した写真のみアクセス可能\',\n      \'manage\': \'アクセス権限を管理\',\n      \'empty\': \'表示する写真がありません\',\n      \'loading\': \'ライブラリを同期中\',\n      \'loadError\': \'読み込めませんでした。再試行してください。\',\n      \'retry\': \'再試行\',\n      \'all\': \'すべての写真・動画\',\n      \'keep\': \'保存\',\n      \'favorite\': \'お気に入り\',\n      \'undo\': \'元に戻す\',\n      \'delete\': \'選択項目を削除\',\n      \'cancel\': \'キャンセル\',\n      \'confirm\': \'続ける\',\n      \'warning\': \'選択した候補のみシステムの削除確認に送ります。最近削除した項目やゴミ箱に保存され、空き容量がすぐ増えない場合があります。\',\n      \'result\': \'削除結果\',\n      \'success\': \'削除完了\',\n      \'failed\': \'キャンセルまたは失敗\',\n      \'unknown\': \'容量不明\',\n      \'remaining\': \'残り\',\n      \'reviewed\': \'整理済み\',\n      \'photos\': \'写真\',\n      \'videos\': \'動画\',\n      \'pending\': \'削除候補\',\n      \'theme\': \'テーマ\',\n      \'system\': \'システム\',\n      \'light\': \'ライト\',\n      \'dark\': \'ダーク\',\n      \'language\': \'言語\',\n      \'reset\': \'整理履歴をリセット\',\n      \'resetWarning\': \'分類と履歴をリセットしますか？実際の写真は削除されません。\',\n      \'cache\': \'分析キャッシュを削除\',\n      \'privacy\': \'プライバシー\',\n      \'privacyText\':\n          \'写真と動画は端末内で処理します。このバージョンには広告、アカウント、サーバー、外部分析はありません。削除には確認が必要です。\',\n      \'version\': \'バージョン\',\n      \'preview\': \'プレビュー\',\n      \'unavailable\': \'アクセスできないかiCloudに保存されています\',\n      \'download\': \'この項目をiCloudから読み込む\',\n      \'albums\': \'アルバム\',\n      \'months\': \'月別\',\n      \'storage\': \'端末ストレージ\',\n      \'available\': \'空き容量\',\n      \'selected\': \'選択済み\',\n      \'remove\': \'候補から除外\',\n      \'selectAll\': \'読み込み済みをすべて選択\',\n      \'clear\': \'選択を解除\',\n      \'more\': \'さらに読み込む\',\n      \'history\': \'最近の削除履歴\',\n      \'noHistory\': \'削除履歴はありません\',\n      \'year\': \'年\',\n      \'done\': \'整理が完了しました\',\n      \'hint\': \'左側で離す：削除候補・右側：保存・星：お気に入り\',\n      \'bytesNotice\': \'不明な容量を含む場合があります。実際に空いた容量ではありません。\',\n      \'error\': \'操作に失敗しました。削除候補は保持されます。\',\n      \'saved\': \'保存しました\',\n      \'play\': \'再生 / 一時停止\',\n    },\n  };\n}\n'}, 'lib/app/modules/analysis/analysis_page.dart': {'55829595e2d54b83b0adbcc52122fa28662e22d730979441693e7ee55949812c': "import 'package:flutter/material.dart';\nimport '../../widgets/clean_ui.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport '../../core/services/analysis/local_analysis_service.dart';\nimport '../../core/services/analysis/analysis_queries.dart';\nimport '../trash/views/trash_page.dart';\nimport '../../data/models/media_record.dart';\nimport '../../widgets/media_thumbnail.dart';\nimport '../home/controllers/library_controller.dart';\nimport '../swipe/views/preview_page.dart';\n\nclass AnalysisPage extends StatefulWidget {\n  const AnalysisPage({super.key});\n  @override\n  State<AnalysisPage> createState() => _AnalysisPageState();\n}\n\nclass _AnalysisPageState extends State<AnalysisPage> {\n  final a = Get.find<LocalAnalysisService>();\n  final c = Get.find<LibraryController>();\n  bool exact = false;\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text('analysis'.tr)),\n    body: Obx(() {\n      if (!c.ready.value || !c.permission.value.hasAccess) {\n        return Center(child: Text('permission'.tr));\n      }\n      return SafeArea(\n      child: ListView(\n        padding: const EdgeInsets.all(20),\n        children: [\n          CleanPanel(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [\n            const CleanIcon(Icons.auto_awesome_outlined, size: 48),\n            const SizedBox(width: 12),\n            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n              Text('analysis'.tr, style: Theme.of(context).textTheme.titleLarge),\n              const SizedBox(height: 6),\n              Text('analysisNotice'.tr, style: Theme.of(context).textTheme.bodySmall),\n            ])),\n          ])),\n          const SizedBox(height: 12),\n          Obx(\n            () => Column(\n              children: [\n                Text(a.phase.value.tr),\n                LinearProgressIndicator(value: a.progress.value),\n                if (a.stopping.value) Text('analysisStopping'.tr),\n                Text(\n                  '${a.processed.value}/${a.total.value} · ${'skipped'.tr}: ${a.skipped.value}',\n                ),\n                if (a.message.value.isNotEmpty) Text(a.message.value.tr),\n                SwitchListTile(\n                  title: Text('exactScan'.tr),\n                  subtitle: Text('exactNotice'.tr),\n                  value: exact,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => setState(() => exact = v),\n                ),\n                FilledButton.icon(\n                  onPressed: a.stopping.value\n                      ? null\n                      : a.running.value\n                      ? a.cancel\n                      : () async {\n                          await a.run(exact: exact);\n                          Get.find<LibraryController>().revision.value++;\n                          if (mounted) setState(() {});\n                        },\n                  icon: Icon(\n                    a.running.value ? Icons.pause : Icons.auto_awesome,\n                  ),\n                  label: Text(\n                    (a.running.value ? 'pauseAnalysis' : 'startAnalysis').tr,\n                  ),\n                ),\n                Text('${'similarDistance'.tr}: ${a.distance.value}'),\n                Slider(\n                  value: a.distance.value.toDouble(),\n                  min: 0,\n                  max: 7,\n                  divisions: 7,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => a.distance.value = v.round(),\n                  onChangeEnd: (v) async {\n                    await a.repository.setSetting(\n                      'similarDistance',\n                      v.round().toString(),\n                    );\n                    await a.regroup();\n                    c.revision.value++;\n                    if (mounted) setState(() {});\n                  },\n                ),\n                Text('${'blurThreshold'.tr}: ${a.blurThreshold.value.round()}'),\n                Slider(\n                  value: a.blurThreshold.value,\n                  min: 10,\n                  max: 250,\n                  divisions: 24,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => a.blurThreshold.value = v,\n                  onChangeEnd: (v) =>\n                      a.repository.setSetting('blurThreshold', v.toString()),\n                ),\n                TextButton(\n                  onPressed: a.running.value\n                      ? null\n                      : () async {\n                          await a.clearCache();\n                          c.revision.value++;\n                          if (mounted) setState(() {});\n                        },\n                  child: Text('cache'.tr),\n                ),\n              ],\n            ),\n          ),\n          for (final kind in [\n            'duplicate',\n            'similar',\n            'blurry',\n            'screenshots',\n            'largeVideos',\n            'videos',\n            'unreviewed',\n          ])\n            Card(\n              child: ListTile(\n                leading: CleanIcon(switch (kind) {\n                  'duplicate' => Icons.copy_outlined,\n                  'similar' => Icons.collections_outlined,\n                  'blurry' => Icons.blur_on,\n                  'screenshots' => Icons.screenshot_monitor,\n                  'largeVideos' || 'videos' => Icons.videocam_outlined,\n                  _ => Icons.photo_library_outlined,\n                }),\n                title: Text(kind.tr),\n                trailing: const Icon(Icons.chevron_right),\n                onTap: a.running.value ? null : () {\n                  Get.to(() => AnalysisResultsPage(kind: kind));\n                },\n              ),\n            ),\n        ],\n      ),\n    );\n    }),\n  );\n}\n\nclass AnalysisResultsPage extends StatefulWidget {\n  const AnalysisResultsPage({super.key, required this.kind, this.group});\n  final String kind;\n  final int? group;\n  @override\n  State<AnalysisResultsPage> createState() => _AnalysisResultsPageState();\n}\n\nclass _AnalysisResultsPageState extends State<AnalysisResultsPage> {\n  final a = Get.find<LocalAnalysisService>();\n  final c = Get.find<LibraryController>();\n  List<Map<String, Object?>> rows = [];\n  final selected = <String>{};\n  bool loading = true, more = true, saving = false, fetching = false;\n  int _loadGeneration = 0;\n  late final queries = AnalysisQueries(a.repository.db);\n  bool get grouped =>\n      widget.group == null && ['duplicate', 'similar'].contains(widget.kind);\n  late Worker worker;\n  @override\n  void initState() {\n    super.initState();\n    worker = ever(c.revision, (_) {\n      if (!saving) load();\n    });\n    load();\n  }\n\n  @override\n  void dispose() {\n    worker.dispose();\n    super.dispose();\n  }\n\n  Future<void> load({bool append = false}) async {\n    if (append && (fetching || saving)) return;\n    final generation = ++_loadGeneration;\n    if (mounted) setState(() => fetching = true);\n    try {\n      final offset = append ? rows.length : 0;\n      final result = grouped\n          ? await queries.groups(widget.kind, offset: offset)\n          : await queries.items(\n              widget.kind, group: widget.group, offset: offset,\n              blurThreshold: a.blurThreshold.value,\n            );\n      if (mounted && generation == _loadGeneration) {\n        setState(() {\n          rows = append ? [...rows, ...result] : result;\n          more = result.length == 60;\n          loading = false;\n          selected.removeWhere((id) => !rows.any((r) => r['id'] == id));\n        });\n      }\n    } catch (_) {\n      if (mounted && generation == _loadGeneration) {\n        Get.snackbar('SwipeClean', 'loadError'.tr);\n      }\n    } finally {\n      if (mounted && generation == _loadGeneration) {\n        setState(() {\n          fetching = false;\n          loading = false;\n        });\n      }\n    }\n  }\n\n  Future<void> addCandidates() async {\n    if (saving || !c.ready.value || !c.permission.value.hasAccess || a.running.value) return;\n    setState(() => saving = true);\n    var count = 0;\n    try {\n      // 그룹이 재생성되거나 사진이 수정되었으면 이전 선택을 사용하지 않는다.\n      final current = await queries.items(\n        widget.kind, group: widget.group, all: true,\n        blurThreshold: a.blurThreshold.value,\n      );\n      final byId = {for (final row in current) row['id']: row};\n      for (final row in rows.where((r) => selected.contains(r['id']))) {\n        final fresh = byId[row['id']];\n        if (fresh == null || fresh['modified'] != row['modified']) continue;\n        try {\n          await c.decide(MediaRecord(fresh), ReviewState.pendingDeletion);\n          count++;\n        } catch (_) {\n          // 중간에 접근 권한이 변경된 항목은 후보로 추가하지 않는다.\n        }\n      }\n      selected.clear();\n      if (count == 0) Get.snackbar('SwipeClean', 'staleCandidates'.tr);\n    } catch (_) {\n      Get.snackbar('SwipeClean', 'error'.tr);\n    } finally {\n      if (mounted) {\n        setState(() => saving = false);\n        await load();\n      }\n    }\n    if (mounted && count > 0) {\n      await Get.to(() => Scaffold(\n        appBar: AppBar(title: Text('trash'.tr)),\n        body: const SafeArea(child: TrashPage()),\n      ));\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(widget.kind.tr)),\n    body: Obx(() {\n      if (!c.ready.value || !c.permission.value.hasAccess) {\n        return Center(child: Text('permission'.tr));\n      }\n      return SafeArea(\n      child: Column(\n        children: [\n          Padding(\n            padding: const EdgeInsets.all(12),\n            child: Text('analysisNotice'.tr),\n          ),\n          if (!grouped)\n            Wrap(\n              children: [\n                TextButton(\n                  onPressed: saving\n                      ? null\n                      : () => setState(\n                          () => selected.addAll(\n                            rows\n                                .where(\n                                  (r) =>\n                                      r['id'] != r['recommended'] &&\n                                      r['state'] == 'unreviewed',\n                                )\n                                .map((r) => r['id'] as String),\n                          ),\n                        ),\n                  child: Text('selectExtras'.tr),\n                ),\n                TextButton(\n                  onPressed: saving ? null : () => setState(selected.clear),\n                  child: Text('clear'.tr),\n                ),\n              ],\n            ),\n          Expanded(\n            child: loading\n                ? const Center(child: CircularProgressIndicator())\n                : rows.isEmpty\n                ? Center(child: Text('empty'.tr))\n                : grouped\n                ? ListView.builder(\n                    itemCount: rows.length,\n                    itemBuilder: (context, i) {\n                      final row = rows[i];\n                      return ListTile(\n                        leading: SizedBox(\n                          width: 56,\n                          height: 56,\n                          child: MediaThumbnail(row['recommended'] as String),\n                        ),\n                        title: Text('${widget.kind.tr} · ${row['total']}'),\n                        subtitle: Text('recommended'.tr),\n                        onTap: () => Get.to(\n                          () => AnalysisResultsPage(\n                            kind: widget.kind,\n                            group: row['id'] as int,\n                          ),\n                        ),\n                      );\n                    },\n                  )\n                : GridView.builder(\n                    gridDelegate:\n                        const SliverGridDelegateWithMaxCrossAxisExtent(\n                          maxCrossAxisExtent: 180,\n                          childAspectRatio: .8,\n                        ),\n                    itemCount: rows.length,\n                    itemBuilder: (context, i) {\n                      final row = rows[i];\n                      final id = row['id'] as String;\n                      return Card(\n                        child: InkWell(\n                          onTap: saving\n                              ? null\n                              : () => setState(\n                                  () => selected.contains(id)\n                                      ? selected.remove(id)\n                                      : selected.add(id),\n                                ),\n                          child: Column(\n                            children: [\n                              Expanded(\n                                child: Stack(\n                                  fit: StackFit.expand,\n                                  children: [\n                                    MediaThumbnail(id),\n                                    Align(\n                                      alignment: Alignment.topRight,\n                                      child: Icon(\n                                        selected.contains(id)\n                                            ? Icons.check_circle\n                                            : Icons.radio_button_unchecked,\n                                        color: Colors.white,\n                                      ),\n                                    ),\n                                    if (id == row['recommended'])\n                                      Align(\n                                        alignment: Alignment.topLeft,\n                                        child: Chip(\n                                          label: Text('recommended'.tr),\n                                        ),\n                                      ),\n                                  ],\n                                ),\n                              ),\n                              Text((row['state'] as String).tr),\n                              IconButton(\n                                tooltip: 'preview'.tr,\n                                onPressed: () => Get.to(() => PreviewPage(id)),\n                                icon: const Icon(Icons.zoom_in),\n                              ),\n                            ],\n                          ),\n                        ),\n                      );\n                    },\n                  ),\n          ),\n          if (more)\n            TextButton(\n              onPressed: fetching || saving ? null : () => load(append: true),\n              child: Text('more'.tr),\n            ),\n          if (!grouped)\n            Padding(\n              padding: const EdgeInsets.all(12),\n              child: FilledButton(\n                onPressed: saving || selected.isEmpty ? null : addCandidates,\n                child: Text('${'addCandidates'.tr} (${selected.length})'),\n              ),\n            ),\n        ],\n      ),\n    );\n    }),\n  );\n}\n", '7dd0206b89e624c3ad1926243813010fc925988fcb012147b551510e08078b10': 'import \'package:flutter/material.dart\';\nimport \'../../widgets/clean_ui.dart\';\nimport \'package:get/get.dart\';\nimport \'../../core/services/analysis/local_analysis_service.dart\';\nimport \'../../data/models/media_record.dart\';\nimport \'../../widgets/media_thumbnail.dart\';\nimport \'../home/controllers/library_controller.dart\';\nimport \'../swipe/views/preview_page.dart\';\n\nclass AnalysisPage extends StatefulWidget {\n  const AnalysisPage({super.key});\n  @override\n  State<AnalysisPage> createState() => _AnalysisPageState();\n}\n\nclass _AnalysisPageState extends State<AnalysisPage> {\n  final a = Get.find<LocalAnalysisService>();\n  bool exact = false;\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(\'analysis\'.tr)),\n    body: SafeArea(\n      child: ListView(\n        padding: const EdgeInsets.all(20),\n        children: [\n          CleanPanel(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [\n            const CleanIcon(Icons.auto_awesome_outlined, size: 48),\n            const SizedBox(width: 12),\n            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n              Text(\'analysis\'.tr, style: Theme.of(context).textTheme.titleLarge),\n              const SizedBox(height: 6),\n              Text(\'analysisNotice\'.tr, style: Theme.of(context).textTheme.bodySmall),\n            ])),\n          ])),\n          const SizedBox(height: 12),\n          Obx(\n            () => Column(\n              children: [\n                LinearProgressIndicator(value: a.progress.value),\n                Text(\n                  \'${a.processed.value} · ${\'skipped\'.tr}: ${a.skipped.value}\',\n                ),\n                if (a.message.value.isNotEmpty) Text(a.message.value.tr),\n                SwitchListTile(\n                  title: Text(\'exactScan\'.tr),\n                  subtitle: Text(\'exactNotice\'.tr),\n                  value: exact,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => setState(() => exact = v),\n                ),\n                FilledButton.icon(\n                  onPressed: a.running.value\n                      ? a.cancel\n                      : () async {\n                          await a.run(exact: exact);\n                          Get.find<LibraryController>().revision.value++;\n                          if (mounted) setState(() {});\n                        },\n                  icon: Icon(\n                    a.running.value ? Icons.pause : Icons.auto_awesome,\n                  ),\n                  label: Text(\n                    (a.running.value ? \'pauseAnalysis\' : \'startAnalysis\').tr,\n                  ),\n                ),\n                Text(\'${\'similarDistance\'.tr}: ${a.distance.value}\'),\n                Slider(\n                  value: a.distance.value.toDouble(),\n                  min: 0,\n                  max: 7,\n                  divisions: 7,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => a.distance.value = v.round(),\n                  onChangeEnd: (v) async {\n                    await a.repository.setSetting(\n                      \'similarDistance\',\n                      v.round().toString(),\n                    );\n                    await a.regroup();\n                    if (mounted) setState(() {});\n                  },\n                ),\n                Text(\'${\'blurThreshold\'.tr}: ${a.blurThreshold.value.round()}\'),\n                Slider(\n                  value: a.blurThreshold.value,\n                  min: 10,\n                  max: 250,\n                  divisions: 24,\n                  onChanged: a.running.value\n                      ? null\n                      : (v) => a.blurThreshold.value = v,\n                  onChangeEnd: (v) =>\n                      a.repository.setSetting(\'blurThreshold\', v.toString()),\n                ),\n                TextButton(\n                  onPressed: a.running.value\n                      ? null\n                      : () async {\n                          await a.clearCache();\n                          if (mounted) setState(() {});\n                        },\n                  child: Text(\'cache\'.tr),\n                ),\n              ],\n            ),\n          ),\n          for (final kind in [\n            \'duplicate\',\n            \'similar\',\n            \'blurry\',\n            \'screenshots\',\n            \'largeVideos\',\n            \'videos\',\n            \'unreviewed\',\n          ])\n            Card(\n              child: ListTile(\n                leading: CleanIcon(switch (kind) {\n                  \'duplicate\' => Icons.copy_outlined,\n                  \'similar\' => Icons.collections_outlined,\n                  \'blurry\' => Icons.blur_on,\n                  \'screenshots\' => Icons.screenshot_monitor,\n                  \'largeVideos\' || \'videos\' => Icons.videocam_outlined,\n                  _ => Icons.photo_library_outlined,\n                }),\n                title: Text(kind.tr),\n                trailing: const Icon(Icons.chevron_right),\n                onTap: () {\n                  Get.to(() => AnalysisResultsPage(kind: kind));\n                },\n              ),\n            ),\n        ],\n      ),\n    ),\n  );\n}\n\nclass AnalysisResultsPage extends StatefulWidget {\n  const AnalysisResultsPage({super.key, required this.kind, this.group});\n  final String kind;\n  final int? group;\n  @override\n  State<AnalysisResultsPage> createState() => _AnalysisResultsPageState();\n}\n\nclass _AnalysisResultsPageState extends State<AnalysisResultsPage> {\n  final a = Get.find<LocalAnalysisService>();\n  final c = Get.find<LibraryController>();\n  List<Map<String, Object?>> rows = [];\n  final selected = <String>{};\n  bool loading = true, more = true, saving = false;\n  bool get grouped =>\n      widget.group == null && [\'duplicate\', \'similar\'].contains(widget.kind);\n  late Worker worker;\n  @override\n  void initState() {\n    super.initState();\n    worker = ever(c.revision, (_) {\n      if (!saving) load();\n    });\n    load();\n  }\n\n  @override\n  void dispose() {\n    worker.dispose();\n    super.dispose();\n  }\n\n  Future<void> load({bool append = false}) async {\n    final offset = append ? rows.length : 0;\n    List<Map<String, Object?>> result;\n    if (grouped) {\n      result = await a.repository.db.rawQuery(\n        \'SELECT g.*,COUNT(*) total FROM analysis_groups g JOIN analysis_members gm ON gm.group_id=g.id JOIN media_assets m ON m.id=gm.asset_id JOIN analysis_features f ON f.id=m.id AND f.modified=m.modified WHERE g.kind=? AND m.visible=1 AND m.state!=? GROUP BY g.id HAVING COUNT(*)>1 ORDER BY g.id LIMIT 60 OFFSET ?\',\n        [widget.kind, \'deleted\', offset],\n      );\n    } else {\n      String condition = \'1\';\n      final args = <Object?>[];\n      if (widget.group != null) {\n        condition =\n            \'m.id IN (SELECT asset_id FROM analysis_members WHERE group_id=?)\';\n        args.add(widget.group);\n      } else {\n        switch (widget.kind) {\n          case \'blurry\':\n            condition = \'a.sharpness<?\';\n            args.add(a.blurThreshold.value);\n          case \'screenshots\':\n            condition = \'a.screenshot=1\';\n          case \'largeVideos\':\n            condition = \'m.type=2 AND COALESCE(m.bytes,a.bytes,0)>=100000000\';\n          case \'videos\':\n            condition = \'m.type=2\';\n          case \'unreviewed\':\n            condition = "m.state=\'unreviewed\'";\n        }\n      }\n      result = await a.repository.db.rawQuery(\n        \'SELECT m.*,g.recommended FROM media_assets m LEFT JOIN analysis_features a ON a.id=m.id AND a.modified=m.modified LEFT JOIN analysis_groups g ON g.id=? WHERE m.visible=1 AND $condition ORDER BY m.created DESC,m.id LIMIT 60 OFFSET ?\',\n        [widget.group, ...args, offset],\n      );\n    }\n    if (mounted) {\n      setState(() {\n        rows = append ? [...rows, ...result] : result;\n        more = result.length == 60;\n        loading = false;\n        selected.removeWhere((id) => !rows.any((r) => r[\'id\'] == id));\n      });\n    }\n  }\n\n  Future<void> addCandidates() async {\n    setState(() => saving = true);\n    try {\n      for (final row in rows.where((r) => selected.contains(r[\'id\']))) {\n        await c.decide(MediaRecord(row), ReviewState.pendingDeletion);\n      }\n      selected.clear();\n    } catch (_) {\n      Get.snackbar(\'SwipeClean\', \'error\'.tr);\n    } finally {\n      if (mounted) {\n        setState(() => saving = false);\n        await load();\n      }\n    }\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(widget.kind.tr)),\n    body: SafeArea(\n      child: Column(\n        children: [\n          Padding(\n            padding: const EdgeInsets.all(12),\n            child: Text(\'analysisNotice\'.tr),\n          ),\n          if (!grouped)\n            Wrap(\n              children: [\n                TextButton(\n                  onPressed: saving\n                      ? null\n                      : () => setState(\n                          () => selected.addAll(\n                            rows\n                                .where(\n                                  (r) =>\n                                      r[\'id\'] != r[\'recommended\'] &&\n                                      r[\'state\'] == \'unreviewed\',\n                                )\n                                .map((r) => r[\'id\'] as String),\n                          ),\n                        ),\n                  child: Text(\'selectExtras\'.tr),\n                ),\n                TextButton(\n                  onPressed: saving ? null : () => setState(selected.clear),\n                  child: Text(\'clear\'.tr),\n                ),\n              ],\n            ),\n          Expanded(\n            child: loading\n                ? const Center(child: CircularProgressIndicator())\n                : rows.isEmpty\n                ? Center(child: Text(\'empty\'.tr))\n                : grouped\n                ? ListView.builder(\n                    itemCount: rows.length,\n                    itemBuilder: (context, i) {\n                      final row = rows[i];\n                      return ListTile(\n                        leading: SizedBox(\n                          width: 56,\n                          height: 56,\n                          child: MediaThumbnail(row[\'recommended\'] as String),\n                        ),\n                        title: Text(\'${widget.kind.tr} · ${row[\'total\']}\'),\n                        subtitle: Text(\'recommended\'.tr),\n                        onTap: () => Get.to(\n                          () => AnalysisResultsPage(\n                            kind: widget.kind,\n                            group: row[\'id\'] as int,\n                          ),\n                        ),\n                      );\n                    },\n                  )\n                : GridView.builder(\n                    gridDelegate:\n                        const SliverGridDelegateWithMaxCrossAxisExtent(\n                          maxCrossAxisExtent: 180,\n                          childAspectRatio: .8,\n                        ),\n                    itemCount: rows.length,\n                    itemBuilder: (context, i) {\n                      final row = rows[i];\n                      final id = row[\'id\'] as String;\n                      return Card(\n                        child: InkWell(\n                          onTap: saving\n                              ? null\n                              : () => setState(\n                                  () => selected.contains(id)\n                                      ? selected.remove(id)\n                                      : selected.add(id),\n                                ),\n                          child: Column(\n                            children: [\n                              Expanded(\n                                child: Stack(\n                                  fit: StackFit.expand,\n                                  children: [\n                                    MediaThumbnail(id),\n                                    Align(\n                                      alignment: Alignment.topRight,\n                                      child: Icon(\n                                        selected.contains(id)\n                                            ? Icons.check_circle\n                                            : Icons.radio_button_unchecked,\n                                        color: Colors.white,\n                                      ),\n                                    ),\n                                    if (id == row[\'recommended\'])\n                                      Align(\n                                        alignment: Alignment.topLeft,\n                                        child: Chip(\n                                          label: Text(\'recommended\'.tr),\n                                        ),\n                                      ),\n                                  ],\n                                ),\n                              ),\n                              Text((row[\'state\'] as String).tr),\n                              IconButton(\n                                tooltip: \'preview\'.tr,\n                                onPressed: () => Get.to(() => PreviewPage(id)),\n                                icon: const Icon(Icons.zoom_in),\n                              ),\n                            ],\n                          ),\n                        ),\n                      );\n                    },\n                  ),\n          ),\n          if (more)\n            TextButton(\n              onPressed: () => load(append: true),\n              child: Text(\'more\'.tr),\n            ),\n          if (!grouped)\n            Padding(\n              padding: const EdgeInsets.all(12),\n              child: FilledButton(\n                onPressed: saving || selected.isEmpty ? null : addCandidates,\n                child: Text(\'${\'addCandidates\'.tr} (${selected.length})\'),\n              ),\n            ),\n        ],\n      ),\n    ),\n  );\n}\n'}, 'lib/app/modules/statistics/statistics_page.dart': {'ad4b43b1b3674f4b59df4a22a5832087a03733f8bc78374ff62e20810cbdb416': 'import \'package:flutter/material.dart\';\nimport \'../../widgets/clean_ui.dart\';\nimport \'package:get/get.dart\';\nimport \'../../data/repositories/cleanup_repository.dart\';\nimport \'../../widgets/media_thumbnail.dart\';\n\nclass StatisticsPage extends StatefulWidget {\n  const StatisticsPage({super.key});\n  @override\n  State<StatisticsPage> createState() => _StatisticsPageState();\n}\n\nclass _StatisticsPageState extends State<StatisticsPage> {\n  String period = \'daily\';\n  late Future<List<Map<String, Object?>>> data;\n  @override\n  void initState() {\n    super.initState();\n    load();\n  }\n\n  void load() {\n    final format = {\n      \'daily\': \'%Y-%m-%d\',\n      \'weekly\': \'%Y-W%W\',\n      \'monthly\': \'%Y-%m\',\n    }[period]!;\n    data = Get.find<CleanupRepository>().db.rawQuery(\n      "SELECT strftime(\'$format\',created/1000,\'unixepoch\',\'localtime\') period,SUM(deleted) count,SUM(reviewed) reviewed,COALESCE(SUM(bytes),0) bytes,SUM(unknown) unknown FROM (SELECT created,1 deleted,0 reviewed,bytes,bytes IS NULL unknown FROM cleanup_history UNION ALL SELECT created,0 deleted,1 reviewed,0 bytes,0 unknown FROM review_events) GROUP BY period ORDER BY period DESC LIMIT 100",\n    );\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    appBar: AppBar(title: Text(\'statistics\'.tr)),\n    body: Column(\n      children: [\n        Padding(\n          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),\n          child: SegmentedButton<String>(\n          segments: [\n            for (final p in [\'daily\', \'weekly\', \'monthly\'])\n              ButtonSegment(value: p, label: Text(p.tr)),\n          ],\n          selected: {period},\n          onSelectionChanged: (s) => setState(() {\n            period = s.first;\n            load();\n          }),\n        )),\n        Padding(\n          padding: const EdgeInsets.all(12),\n          child: Text(\'bytesNotice\'.tr),\n        ),\n        Expanded(\n          child: FutureBuilder<List<Map<String, Object?>>>(\n            future: data,\n            builder: (context, s) {\n              if (s.connectionState == ConnectionState.waiting && !s.hasData) {\n                return const Center(child: CircularProgressIndicator());\n              }\n              if (s.hasError) return CleanEmptyState(icon: Icons.error_outline, title: \'loadError\'.tr);\n              final rows = s.data ?? [];\n              if (rows.isEmpty) return CleanEmptyState(icon: Icons.bar_chart_rounded, title: \'noHistory\'.tr);\n              return ListView.separated(\n                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),\n                itemCount: rows.length,\n                separatorBuilder: (_, _) => const SizedBox(height: 10),\n                itemBuilder: (context, i) {\n                  final row = rows[i];\n                  return CleanPanel(child: Row(children: [\n                    const CleanIcon(Icons.bar_chart_rounded),\n                    const SizedBox(width: 12),\n                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n                      Text(\'${row[\'period\']}\', style: Theme.of(context).textTheme.titleMedium),\n                      Text(\'${\'deleted\'.tr}: ${row[\'count\']} · ${\'reviewed\'.tr}: ${row[\'reviewed\']}\',\n                        style: Theme.of(context).textTheme.bodySmall),\n                      Text(\'${\'unknown\'.tr}: ${row[\'unknown\']}\', style: Theme.of(context).textTheme.bodySmall),\n                    ])),\n                    const SizedBox(width: 8),\n                    Flexible(child: Text(formatBytes(row[\'bytes\'] as num?), textAlign: TextAlign.end,\n                      style: Theme.of(context).textTheme.titleSmall)),\n                  ]));\n                },\n              );\n            },\n          ),\n        ),\n      ],\n    ),\n  );\n}\n'}, 'lib/app/modules/donation/donation_page.dart': {'79be2a65163106317806e318d3b15fc0d70922cf9e1b6677b16a94b8e993ab7c': "import 'package:flutter/material.dart';\nimport '../../widgets/clean_ui.dart';\nimport 'package:get/get.dart';\nimport '../../core/services/purchase/donation_service.dart';\n\nclass DonationPage extends StatelessWidget {\n  const DonationPage({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final service = Get.find<DonationService>();\n    return Scaffold(\n      appBar: AppBar(title: Text('donationTitle'.tr)),\n      body: Obx(() {\n        final products = service.products.toList()\n          ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));\n        return ListView(\n          padding: const EdgeInsets.all(20),\n          children: [\n            CleanPanel(child: Column(children: [\n              const CleanIcon(Icons.volunteer_activism_outlined, size: 72),\n              const SizedBox(height: 16),\n              Text('donationDescription'.tr, textAlign: TextAlign.center,\n                style: Theme.of(context).textTheme.titleMedium),\n            ])),\n            const SizedBox(height: 24),\n            if (service.loading.value)\n              const Center(child: CircularProgressIndicator())\n            else if (products.isEmpty)\n              Padding(\n                padding: const EdgeInsets.symmetric(vertical: 24),\n                child: Center(child: Text(_message(service.message.value))),\n              ),\n            for (final product in products)\n              Card(\n                child: ListTile(\n                  leading: const Icon(Icons.favorite_outline),\n                  title: Text(product.title),\n                  subtitle: Text(product.description),\n                  trailing: service.purchasedIds.contains(product.id)\n                      ? const Icon(Icons.check_circle_outline)\n                      : service.pendingIds.contains(product.id)\n                      ? const Icon(Icons.schedule)\n                      : Text(product.price),\n                  onTap:\n                      service.busy.value ||\n                          service.purchasedIds.contains(product.id) || service.pendingIds.contains(product.id)\n                      ? null\n                      : () => service.donate(product),\n                ),\n              ),\n            if (service.busy.value)\n              const Center(child: CircularProgressIndicator()),\n            if (service.message.value.isNotEmpty && products.isNotEmpty)\n              Padding(\n                padding: const EdgeInsets.all(12),\n                child: Text(\n                  _message(service.message.value),\n                  textAlign: TextAlign.center,\n                ),\n              ),\n            TextButton(\n              onPressed: service.busy.value || !service.hasConfiguredProducts ? null : service.restore,\n              child: Text('donationRestore'.tr),\n            ),\n            TextButton(\n              onPressed: service.busy.value || service.loading.value ? null : service.loadProducts,\n              child: Text('retry'.tr),\n            ),\n            const SizedBox(height: 12),\n            Text(\n              'donationDisclaimer'.tr,\n              textAlign: TextAlign.center,\n              style: Theme.of(context).textTheme.bodySmall,\n            ),\n          ],\n        );\n      }),\n    );\n  }\n\n  String _message(String key) => key.tr;\n}\n", '1b5dd349c17e95831e63bac8693b5ba2f0161b297e729f7eb812c45266967a5c': "import 'package:flutter/material.dart';\nimport '../../widgets/clean_ui.dart';\nimport 'package:get/get.dart';\nimport '../../core/services/purchase/donation_service.dart';\n\nclass DonationPage extends StatelessWidget {\n  const DonationPage({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final service = Get.find<DonationService>();\n    return Scaffold(\n      appBar: AppBar(title: Text('donationTitle'.tr)),\n      body: Obx(() {\n        final products = service.products.toList()\n          ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));\n        return ListView(\n          padding: const EdgeInsets.all(20),\n          children: [\n            CleanPanel(child: Column(children: [\n              const CleanIcon(Icons.volunteer_activism_outlined, size: 72),\n              const SizedBox(height: 16),\n              Text('donationDescription'.tr, textAlign: TextAlign.center,\n                style: Theme.of(context).textTheme.titleMedium),\n            ])),\n            const SizedBox(height: 24),\n            if (products.isEmpty)\n              Padding(\n                padding: const EdgeInsets.symmetric(vertical: 24),\n                child: Center(child: Text(_message(service.message.value))),\n              ),\n            for (final product in products)\n              Card(\n                child: ListTile(\n                  leading: const Icon(Icons.favorite_outline),\n                  title: Text(product.title),\n                  subtitle: Text(product.description),\n                  trailing: Text(product.price),\n                  onTap:\n                      service.busy.value ||\n                          service.purchasedIds.contains(product.id)\n                      ? null\n                      : () => service.donate(product),\n                ),\n              ),\n            if (service.busy.value)\n              const Center(child: CircularProgressIndicator()),\n            if (service.message.value.isNotEmpty && products.isNotEmpty)\n              Padding(\n                padding: const EdgeInsets.all(12),\n                child: Text(\n                  _message(service.message.value),\n                  textAlign: TextAlign.center,\n                ),\n              ),\n            TextButton(\n              onPressed: service.busy.value ? null : service.restore,\n              child: Text('donationRestore'.tr),\n            ),\n            const SizedBox(height: 12),\n            Text(\n              'donationDisclaimer'.tr,\n              textAlign: TextAlign.center,\n              style: Theme.of(context).textTheme.bodySmall,\n            ),\n          ],\n        );\n      }),\n    );\n  }\n\n  String _message(String key) => key.tr;\n}\n"}, 'lib/app/modules/swipe/views/preview_page.dart': {'b037ac5cea53dc2bf8e16eaa397d89ab4637e14d48cc475342711f9220a9e0e5': "import 'dart:io';\nimport 'package:flutter/material.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport 'package:video_player/video_player.dart';\n\nclass PreviewPage extends StatefulWidget {\n  const PreviewPage(this.id, {super.key});\n  final String id;\n  @override\n  State<PreviewPage> createState() => _PreviewPageState();\n}\n\nclass _PreviewPageState extends State<PreviewPage> {\n  File? file;\n  VideoPlayerController? video;\n  bool loading = true;\n  @override\n  void initState() {\n    super.initState();\n    load(false);\n  }\n\n  Future<void> load(bool consent) async {\n    setState(() => loading = true);\n    try {\n      final asset = await AssetEntity.fromId(widget.id);\n      if (asset != null && (consent || await asset.isLocallyAvailable())) {\n        final f = await asset.file;\n        if (!mounted) return;\n        if (f != null && asset.type == AssetType.video) {\n          final v = VideoPlayerController.file(f);\n          try {\n            await v.initialize();\n            if (!mounted) {\n              await v.dispose();\n              return;\n            }\n            video = v;\n          } catch (_) {\n            await v.dispose();\n            rethrow;\n          }\n        }\n        file = f;\n      }\n    } catch (_) {\n    } finally {\n      if (mounted) setState(() => loading = false);\n    }\n  }\n\n  @override\n  void dispose() {\n    video?.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    backgroundColor: const Color(0xff111a16),\n    appBar: AppBar(\n      title: Text('preview'.tr),\n      backgroundColor: const Color(0xff111a16),\n      foregroundColor: Colors.white,\n      titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),\n    ),\n    body: SafeArea(\n      child: Center(\n        child: loading\n            ? const CircularProgressIndicator()\n            : file == null\n            ? Column(\n                mainAxisSize: MainAxisSize.min,\n                children: [\n                  Text('unavailable'.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),\n                  FilledButton(\n                    onPressed: () => load(true),\n                    child: Text('download'.tr),\n                  ),\n                ],\n              )\n            : video != null\n            ? Column(\n                mainAxisAlignment: MainAxisAlignment.center,\n                children: [\n                  Expanded(child: Center(child: AspectRatio(\n                    aspectRatio: video!.value.aspectRatio,\n                    child: VideoPlayer(video!),\n                  ))),\n                  IconButton(\n                    tooltip: 'play'.tr,\n                    color: Colors.white,\n                    onPressed: () {\n                      setState(() {\n                        video!.value.isPlaying ? video!.pause() : video!.play();\n                      });\n                    },\n                    icon: Icon(\n                      video!.value.isPlaying ? Icons.pause : Icons.play_arrow,\n                    ),\n                  ),\n                ],\n              )\n            : InteractiveViewer(\n                minScale: 0.5,\n                maxScale: 5,\n                child: Image.file(file!, cacheWidth: 2400),\n              ),\n      ),\n    ),\n  );\n}\n", '215aabae56603b7e6dcc084903540cb879b9d0e8c05e2b4ed3cba03ead9a5dbc': "import 'dart:io';\nimport 'package:flutter/material.dart';\nimport 'package:get/get.dart';\nimport 'package:photo_manager/photo_manager.dart';\nimport 'package:video_player/video_player.dart';\n\nclass PreviewPage extends StatefulWidget {\n  const PreviewPage(this.id, {super.key});\n  final String id;\n  @override\n  State<PreviewPage> createState() => _PreviewPageState();\n}\n\nclass _PreviewPageState extends State<PreviewPage> {\n  File? file;\n  VideoPlayerController? video;\n  bool loading = true;\n  @override\n  void initState() {\n    super.initState();\n    load(false);\n  }\n\n  Future<void> load(bool consent) async {\n    setState(() => loading = true);\n    try {\n      final asset = await AssetEntity.fromId(widget.id);\n      if (asset != null && (consent || await asset.isLocallyAvailable())) {\n        final f = await asset.file;\n        if (!mounted) return;\n        if (f != null && asset.type == AssetType.video) {\n          final v = VideoPlayerController.file(f);\n          await v.initialize();\n          if (!mounted) {\n            await v.dispose();\n            return;\n          }\n          video = v;\n        }\n        file = f;\n      }\n    } catch (_) {\n    } finally {\n      if (mounted) setState(() => loading = false);\n    }\n  }\n\n  @override\n  void dispose() {\n    video?.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) => Scaffold(\n    backgroundColor: const Color(0xff111a16),\n    appBar: AppBar(\n      title: Text('preview'.tr),\n      backgroundColor: const Color(0xff111a16),\n      foregroundColor: Colors.white,\n      titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),\n    ),\n    body: SafeArea(\n      child: Center(\n        child: loading\n            ? const CircularProgressIndicator()\n            : file == null\n            ? Column(\n                mainAxisSize: MainAxisSize.min,\n                children: [\n                  Text('unavailable'.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),\n                  FilledButton(\n                    onPressed: () => load(true),\n                    child: Text('download'.tr),\n                  ),\n                ],\n              )\n            : video != null\n            ? Column(\n                mainAxisAlignment: MainAxisAlignment.center,\n                children: [\n                  Expanded(child: Center(child: AspectRatio(\n                    aspectRatio: video!.value.aspectRatio,\n                    child: VideoPlayer(video!),\n                  ))),\n                  IconButton(\n                    tooltip: 'play'.tr,\n                    color: Colors.white,\n                    onPressed: () {\n                      setState(() {\n                        video!.value.isPlaying ? video!.pause() : video!.play();\n                      });\n                    },\n                    icon: Icon(\n                      video!.value.isPlaying ? Icons.pause : Icons.play_arrow,\n                    ),\n                  ),\n                ],\n              )\n            : InteractiveViewer(\n                minScale: 0.5,\n                maxScale: 5,\n                child: Image.file(file!, cacheWidth: 2400),\n              ),\n      ),\n    ),\n  );\n}\n"}}
-NEW_FILES = {'lib/app/core/theme/swipe_theme.dart': "import 'package:flutter/material.dart';\n\n/// 앱 전역의 색상과 컴포넌트 스타일. 사진 원본의 색상에는 영향을 주지 않는다.\nclass SwipeTheme {\n  static const forest = Color(0xff123c32);\n  static const mint = Color(0xffa9ebc9);\n\n  static ThemeData build(Brightness brightness) {\n    final dark = brightness == Brightness.dark;\n    final scheme = ColorScheme.fromSeed(\n      seedColor: const Color(0xff167652),\n      brightness: brightness,\n    ).copyWith(\n      primary: dark ? const Color(0xff9de4bd) : const Color(0xff126748),\n      onPrimary: dark ? const Color(0xff083d2a) : Colors.white,\n      primaryContainer: dark ? const Color(0xff214b3b) : const Color(0xffdcf4e5),\n      onPrimaryContainer: dark ? const Color(0xffc5f7d9) : const Color(0xff154831),\n      surface: dark ? const Color(0xff1a2823) : Colors.white,\n      onSurface: dark ? const Color(0xffedf5ef) : const Color(0xff172820),\n      surfaceContainerHighest: dark ? const Color(0xff293a32) : const Color(0xffe8eee8),\n      onSurfaceVariant: dark ? const Color(0xffb8c8be) : const Color(0xff53645b),\n      outlineVariant: dark ? const Color(0xff384b40) : const Color(0xffe0e8e1),\n      error: dark ? const Color(0xffffb4ab) : const Color(0xffbd343d),\n      onError: dark ? const Color(0xff620f13) : Colors.white,\n      errorContainer: dark ? const Color(0xff49282b) : const Color(0xffffe5e5),\n      onErrorContainer: dark ? const Color(0xffffc9c7) : const Color(0xff8f202d),\n    );\n    final background = dark ? const Color(0xff101c17) : const Color(0xfff5f6f2);\n    final base = ThemeData(\n      useMaterial3: true,\n      colorScheme: scheme,\n      scaffoldBackgroundColor: background,\n      brightness: brightness,\n    );\n    final text = base.textTheme.copyWith(\n      headlineMedium: base.textTheme.headlineMedium?.copyWith(\n        fontWeight: FontWeight.w800, letterSpacing: -1,\n      ),\n      headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),\n      titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),\n      titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),\n      titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),\n      labelLarge: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),\n      bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.35),\n    );\n    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));\n    return base.copyWith(\n      textTheme: text,\n      appBarTheme: AppBarThemeData(\n        backgroundColor: background,\n        foregroundColor: scheme.onSurface,\n        surfaceTintColor: Colors.transparent,\n        elevation: 0,\n        scrolledUnderElevation: 0,\n        centerTitle: false,\n        titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),\n        toolbarHeight: 58,\n      ),\n      cardTheme: CardThemeData(\n        color: scheme.surface,\n        elevation: 0,\n        margin: const EdgeInsets.only(bottom: 10),\n        surfaceTintColor: Colors.transparent,\n        clipBehavior: Clip.antiAlias,\n        shape: RoundedRectangleBorder(\n          borderRadius: BorderRadius.circular(20),\n          side: BorderSide(color: scheme.outlineVariant),\n        ),\n      ),\n      filledButtonTheme: FilledButtonThemeData(\n        style: FilledButton.styleFrom(\n          minimumSize: const Size(48, 48),\n          shape: buttonShape,\n          textStyle: text.labelLarge,\n        ),\n      ),\n      outlinedButtonTheme: OutlinedButtonThemeData(\n        style: OutlinedButton.styleFrom(\n          minimumSize: const Size(48, 48),\n          shape: buttonShape,\n          side: BorderSide(color: scheme.outlineVariant),\n          textStyle: text.labelLarge,\n        ),\n      ),\n      textButtonTheme: TextButtonThemeData(\n        style: TextButton.styleFrom(textStyle: text.labelLarge),\n      ),\n      navigationBarTheme: NavigationBarThemeData(\n        backgroundColor: scheme.surface,\n        indicatorColor: scheme.primaryContainer,\n        surfaceTintColor: Colors.transparent,\n        elevation: 0,\n        height: 66,\n        labelTextStyle: WidgetStateProperty.resolveWith(\n          (states) => text.labelSmall?.copyWith(\n            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,\n            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,\n          ),\n        ),\n      ),\n      dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1),\n      listTileTheme: ListTileThemeData(\n        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),\n        iconColor: scheme.onSurfaceVariant,\n        titleTextStyle: text.titleSmall?.copyWith(color: scheme.onSurface),\n        subtitleTextStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),\n        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),\n      ),\n      progressIndicatorTheme: ProgressIndicatorThemeData(\n        color: scheme.primary,\n        linearTrackColor: scheme.surfaceContainerHighest,\n        linearMinHeight: 6,\n      ),\n\n    );\n  }\n}\n", 'lib/app/widgets/clean_ui.dart': "import 'package:flutter/material.dart';\n\n/// 화면마다 달라지던 여백과 테두리를 한 컴포넌트로 통일한다.\nclass CleanPanel extends StatelessWidget {\n  const CleanPanel({\n    super.key,\n    required this.child,\n    this.padding = const EdgeInsets.all(16),\n    this.onTap,\n  });\n  final Widget child;\n  final EdgeInsetsGeometry padding;\n  final VoidCallback? onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    final colors = Theme.of(context).colorScheme;\n    return Material(\n      color: colors.surface,\n      shape: RoundedRectangleBorder(\n        borderRadius: BorderRadius.circular(20),\n        side: BorderSide(color: colors.outlineVariant),\n      ),\n      clipBehavior: Clip.antiAlias,\n      child: InkWell(\n        onTap: onTap,\n        child: Padding(padding: padding, child: child),\n      ),\n    );\n  }\n}\n\nclass CleanSectionTitle extends StatelessWidget {\n  const CleanSectionTitle(this.title, {super.key, this.trailing});\n  final String title;\n  final Widget? trailing;\n\n  @override\n  Widget build(BuildContext context) => Padding(\n    padding: const EdgeInsets.only(top: 8, bottom: 12),\n    child: Row(\n      children: [\n        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),\n        if (trailing != null) trailing!,\n      ],\n    ),\n  );\n}\n\nclass CleanIcon extends StatelessWidget {\n  const CleanIcon(this.icon, {super.key, this.danger = false, this.size = 44});\n  final IconData icon;\n  final bool danger;\n  final double size;\n\n  @override\n  Widget build(BuildContext context) {\n    final colors = Theme.of(context).colorScheme;\n    return Container(\n      width: size,\n      height: size,\n      decoration: BoxDecoration(\n        color: danger ? colors.errorContainer : colors.primaryContainer,\n        borderRadius: BorderRadius.circular(14),\n      ),\n      child: Icon(\n        icon,\n        size: size * .49,\n        color: danger ? colors.onErrorContainer : colors.onPrimaryContainer,\n      ),\n    );\n  }\n}\n\nclass CleanProgress extends StatelessWidget {\n  const CleanProgress({super.key, required this.value, this.color, this.trackColor, this.height = 6});\n  final double value;\n  final Color? color, trackColor;\n  final double height;\n\n  @override\n  Widget build(BuildContext context) => ClipRRect(\n    borderRadius: BorderRadius.circular(20),\n    child: LinearProgressIndicator(\n      value: value.isFinite ? value.clamp(0.0, 1.0).toDouble() : 0,\n      minHeight: height,\n      color: color,\n      backgroundColor: trackColor,\n    ),\n  );\n}\n\nclass CleanEmptyState extends StatelessWidget {\n  const CleanEmptyState({super.key, required this.icon, required this.title, this.subtitle, this.action});\n  final IconData icon;\n  final String title;\n  final String? subtitle;\n  final Widget? action;\n\n  @override\n  Widget build(BuildContext context) => Center(\n    child: SingleChildScrollView(\n      padding: const EdgeInsets.all(24),\n      child: Column(\n        mainAxisSize: MainAxisSize.min,\n        children: [\n          CleanIcon(icon, size: 80),\n          const SizedBox(height: 18),\n          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),\n          if (subtitle != null) ...[\n            const SizedBox(height: 8),\n            Text(subtitle!, textAlign: TextAlign.center,\n              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),\n          ],\n          if (action != null) ...[const SizedBox(height: 16), action!],\n        ],\n      ),\n    ),\n  );\n}\n\n/// 좌측 삭제 후보, 우측 보존 버튼을 큰 터치 영역과 텍스트로 구분한다.\nclass CleanDecisionButton extends StatelessWidget {\n  const CleanDecisionButton({\n    super.key, required this.label, required this.icon, required this.onPressed,\n    this.danger = false,\n  });\n  final String label;\n  final IconData icon;\n  final VoidCallback? onPressed;\n  final bool danger;\n\n  @override\n  Widget build(BuildContext context) {\n    final c = Theme.of(context).colorScheme;\n    return Tooltip(\n      message: label,\n      child: SizedBox(\n        width: double.infinity,\n        child: FilledButton(\n          onPressed: onPressed,\n          style: FilledButton.styleFrom(\n            backgroundColor: danger ? c.errorContainer : c.primary,\n            foregroundColor: danger ? c.onErrorContainer : c.onPrimary,\n            minimumSize: const Size(0, 54),\n            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),\n            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),\n          ),\n          child: Row(\n            mainAxisAlignment: MainAxisAlignment.center,\n            children: [\n              Icon(icon, size: 21),\n              const SizedBox(width: 6),\n              Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n}\n", 'test/clean_ui_test.dart': "import 'package:flutter/material.dart';\nimport 'package:flutter_test/flutter_test.dart';\nimport 'package:swipe_clean/app/core/theme/swipe_theme.dart';\nimport 'package:swipe_clean/app/widgets/clean_ui.dart';\n\nvoid main() {\n  testWidgets('좁은 화면의 라이트·다크 테마에서도 좌우 버튼이 조작 가능하다', (tester) async {\n    tester.view.physicalSize = const Size(320, 568);\n    tester.view.devicePixelRatio = 1;\n    addTearDown(tester.view.resetPhysicalSize);\n    addTearDown(tester.view.resetDevicePixelRatio);\n    for (final brightness in Brightness.values) {\n      var keep = 0;\n      var remove = 0;\n      await tester.pumpWidget(MaterialApp(\n        theme: SwipeTheme.build(brightness),\n        home: Scaffold(body: Center(child: Padding(\n          padding: const EdgeInsets.all(12),\n          child: Row(children: [\n            Expanded(child: CleanDecisionButton(\n              label: '삭제 후보', icon: Icons.delete_outline,\n              danger: true, onPressed: () { remove++; },\n            )),\n            const SizedBox(width: 10),\n            Expanded(child: CleanDecisionButton(\n              label: '보존', icon: Icons.check, onPressed: () { keep++; },\n            )),\n          ]),\n        ))),\n      ));\n      await tester.tap(find.byTooltip('삭제 후보'));\n      await tester.tap(find.byTooltip('보존'));\n      await tester.pumpAndSettle();\n      expect(remove, 1);\n      expect(keep, 1);\n      expect(tester.takeException(), isNull);\n    }\n  });\n\n  testWidgets('진행률은 범위를 벗어나거나 비정상 수치여도 안전하다', (tester) async {\n    for (final value in [-1.0, 2.0, double.nan]) {\n      await tester.pumpWidget(MaterialApp(\n        home: Scaffold(body: CleanProgress(value: value)),\n      ));\n      final progress = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));\n      expect(progress.value, value == 2.0 ? 1.0 : 0.0);\n      expect(tester.takeException(), isNull);\n    }\n  });\n}\n"}
+# 생성 시 검토한 원본/변경본. 알려지지 않은 소스 변경은 덮어쓰지 않는다.
+FILES = {'lib/app/core/services/analysis/local_analysis_service.dart': {'before': ['ed5ceaba8b13720feb1135c0bc4a3db3761bd6f62cd3cc452b6b4c3f123b73e8'],
+                                                                'source': "import 'dart:async';\n"
+                                                                          "import 'dart:io';\n"
+                                                                          "import 'dart:isolate';\n"
+                                                                          "import 'package:flutter/foundation.dart' "
+                                                                          'show visibleForTesting;\n'
+                                                                          "import 'package:flutter/material.dart';\n"
+                                                                          "import 'package:flutter/services.dart';\n"
+                                                                          "import 'package:get/get.dart';\n"
+                                                                          'import '
+                                                                          "'package:photo_manager/photo_manager.dart';\n"
+                                                                          "import 'package:sqflite/sqflite.dart';\n"
+                                                                          'import '
+                                                                          "'../../../data/repositories/cleanup_repository.dart';\n"
+                                                                          "import 'image_algorithms.dart';\n"
+                                                                          '\n'
+                                                                          '/// CPU 분석을 별도의 종료 가능한 Isolate에서 수행한다.\n'
+                                                                          'Future<void> _analysisWorker(List<Object?> '
+                                                                          'input) async {\n'
+                                                                          '  final port = input[0] as SendPort;\n'
+                                                                          '  try {\n'
+                                                                          '    final Object result;\n'
+                                                                          '    switch (input[1]) {\n'
+                                                                          "      case 'thumbnail':\n"
+                                                                          '        result = analyzeThumbnail(input[2] '
+                                                                          'as Uint8List);\n'
+                                                                          "      case 'sha':\n"
+                                                                          '        result = await hashFile(input[2] as '
+                                                                          'String);\n'
+                                                                          "      case 'groups':\n"
+                                                                          '        result = buildGroups(input[2] as '
+                                                                          'Map<String, Object?>);\n'
+                                                                          '      default:\n'
+                                                                          "        throw ArgumentError('unknown "
+                                                                          "analysis');\n"
+                                                                          '    }\n'
+                                                                          '    port.send([true, result]);\n'
+                                                                          '  } catch (error) {\n'
+                                                                          '    port.send([false, error.toString()]);\n'
+                                                                          '  }\n'
+                                                                          '}\n'
+                                                                          '\n'
+                                                                          'class LocalAnalysisService extends '
+                                                                          'GetxController with WidgetsBindingObserver '
+                                                                          '{\n'
+                                                                          '  LocalAnalysisService(this.repository);\n'
+                                                                          '  final CleanupRepository repository;\n'
+                                                                          '  final running = false.obs, stopping = '
+                                                                          'false.obs;\n'
+                                                                          '  final publishingPartial = false.obs;\n'
+                                                                          '  bool _scanActive = false;\n'
+                                                                          '  bool _publishPartial = false;\n'
+                                                                          '  final progress = 0.0.obs, processed = '
+                                                                          '0.obs, skipped = 0.obs, total = 0.obs;\n'
+                                                                          "  final phase = 'analysisThumbnail'.obs, "
+                                                                          "message = ''.obs;\n"
+                                                                          '  final distance = 4.obs;\n'
+                                                                          '  final blurThreshold = 80.0.obs;\n'
+                                                                          '  bool _cancel = false;\n'
+                                                                          '  Isolate? _worker;\n'
+                                                                          '  Completer<Object?>? _workDone;\n'
+                                                                          '  int _token = 0;\n'
+                                                                          '  static const channel = '
+                                                                          "MethodChannel('swipe_clean/device');\n"
+                                                                          '\n'
+                                                                          '  @override\n'
+                                                                          '  void onInit() {\n'
+                                                                          '    super.onInit();\n'
+                                                                          '    '
+                                                                          'WidgetsBinding.instance.addObserver(this);\n'
+                                                                          '    unawaited(loadSettings());\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> loadSettings() async {\n'
+                                                                          '    distance.value = (int.tryParse(await '
+                                                                          "repository.setting('similarDistance') ?? "
+                                                                          "'') ?? 4).clamp(0, 7).toInt();\n"
+                                                                          '    blurThreshold.value = '
+                                                                          '(double.tryParse(await '
+                                                                          "repository.setting('blurThreshold') ?? '') "
+                                                                          '?? 80).clamp(10, 250).toDouble();\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  @override\n'
+                                                                          '  void '
+                                                                          'didChangeAppLifecycleState(AppLifecycleState '
+                                                                          'state) {\n'
+                                                                          '    if (state == AppLifecycleState.paused '
+                                                                          '|| state == AppLifecycleState.detached) {\n'
+                                                                          '      cancel();\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  /// 사용자 요청은 스캔만 중단하고, 저장된 결과로 그룹을 생성한다.\n'
+                                                                          '  void stopAndPublish() {\n'
+                                                                          '    if (!running.value || stopping.value) '
+                                                                          'return;\n'
+                                                                          '    _cancelWork(publishPartial: '
+                                                                          '_scanActive);\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  // 백그라운드/종료 시에는 결과 생성도 즉시 중단한다.\n'
+                                                                          '  void cancel() => '
+                                                                          '_cancelWork(publishPartial: false);\n'
+                                                                          '\n'
+                                                                          '  void _cancelWork({required bool '
+                                                                          'publishPartial}) {\n'
+                                                                          '    if (!running.value) return;\n'
+                                                                          '    _publishPartial = publishPartial && '
+                                                                          '_scanActive;\n'
+                                                                          '    _cancel = true;\n'
+                                                                          '    stopping.value = true;\n'
+                                                                          '    _worker?.kill(priority: '
+                                                                          'Isolate.immediate);\n'
+                                                                          '    final active = _workDone;\n'
+                                                                          '    if (active != null && '
+                                                                          '!active.isCompleted) '
+                                                                          'active.complete(null);\n'
+                                                                          '    unawaited(_cancelNative(_token));\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> _cancelNative(int token) '
+                                                                          'async {\n'
+                                                                          '    try {\n'
+                                                                          '      await '
+                                                                          "channel.invokeMethod<void>('cancelAnalysis', "
+                                                                          "{'token': token});\n"
+                                                                          '    } catch (_) {\n'
+                                                                          '      // 이미 끝난 요청 또는 종료 중인 엔진은 무시한다.\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<Object?> _work(String kind, Object '
+                                                                          'payload) async {\n'
+                                                                          '    if (_cancel) return null;\n'
+                                                                          '    final done = Completer<Object?>();\n'
+                                                                          '    _workDone = done;\n'
+                                                                          '    final replies = ReceivePort();\n'
+                                                                          '    final subscription = '
+                                                                          'replies.listen((message) {\n'
+                                                                          '      if (done.isCompleted) return;\n'
+                                                                          '      if (message is List && message.length '
+                                                                          '== 2 && message[0] == true) {\n'
+                                                                          '        done.complete(message[1]);\n'
+                                                                          '      } else {\n'
+                                                                          "        done.complete(StateError('analysis "
+                                                                          "worker failed'));\n"
+                                                                          '      }\n'
+                                                                          '    });\n'
+                                                                          '    try {\n'
+                                                                          '      final isolate = await Isolate.spawn(\n'
+                                                                          '        _analysisWorker, '
+                                                                          '<Object?>[replies.sendPort, kind, '
+                                                                          'payload],\n'
+                                                                          '        onError: replies.sendPort, onExit: '
+                                                                          'replies.sendPort,\n'
+                                                                          '      );\n'
+                                                                          '      _worker = isolate;\n'
+                                                                          '      if (_cancel) {\n'
+                                                                          '        isolate.kill(priority: '
+                                                                          'Isolate.immediate);\n'
+                                                                          '        if (!done.isCompleted) '
+                                                                          'done.complete(null);\n'
+                                                                          '      }\n'
+                                                                          '      final result = await done.future;\n'
+                                                                          '      if (result is StateError) throw '
+                                                                          'result;\n'
+                                                                          '      return result;\n'
+                                                                          '    } finally {\n'
+                                                                          '      _worker?.kill(priority: '
+                                                                          'Isolate.immediate);\n'
+                                                                          '      _worker = null;\n'
+                                                                          '      _workDone = null;\n'
+                                                                          '      await subscription.cancel();\n'
+                                                                          '      replies.close();\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> clearCache() async {\n'
+                                                                          '    if (running.value) return;\n'
+                                                                          '    await repository.db.transaction((t) '
+                                                                          'async {\n'
+                                                                          "      await t.delete('analysis_members');\n"
+                                                                          "      await t.delete('analysis_groups');\n"
+                                                                          "      await t.delete('analysis_features');\n"
+                                                                          "      await t.delete('media_analysis');\n"
+                                                                          '    });\n'
+                                                                          '    processed.value = 0;\n'
+                                                                          '    total.value = 0;\n'
+                                                                          '    skipped.value = 0;\n'
+                                                                          '    progress.value = 0;\n'
+                                                                          "    message.value = '';\n"
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  void _startPhase(String key, int count) '
+                                                                          '{\n'
+                                                                          '    phase.value = key;\n'
+                                                                          '    total.value = count;\n'
+                                                                          '    processed.value = 0;\n'
+                                                                          '    progress.value = count == 0 ? 1 : 0;\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  void _advance() {\n'
+                                                                          '    processed.value++;\n'
+                                                                          '    progress.value = total.value == 0 ? 1 : '
+                                                                          '(processed.value / total.value).clamp(0, '
+                                                                          '1).toDouble();\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  void _begin() {\n'
+                                                                          '    _cancel = false;\n'
+                                                                          '    _scanActive = false;\n'
+                                                                          '    _publishPartial = false;\n'
+                                                                          '    publishingPartial.value = false;\n'
+                                                                          '    _token = '
+                                                                          'DateTime.now().microsecondsSinceEpoch;\n'
+                                                                          '    running.value = true;\n'
+                                                                          '    stopping.value = false;\n'
+                                                                          '    skipped.value = 0;\n'
+                                                                          "    message.value = '';\n"
+                                                                          "    _startPhase('analysisThumbnail', 0);\n"
+                                                                          '    progress.value = 0;\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  void _finish() {\n'
+                                                                          '    if (_cancel) message.value = '
+                                                                          "'analysisPaused';\n"
+                                                                          '    _scanActive = false;\n'
+                                                                          '    _publishPartial = false;\n'
+                                                                          '    publishingPartial.value = false;\n'
+                                                                          '    running.value = false;\n'
+                                                                          '    stopping.value = false;\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  /// 실제 권한 확인을 분리해 가상 라이브러리의 중단 흐름도 '
+                                                                          '테스트한다.\n'
+                                                                          '  @visibleForTesting\n'
+                                                                          '  Future<bool> hasAnalysisAccess() async {\n'
+                                                                          '    final permission = await '
+                                                                          'PhotoManager.getPermissionState(\n'
+                                                                          '      requestOption: const '
+                                                                          'PermissionRequestOption(),\n'
+                                                                          '    );\n'
+                                                                          '    return permission.hasAccess;\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> run({bool exact = false}) '
+                                                                          'async {\n'
+                                                                          '    if (running.value) return;\n'
+                                                                          '    _begin();\n'
+                                                                          '    _scanActive = true;\n'
+                                                                          '    try {\n'
+                                                                          '      if (!await hasAnalysisAccess()) throw '
+                                                                          "StateError('permission');\n"
+                                                                          '      final count = '
+                                                                          'Sqflite.firstIntValue(await '
+                                                                          'repository.db.rawQuery(\n'
+                                                                          "        'SELECT COUNT(*) FROM media_assets "
+                                                                          "WHERE visible=1',\n"
+                                                                          '      )) ?? 0;\n'
+                                                                          "      _startPhase('analysisThumbnail', "
+                                                                          'count);\n'
+                                                                          "      String cursor = '';\n"
+                                                                          '      while (!_cancel) {\n'
+                                                                          '        final rows = await '
+                                                                          'repository.db.rawQuery(\n'
+                                                                          "          'SELECT m.*,a.modified "
+                                                                          'analyzed_modified,a.version '
+                                                                          'analyzed_version FROM media_assets m LEFT '
+                                                                          'JOIN analysis_features a ON a.id=m.id WHERE '
+                                                                          'm.visible=1 AND m.id>? ORDER BY m.id LIMIT '
+                                                                          "100',\n"
+                                                                          '          [cursor],\n'
+                                                                          '        );\n'
+                                                                          '        if (rows.isEmpty) break;\n'
+                                                                          '        for (final row in rows) {\n'
+                                                                          '          if (_cancel) break;\n'
+                                                                          "          cursor = row['id'] as String;\n"
+                                                                          "          final changed = row['modified'] "
+                                                                          "!= row['analyzed_modified'] || "
+                                                                          "row['analyzed_version'] != 2;\n"
+                                                                          '          if (changed) {\n'
+                                                                          '            try {\n'
+                                                                          '              await analyzeOne(row);\n'
+                                                                          '            } catch (_) {\n'
+                                                                          '              if (!_cancel) '
+                                                                          'skipped.value++;\n'
+                                                                          '            }\n'
+                                                                          '          }\n'
+                                                                          '          if (_cancel) break;\n'
+                                                                          '          _advance();\n'
+                                                                          '          if (changed) {\n'
+                                                                          '            await '
+                                                                          'Future<void>.delayed(const '
+                                                                          'Duration(milliseconds: 8));\n'
+                                                                          '          } else if (processed.value % 100 '
+                                                                          '== 0) {\n'
+                                                                          '            await '
+                                                                          'Future<void>.delayed(Duration.zero);\n'
+                                                                          '          }\n'
+                                                                          '        }\n'
+                                                                          '      }\n'
+                                                                          '      if (exact && !_cancel) await '
+                                                                          'exactDuplicates();\n'
+                                                                          '      _scanActive = false;\n'
+                                                                          '      if (_cancel && _publishPartial) {\n'
+                                                                          '        // 진행 중이던 썸네일/원본 작업은 종료됐다. 저장된 캐시만 '
+                                                                          '그룹화한다.\n'
+                                                                          '        // 별도의 토큰이나 원본 파일 요청 없이 DB와 '
+                                                                          'Isolate만 사용한다.\n'
+                                                                          '        _publishPartial = false;\n'
+                                                                          '        _cancel = false;\n'
+                                                                          '        publishingPartial.value = true;\n'
+                                                                          '        await _regroup(partial: true);\n'
+                                                                          '        if (!_cancel) message.value = '
+                                                                          "'analysisPartialDone';\n"
+                                                                          '      } else if (!_cancel) {\n'
+                                                                          '        await _regroup();\n'
+                                                                          '        if (!_cancel) message.value = '
+                                                                          "'analysisDone';\n"
+                                                                          '      }\n'
+                                                                          '    } catch (_) {\n'
+                                                                          '      if (!_cancel) message.value = '
+                                                                          "'error';\n"
+                                                                          '    } finally {\n'
+                                                                          '      _finish();\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> analyzeOne(Map<String, '
+                                                                          'Object?> row) async {\n'
+                                                                          "    final id = row['id'] as String;\n"
+                                                                          '    final asset = await '
+                                                                          'AssetEntity.fromId(id);\n'
+                                                                          '    if (asset == null || '
+                                                                          'asset.modifiedDateTime.millisecondsSinceEpoch '
+                                                                          "!= row['modified'] || _cancel) {\n"
+                                                                          '      if (!_cancel) skipped.value++;\n'
+                                                                          '      return;\n'
+                                                                          '    }\n'
+                                                                          '    final info = await '
+                                                                          'channel.invokeMapMethod<String, '
+                                                                          "dynamic>('analysisInfo', {\n"
+                                                                          "      'id': id, 'analysisToken': _token,\n"
+                                                                          '    });\n'
+                                                                          '    if (_cancel) return;\n'
+                                                                          '    if (info == null) {\n'
+                                                                          '      skipped.value++;\n'
+                                                                          '      return;\n'
+                                                                          '    }\n'
+                                                                          '    final values = <String, Object?>{\n'
+                                                                          "      'id': id,\n"
+                                                                          "      'modified': row['modified'],\n"
+                                                                          "      'version': 2,\n"
+                                                                          "      'bytes': info['bytes'],\n"
+                                                                          "      'screenshot': info['screenshot'] == "
+                                                                          'true ? 1 : 0,\n'
+                                                                          '    };\n'
+                                                                          '    if (asset.type == AssetType.image) {\n'
+                                                                          '      final bytes = await '
+                                                                          "channel.invokeMethod<Uint8List>('localThumbnail', "
+                                                                          '{\n'
+                                                                          "        'id': id, 'size': 256, "
+                                                                          "'analysisToken': _token,\n"
+                                                                          '      });\n'
+                                                                          '      if (_cancel) return;\n'
+                                                                          '      if (bytes == null) {\n'
+                                                                          '        skipped.value++;\n'
+                                                                          "        values['version'] = -2;\n"
+                                                                          '      } else {\n'
+                                                                          '        final computed = await '
+                                                                          "_work('thumbnail', bytes);\n"
+                                                                          '        if (computed == null) return;\n'
+                                                                          '        values.addAll((computed as '
+                                                                          'Map).cast<String, Object>());\n'
+                                                                          '      }\n'
+                                                                          '    }\n'
+                                                                          '    if (_cancel) return;\n'
+                                                                          '    final fresh = await '
+                                                                          'AssetEntity.fromId(id);\n'
+                                                                          '    if (fresh == null || '
+                                                                          'fresh.modifiedDateTime.millisecondsSinceEpoch '
+                                                                          "!= row['modified']) {\n"
+                                                                          '      skipped.value++;\n'
+                                                                          '      return;\n'
+                                                                          '    }\n'
+                                                                          '    await repository.db.transaction((txn) '
+                                                                          'async {\n'
+                                                                          '      final current = await '
+                                                                          "txn.query('media_assets', columns: "
+                                                                          "['modified'], where: 'id=? AND visible=1', "
+                                                                          'whereArgs: [id]);\n'
+                                                                          '      if (_cancel || current.isEmpty || '
+                                                                          "current.first['modified'] != "
+                                                                          "row['modified']) return;\n"
+                                                                          '      final existing = await '
+                                                                          "txn.query('analysis_features', where: 'id=? "
+                                                                          "AND modified=?', whereArgs: [id, "
+                                                                          "row['modified']]);\n"
+                                                                          '      // 알고리즘 버전 변경 또는 썸네일 재시도 시 이미 검증한 '
+                                                                          'SHA는 보존한다.\n'
+                                                                          '      if (existing.isNotEmpty) {\n'
+                                                                          "        if ((existing.first['version'] as "
+                                                                          'int).abs() == 2) {\n'
+                                                                          "          values['sha'] = "
+                                                                          "existing.first['sha'];\n"
+                                                                          '        }\n'
+                                                                          "        values['bytes'] ??= "
+                                                                          "existing.first['bytes'];\n"
+                                                                          '      }\n'
+                                                                          "      await txn.insert('analysis_features', "
+                                                                          'values, conflictAlgorithm: '
+                                                                          'ConflictAlgorithm.replace);\n'
+                                                                          "      if (values['bytes'] != null) {\n"
+                                                                          "        await txn.update('media_assets', "
+                                                                          "{'bytes': values['bytes']}, where: 'id=? "
+                                                                          "AND modified=?', whereArgs: [id, "
+                                                                          "row['modified']]);\n"
+                                                                          '      }\n'
+                                                                          '    });\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> exactDuplicates() async {\n'
+                                                                          '    // 크기를 모르는 사진이 하나라도 있으면 같은 크기 후보를 누락하지 '
+                                                                          '않도록\n'
+                                                                          '    // 알려진 크기의 사진도 검사한다. 기존 SHA는 다시 읽지 '
+                                                                          '않는다.\n'
+                                                                          '    final rows = await '
+                                                                          "repository.db.rawQuery('''\n"
+                                                                          '      WITH current AS (\n'
+                                                                          '        SELECT '
+                                                                          'm.id,m.modified,a.sha,COALESCE(a.bytes,m.bytes) '
+                                                                          'bytes\n'
+                                                                          '        FROM media_assets m JOIN '
+                                                                          'analysis_features a ON a.id=m.id AND '
+                                                                          'a.modified=m.modified\n'
+                                                                          '        WHERE m.visible=1 AND m.type=1\n'
+                                                                          '      )\n'
+                                                                          '      SELECT * FROM current WHERE sha IS '
+                                                                          'NULL AND (\n'
+                                                                          '        bytes IS NULL OR EXISTS(SELECT 1 '
+                                                                          'FROM current WHERE bytes IS NULL)\n'
+                                                                          '        OR bytes IN (SELECT bytes FROM '
+                                                                          'current GROUP BY bytes HAVING COUNT(*)>1)\n'
+                                                                          '      ) ORDER BY id\n'
+                                                                          "    ''');\n"
+                                                                          "    _startPhase('analysisExact', "
+                                                                          'rows.length);\n'
+                                                                          '    for (final row in rows) {\n'
+                                                                          '      if (_cancel) break;\n'
+                                                                          '      String? path;\n'
+                                                                          '      try {\n'
+                                                                          '        path = await '
+                                                                          "channel.invokeMethod<String>('localOriginal', "
+                                                                          '{\n'
+                                                                          "          'id': row['id'], 'analysisToken': "
+                                                                          '_token,\n'
+                                                                          '        });\n'
+                                                                          '        if (_cancel) break;\n'
+                                                                          '        if (path == null) {\n'
+                                                                          '          skipped.value++;\n'
+                                                                          '          continue;\n'
+                                                                          '        }\n'
+                                                                          '        final size = await '
+                                                                          'File(path).length();\n'
+                                                                          "        final digest = await _work('sha', "
+                                                                          'path);\n'
+                                                                          '        if (_cancel || digest == null) '
+                                                                          'break;\n'
+                                                                          '        final fresh = await '
+                                                                          "AssetEntity.fromId(row['id'] as String);\n"
+                                                                          '        if (fresh == null || '
+                                                                          'fresh.modifiedDateTime.millisecondsSinceEpoch '
+                                                                          "!= row['modified']) {\n"
+                                                                          '          skipped.value++;\n'
+                                                                          '          continue;\n'
+                                                                          '        }\n'
+                                                                          '        await '
+                                                                          'repository.db.transaction((txn) async {\n'
+                                                                          '          final current = await '
+                                                                          "txn.query('media_assets', columns: "
+                                                                          "['modified'], where: 'id=? AND visible=1', "
+                                                                          "whereArgs: [row['id']]);\n"
+                                                                          '          if (_cancel || current.isEmpty || '
+                                                                          "current.first['modified'] != "
+                                                                          "row['modified']) return;\n"
+                                                                          "          await txn.rawUpdate('UPDATE "
+                                                                          'analysis_features SET sha=?,bytes=? WHERE '
+                                                                          "id=? AND modified=?', [digest, size, "
+                                                                          "row['id'], row['modified']]);\n"
+                                                                          "          await txn.rawUpdate('UPDATE "
+                                                                          'media_assets SET bytes=? WHERE id=? AND '
+                                                                          "modified=?', [size, row['id'], "
+                                                                          "row['modified']]);\n"
+                                                                          '        });\n'
+                                                                          '      } catch (_) {\n'
+                                                                          '        if (!_cancel) skipped.value++;\n'
+                                                                          '      } finally {\n'
+                                                                          '        if (path != null) {\n'
+                                                                          '          try {\n'
+                                                                          '            await '
+                                                                          "channel.invokeMethod<void>('releaseOriginal', "
+                                                                          "{'path': path});\n"
+                                                                          '          } catch (_) {}\n'
+                                                                          '        }\n'
+                                                                          '        if (!_cancel) _advance();\n'
+                                                                          '      }\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  // 민감도 변경은 이전 중단 상태와 관계없이 새로운 분석 작업으로 '
+                                                                          '처리한다.\n'
+                                                                          '  Future<void> regroup() async {\n'
+                                                                          '    if (running.value) return;\n'
+                                                                          '    _begin();\n'
+                                                                          '    try {\n'
+                                                                          '      await _regroup();\n'
+                                                                          '      if (!_cancel) message.value = '
+                                                                          "'analysisDone';\n"
+                                                                          '    } catch (_) {\n'
+                                                                          '      if (!_cancel) message.value = '
+                                                                          "'error';\n"
+                                                                          '    } finally {\n'
+                                                                          '      _finish();\n'
+                                                                          '    }\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  Future<void> _regroup({bool partial = '
+                                                                          'false}) async {\n'
+                                                                          '    _startPhase(partial ? '
+                                                                          "'analysisPartialGrouping' : "
+                                                                          "'analysisGroup', 1);\n"
+                                                                          '    final rows = await '
+                                                                          'repository.db.rawQuery(\n'
+                                                                          "      'SELECT "
+                                                                          'a.*,m.width,m.height,m.created FROM '
+                                                                          'analysis_features a JOIN media_assets m ON '
+                                                                          'a.id=m.id AND a.modified=m.modified WHERE '
+                                                                          "m.visible=1 ORDER BY m.created,m.id',\n"
+                                                                          '    );\n'
+                                                                          "    final computed = await _work('groups', "
+                                                                          '{\n'
+                                                                          "      'rows': rows.map((row) => Map<String, "
+                                                                          'Object?>.from(row)).toList(),\n'
+                                                                          "      'distance': distance.value.clamp(0, "
+                                                                          '7).toInt(),\n'
+                                                                          '    });\n'
+                                                                          '    if (_cancel || computed == null) '
+                                                                          'return;\n'
+                                                                          '    final groups = (computed as '
+                                                                          'List).cast<Map<String, Object?>>();\n'
+                                                                          '    await repository.db.transaction((txn) '
+                                                                          'async {\n'
+                                                                          '      if (_cancel) return;\n'
+                                                                          '      await '
+                                                                          "txn.delete('analysis_members');\n"
+                                                                          "      await txn.delete('analysis_groups');\n"
+                                                                          '      final batch = txn.batch();\n'
+                                                                          '      // 새 그룹에는 실행별 ID를 배정해 이전 화면이 다른 그룹을 '
+                                                                          '가리키지 않는다.\n'
+                                                                          '      var id = '
+                                                                          'DateTime.now().millisecondsSinceEpoch * '
+                                                                          '100000;\n'
+                                                                          '      for (final group in groups) {\n'
+                                                                          '        id++;\n'
+                                                                          "        batch.insert('analysis_groups', "
+                                                                          "{'id': id, 'kind': group['kind'], "
+                                                                          "'recommended': group['recommended']});\n"
+                                                                          "        for (final member in group['ids'] "
+                                                                          'as List) {\n'
+                                                                          "          batch.insert('analysis_members', "
+                                                                          "{'group_id': id, 'asset_id': member});\n"
+                                                                          '        }\n'
+                                                                          '      }\n'
+                                                                          '      await batch.commit(noResult: true);\n'
+                                                                          '      // DB 쓰기 중 중단되면 이전 그룹을 그대로 보존한다.\n'
+                                                                          '      if (_cancel) throw '
+                                                                          "StateError('cancelled');\n"
+                                                                          '    });\n'
+                                                                          '    _advance();\n'
+                                                                          '  }\n'
+                                                                          '\n'
+                                                                          '  @override\n'
+                                                                          '  void onClose() {\n'
+                                                                          '    cancel();\n'
+                                                                          '    '
+                                                                          'WidgetsBinding.instance.removeObserver(this);\n'
+                                                                          '    super.onClose();\n'
+                                                                          '  }\n'
+                                                                          '}\n'},
+ 'lib/app/core/services/analysis/analysis_queries.dart': {'before': ['ebe6d518dfea27e1dab31fa27018824400afd23a13c3b914db655e3a27284d1f'],
+                                                          'source': "import 'package:sqflite/sqflite.dart';\n"
+                                                                    '\n'
+                                                                    '/// 그룹 목록과 상세가 동일한 현재 사진/수정 버전만 참조하도록 한다.\n'
+                                                                    'class AnalysisQueries {\n'
+                                                                    '  AnalysisQueries(this.db);\n'
+                                                                    '  final Database db;\n'
+                                                                    '\n'
+                                                                    "  static const _valid = '''\n"
+                                                                    '    SELECT gm.group_id, m.id, f.sharpness, '
+                                                                    'm.width, m.height, f.exposure\n'
+                                                                    '    FROM analysis_members gm\n'
+                                                                    '    JOIN media_assets m ON m.id=gm.asset_id\n'
+                                                                    '    JOIN analysis_features f ON f.id=m.id AND '
+                                                                    'f.modified=m.modified\n'
+                                                                    "    WHERE m.visible=1 AND m.state!='deleted'\n"
+                                                                    "  ''';\n"
+                                                                    "  static const _recommended = '''\n"
+                                                                    '    COALESCE(\n'
+                                                                    '      (SELECT v.id FROM valid v WHERE '
+                                                                    'v.group_id=g.id AND v.id=g.recommended),\n'
+                                                                    '      (SELECT v.id FROM valid v WHERE '
+                                                                    'v.group_id=g.id\n'
+                                                                    '       ORDER BY '
+                                                                    'COALESCE(v.sharpness,0)+v.width*v.height/1000000.0\n'
+                                                                    '          - ABS(COALESCE(v.exposure,128)-128) '
+                                                                    'DESC, v.id LIMIT 1)\n'
+                                                                    '    )\n'
+                                                                    "  ''';\n"
+                                                                    '\n'
+                                                                    '  /// 완료된 캐시와 실제 유효한 결과만 표시한다. 그룹 숫자는 사진 수가 아니다.\n'
+                                                                    '  Future<Map<String, Object?>> summary({double '
+                                                                    'blurThreshold = 80}) async {\n'
+                                                                    "    final rows = await db.rawQuery('''\n"
+                                                                    '      WITH valid AS ($_valid),\n'
+                                                                    '      group_totals AS (\n'
+                                                                    '        SELECT g.kind, COUNT(v.id) member_count\n'
+                                                                    '        FROM analysis_groups g JOIN valid v ON '
+                                                                    'v.group_id=g.id\n'
+                                                                    '        GROUP BY g.id,g.kind HAVING '
+                                                                    'COUNT(v.id)>1\n'
+                                                                    '      ),\n'
+                                                                    '      current AS (\n'
+                                                                    '        SELECT m.type,m.state,m.bytes '
+                                                                    'media_bytes,\n'
+                                                                    '          '
+                                                                    'a.version,a.sharpness,a.screenshot,a.bytes '
+                                                                    'analysis_bytes\n'
+                                                                    '        FROM media_assets m\n'
+                                                                    '        LEFT JOIN analysis_features a ON '
+                                                                    'a.id=m.id AND a.modified=m.modified\n'
+                                                                    "        WHERE m.visible=1 AND m.state!='deleted'\n"
+                                                                    '      )\n'
+                                                                    '      SELECT COUNT(*) total,\n'
+                                                                    '        COALESCE(SUM(version=2),0) analyzed,\n'
+                                                                    '        (SELECT COUNT(*) FROM group_totals WHERE '
+                                                                    "kind='duplicate') duplicate,\n"
+                                                                    '        (SELECT COUNT(*) FROM group_totals WHERE '
+                                                                    "kind='similar') similar,\n"
+                                                                    '        COALESCE(SUM(type=1 AND sharpness<?),0) '
+                                                                    'blurry,\n'
+                                                                    '        COALESCE(SUM(type=1 AND screenshot=1),0) '
+                                                                    'screenshots,\n'
+                                                                    '        COALESCE(SUM(type=2 AND '
+                                                                    'COALESCE(media_bytes,analysis_bytes,0)>=100000000),0) '
+                                                                    'largeVideos,\n'
+                                                                    '        COALESCE(SUM(type=2),0) videos,\n'
+                                                                    "        COALESCE(SUM(state='unreviewed'),0) "
+                                                                    'unreviewed\n'
+                                                                    '      FROM current\n'
+                                                                    "    ''', [blurThreshold]);\n"
+                                                                    '    return rows.first;\n'
+                                                                    '  }\n'
+                                                                    '\n'
+                                                                    '  Future<List<Map<String, Object?>>> '
+                                                                    'groups(String kind, {int offset = 0}) =>\n'
+                                                                    "      db.rawQuery('''\n"
+                                                                    '        WITH valid AS ($_valid),\n'
+                                                                    '        totals AS (SELECT group_id,COUNT(*) total '
+                                                                    'FROM valid\n'
+                                                                    '                   GROUP BY group_id HAVING '
+                                                                    'COUNT(*)>1)\n'
+                                                                    '        SELECT g.id,g.kind,t.total,$_recommended '
+                                                                    'recommended\n'
+                                                                    '        FROM analysis_groups g JOIN totals t ON '
+                                                                    't.group_id=g.id\n'
+                                                                    '        WHERE g.kind=? ORDER BY g.id LIMIT 60 '
+                                                                    'OFFSET ?\n'
+                                                                    "      ''', [kind, offset]);\n"
+                                                                    '\n'
+                                                                    '  Future<List<Map<String, Object?>>> items(\n'
+                                                                    '    String kind, {\n'
+                                                                    '    int? group,\n'
+                                                                    '    int offset = 0,\n'
+                                                                    '    double blurThreshold = 80,\n'
+                                                                    '    bool all = false,\n'
+                                                                    '  }) {\n'
+                                                                    "    final paging = all ? '' : ' LIMIT 60 OFFSET "
+                                                                    "?';\n"
+                                                                    '    if (group != null) {\n'
+                                                                    "      return db.rawQuery('''\n"
+                                                                    '        WITH valid AS ($_valid AND '
+                                                                    'gm.group_id=?),\n'
+                                                                    '        chosen AS (\n'
+                                                                    '          SELECT g.id,$_recommended recommended '
+                                                                    'FROM analysis_groups g\n'
+                                                                    '          WHERE g.id=? AND g.kind=? AND (SELECT '
+                                                                    'COUNT(*) FROM valid)>1\n'
+                                                                    '        )\n'
+                                                                    '        SELECT m.*,c.recommended FROM valid v\n'
+                                                                    '        JOIN media_assets m ON m.id=v.id JOIN '
+                                                                    'chosen c ON c.id=v.group_id\n'
+                                                                    '        ORDER BY CASE WHEN m.id=c.recommended '
+                                                                    'THEN 0 ELSE 1 END,m.created DESC,m.id$paging\n'
+                                                                    "      ''', [group, group, kind, if (!all) "
+                                                                    'offset]);\n'
+                                                                    '    }\n'
+                                                                    '    final args = <Object?>[];\n'
+                                                                    "    var condition = '1=1';\n"
+                                                                    '    switch (kind) {\n'
+                                                                    "      case 'blurry':\n"
+                                                                    "        condition = 'm.type=1 AND "
+                                                                    "a.sharpness<?';\n"
+                                                                    '        args.add(blurThreshold);\n'
+                                                                    "      case 'screenshots':\n"
+                                                                    "        condition = 'm.type=1 AND "
+                                                                    "a.screenshot=1';\n"
+                                                                    "      case 'largeVideos':\n"
+                                                                    "        condition = 'm.type=2 AND "
+                                                                    "COALESCE(m.bytes,a.bytes,0)>=100000000';\n"
+                                                                    "      case 'videos':\n"
+                                                                    "        condition = 'm.type=2';\n"
+                                                                    "      case 'unreviewed':\n"
+                                                                    '        condition = "m.state=\'unreviewed\'";\n'
+                                                                    '    }\n'
+                                                                    '    if (!all) args.add(offset);\n'
+                                                                    "    return db.rawQuery('''\n"
+                                                                    '      SELECT m.*,NULL recommended FROM '
+                                                                    'media_assets m\n'
+                                                                    '      LEFT JOIN analysis_features a ON a.id=m.id '
+                                                                    'AND a.modified=m.modified\n'
+                                                                    "      WHERE m.visible=1 AND m.state!='deleted' "
+                                                                    'AND $condition\n'
+                                                                    '      ORDER BY m.created DESC,m.id$paging\n'
+                                                                    "    ''', args);\n"
+                                                                    '  }\n'
+                                                                    '}\n'},
+ 'lib/app/modules/analysis/analysis_page.dart': {'before': ['3adedf6f98ec8d008fe10ed4759f2cc1c06369419dd2009410802f0858ca93b3'],
+                                                 'source': "import 'package:flutter/material.dart';\n"
+                                                           "import '../../widgets/clean_ui.dart';\n"
+                                                           "import 'package:get/get.dart';\n"
+                                                           "import 'package:photo_manager/photo_manager.dart';\n"
+                                                           'import '
+                                                           "'../../core/services/analysis/local_analysis_service.dart';\n"
+                                                           'import '
+                                                           "'../../core/services/analysis/analysis_queries.dart';\n"
+                                                           "import '../trash/views/trash_page.dart';\n"
+                                                           "import '../../data/models/media_record.dart';\n"
+                                                           "import '../../widgets/media_thumbnail.dart';\n"
+                                                           "import '../home/controllers/library_controller.dart';\n"
+                                                           "import '../swipe/views/preview_page.dart';\n"
+                                                           "import 'compare_page.dart';\n"
+                                                           '\n'
+                                                           'class AnalysisPage extends StatefulWidget {\n'
+                                                           '  const AnalysisPage({super.key});\n'
+                                                           '  @override\n'
+                                                           '  State<AnalysisPage> createState() => '
+                                                           '_AnalysisPageState();\n'
+                                                           '}\n'
+                                                           '\n'
+                                                           'class _AnalysisPageState extends State<AnalysisPage> {\n'
+                                                           '  final a = Get.find<LocalAnalysisService>();\n'
+                                                           '  final c = Get.find<LibraryController>();\n'
+                                                           '  bool exact = false;\n'
+                                                           '  late final queries = AnalysisQueries(a.repository.db);\n'
+                                                           '  Future<Map<String, Object?>>? _summary;\n'
+                                                           '  int _summaryRevision = -1;\n'
+                                                           '\n'
+                                                           '  Future<Map<String, Object?>> _summaryForRevision(int '
+                                                           'revision) {\n'
+                                                           '    if (_summary == null || _summaryRevision != revision) '
+                                                           '{\n'
+                                                           '      _summaryRevision = revision;\n'
+                                                           '      _summary = queries.summary(blurThreshold: '
+                                                           'a.blurThreshold.value);\n'
+                                                           '    }\n'
+                                                           '    return _summary!;\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  Widget _resultList(Map<String, Object?> summary) {\n'
+                                                           '    int count(String key) => (summary[key] as num? ?? '
+                                                           '0).toInt();\n'
+                                                           "    final analyzed = count('analyzed');\n"
+                                                           "    final total = count('total');\n"
+                                                           '    final theme = Theme.of(context);\n'
+                                                           '    return Column(\n'
+                                                           '      crossAxisAlignment: CrossAxisAlignment.stretch,\n'
+                                                           '      children: [\n'
+                                                           "        CleanSectionTitle('analysisResults'.tr),\n"
+                                                           '        CleanPanel(child: Column(\n'
+                                                           '          crossAxisAlignment: CrossAxisAlignment.start,\n'
+                                                           '          children: [\n'
+                                                           "            Text('${'analyzedItems'.tr} $analyzed / "
+                                                           "$total',\n"
+                                                           '              style: theme.textTheme.titleMedium),\n'
+                                                           '            const SizedBox(height: 8),\n'
+                                                           '            CleanProgress(value: total == 0 ? 0.0 : '
+                                                           'analyzed / total),\n'
+                                                           '            if (analyzed < total) ...[\n'
+                                                           '              const SizedBox(height: 8),\n'
+                                                           "              Text('analysisPartialNotice'.tr, style: "
+                                                           'theme.textTheme.bodySmall),\n'
+                                                           '            ],\n'
+                                                           '          ],\n'
+                                                           '        )),\n'
+                                                           '        const SizedBox(height: 8),\n'
+                                                           '        for (final kind in [\n'
+                                                           "          'duplicate', 'similar', 'blurry', "
+                                                           "'screenshots',\n"
+                                                           "          'largeVideos', 'videos', 'unreviewed',\n"
+                                                           '        ])\n'
+                                                           '          Card(\n'
+                                                           '            child: ListTile(\n'
+                                                           '              leading: CleanIcon(switch (kind) {\n'
+                                                           "                'duplicate' => Icons.copy_outlined,\n"
+                                                           "                'similar' => Icons.collections_outlined,\n"
+                                                           "                'blurry' => Icons.blur_on,\n"
+                                                           "                'screenshots' => "
+                                                           'Icons.screenshot_monitor,\n'
+                                                           "                'largeVideos' || 'videos' => "
+                                                           'Icons.videocam_outlined,\n'
+                                                           '                _ => Icons.photo_library_outlined,\n'
+                                                           '              }),\n'
+                                                           '              title: Text(kind.tr),\n'
+                                                           '              trailing: Row(mainAxisSize: '
+                                                           'MainAxisSize.min, children: [\n'
+                                                           "                Text('${count(kind)} ${(['duplicate', "
+                                                           "'similar'].contains(kind) ? 'analysisGroups' : "
+                                                           "'analysisItems').tr}',\n"
+                                                           '                  style: theme.textTheme.bodyMedium),\n'
+                                                           '                const Icon(Icons.chevron_right),\n'
+                                                           '              ]),\n'
+                                                           '              onTap: () => Get.to(() => '
+                                                           'AnalysisResultsPage(kind: kind)),\n'
+                                                           '            ),\n'
+                                                           '          ),\n'
+                                                           '      ],\n'
+                                                           '    );\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  @override\n'
+                                                           '  Widget build(BuildContext context) => Scaffold(\n'
+                                                           "    appBar: AppBar(title: Text('analysis'.tr)),\n"
+                                                           '    body: Obx(() {\n'
+                                                           '      if (!c.ready.value || !c.permission.value.hasAccess) '
+                                                           '{\n'
+                                                           "        return Center(child: Text('permission'.tr));\n"
+                                                           '      }\n'
+                                                           '      final revision = c.revision.value;\n'
+                                                           '      final analyzing = a.running.value;\n'
+                                                           '      return SafeArea(\n'
+                                                           '      child: ListView(\n'
+                                                           '        padding: const EdgeInsets.all(20),\n'
+                                                           '        children: [\n'
+                                                           '          CleanPanel(child: Row(crossAxisAlignment: '
+                                                           'CrossAxisAlignment.start, children: [\n'
+                                                           '            const CleanIcon(Icons.auto_awesome_outlined, '
+                                                           'size: 48),\n'
+                                                           '            const SizedBox(width: 12),\n'
+                                                           '            Expanded(child: Column(crossAxisAlignment: '
+                                                           'CrossAxisAlignment.start, children: [\n'
+                                                           "              Text('analysis'.tr, style: "
+                                                           'Theme.of(context).textTheme.titleLarge),\n'
+                                                           '              const SizedBox(height: 6),\n'
+                                                           "              Text('analysisNotice'.tr, style: "
+                                                           'Theme.of(context).textTheme.bodySmall),\n'
+                                                           '            ])),\n'
+                                                           '          ])),\n'
+                                                           '          const SizedBox(height: 12),\n'
+                                                           '          Obx(\n'
+                                                           '            () => Column(\n'
+                                                           '              children: [\n'
+                                                           '                if (a.running.value) ...[\n'
+                                                           '                  Text(a.phase.value.tr),\n'
+                                                           '                  LinearProgressIndicator(\n'
+                                                           '                    value: a.publishingPartial.value ? '
+                                                           'null : a.progress.value,\n'
+                                                           '                  ),\n'
+                                                           '                  if (a.stopping.value && '
+                                                           '!a.publishingPartial.value)\n'
+                                                           "                    Text('analysisStopping'.tr),\n"
+                                                           '                  if (!a.publishingPartial.value && '
+                                                           "a.phase.value != 'analysisGroup')\n"
+                                                           '                    Text(\n'
+                                                           '                      '
+                                                           "'${a.processed.value}/${a.total.value} · ${'skipped'.tr}: "
+                                                           "${a.skipped.value}',\n"
+                                                           '                    ),\n'
+                                                           '                ],\n'
+                                                           '                if (a.message.value.isNotEmpty) '
+                                                           'Text(a.message.value.tr),\n'
+                                                           '                SwitchListTile(\n'
+                                                           "                  title: Text('exactScan'.tr),\n"
+                                                           "                  subtitle: Text('exactNotice'.tr),\n"
+                                                           '                  value: exact,\n'
+                                                           '                  onChanged: a.running.value\n'
+                                                           '                      ? null\n'
+                                                           '                      : (v) => setState(() => exact = v),\n'
+                                                           '                ),\n'
+                                                           '                FilledButton.icon(\n'
+                                                           '                  onPressed: a.stopping.value ||\n'
+                                                           '                          (a.running.value && '
+                                                           "a.phase.value == 'analysisGroup')\n"
+                                                           '                      ? null\n'
+                                                           '                      : a.running.value\n'
+                                                           '                      ? a.stopAndPublish\n'
+                                                           '                      : () async {\n'
+                                                           '                          await a.run(exact: exact);\n'
+                                                           '                          '
+                                                           'Get.find<LibraryController>().revision.value++;\n'
+                                                           '                          if (mounted) setState(() {});\n'
+                                                           '                        },\n'
+                                                           '                  icon: Icon(\n'
+                                                           '                    a.running.value ? Icons.pause : '
+                                                           'Icons.auto_awesome,\n'
+                                                           '                  ),\n'
+                                                           '                  label: Text(\n'
+                                                           '                    (a.publishingPartial.value\n'
+                                                           "                        ? 'analysisPartialGrouping'\n"
+                                                           '                        : a.running.value && a.phase.value '
+                                                           "== 'analysisGroup'\n"
+                                                           "                        ? 'analysisGroup'\n"
+                                                           '                        : a.running.value\n'
+                                                           "                        ? 'pauseAnalysis'\n"
+                                                           '                        : (a.message.value == '
+                                                           "'analysisPartialDone' ||\n"
+                                                           '                           a.message.value == '
+                                                           "'analysisPaused')\n"
+                                                           "                        ? 'resumeAnalysis'\n"
+                                                           "                        : 'startAnalysis').tr,\n"
+                                                           '                  ),\n'
+                                                           '                ),\n'
+                                                           '                ExpansionTile(\n'
+                                                           "                  title: Text('settings'.tr),\n"
+                                                           '                  children: [\n'
+                                                           "                    Text('${'similarDistance'.tr}: "
+                                                           "${a.distance.value}'),\n"
+                                                           '                    Slider(\n'
+                                                           '                      value: a.distance.value.toDouble(),\n'
+                                                           '                      min: 0,\n'
+                                                           '                      max: 7,\n'
+                                                           '                      divisions: 7,\n'
+                                                           '                      onChanged: a.running.value\n'
+                                                           '                          ? null\n'
+                                                           '                          : (v) => a.distance.value = '
+                                                           'v.round(),\n'
+                                                           '                      onChangeEnd: (v) async {\n'
+                                                           '                        await a.repository.setSetting(\n'
+                                                           "                          'similarDistance',\n"
+                                                           '                          v.round().toString(),\n'
+                                                           '                        );\n'
+                                                           '                        await a.regroup();\n'
+                                                           '                        c.revision.value++;\n'
+                                                           '                        if (mounted) setState(() {});\n'
+                                                           '                      },\n'
+                                                           '                    ),\n'
+                                                           "                    Text('${'blurThreshold'.tr}: "
+                                                           "${a.blurThreshold.value.round()}'),\n"
+                                                           '                    Slider(\n'
+                                                           '                      value: a.blurThreshold.value,\n'
+                                                           '                      min: 10,\n'
+                                                           '                      max: 250,\n'
+                                                           '                      divisions: 24,\n'
+                                                           '                      onChanged: a.running.value\n'
+                                                           '                          ? null\n'
+                                                           '                          : (v) => a.blurThreshold.value = '
+                                                           'v,\n'
+                                                           '                      onChangeEnd: (v) async {\n'
+                                                           '                        await '
+                                                           "a.repository.setSetting('blurThreshold', v.toString());\n"
+                                                           '                        c.revision.value++;\n'
+                                                           '                      },\n'
+                                                           '                    ),\n'
+                                                           '                    TextButton(\n'
+                                                           '                      onPressed: a.running.value\n'
+                                                           '                          ? null\n'
+                                                           '                          : () async {\n'
+                                                           '                              await a.clearCache();\n'
+                                                           '                              c.revision.value++;\n'
+                                                           '                              if (mounted) setState(() '
+                                                           '{});\n'
+                                                           '                            },\n'
+                                                           "                      child: Text('cache'.tr),\n"
+                                                           '                    ),\n'
+                                                           '                  ],\n'
+                                                           '                ),\n'
+                                                           '              ],\n'
+                                                           '            ),\n'
+                                                           '          ),\n'
+                                                           '          if (!analyzing)\n'
+                                                           '            FutureBuilder<Map<String, Object?>>(\n'
+                                                           '              future: _summaryForRevision(revision),\n'
+                                                           '              builder: (context, snapshot) {\n'
+                                                           '                if (snapshot.connectionState != '
+                                                           'ConnectionState.done) {\n'
+                                                           '                  return const LinearProgressIndicator();\n'
+                                                           '                }\n'
+                                                           '                if (snapshot.hasError || '
+                                                           '!snapshot.hasData) {\n'
+                                                           '                  return CleanEmptyState(\n'
+                                                           '                    icon: Icons.error_outline, title: '
+                                                           "'loadError'.tr,\n"
+                                                           '                    action: TextButton(\n'
+                                                           '                      onPressed: () => setState(() => '
+                                                           '_summary = null),\n'
+                                                           "                      child: Text('retry'.tr),\n"
+                                                           '                    ),\n'
+                                                           '                  );\n'
+                                                           '                }\n'
+                                                           '                return _resultList(snapshot.data!);\n'
+                                                           '              },\n'
+                                                           '            ),\n'
+                                                           '        ],\n'
+                                                           '      ),\n'
+                                                           '    );\n'
+                                                           '    }),\n'
+                                                           '  );\n'
+                                                           '}\n'
+                                                           '\n'
+                                                           'class AnalysisResultsPage extends StatefulWidget {\n'
+                                                           '  const AnalysisResultsPage({super.key, required '
+                                                           'this.kind, this.group});\n'
+                                                           '  final String kind;\n'
+                                                           '  final int? group;\n'
+                                                           '  @override\n'
+                                                           '  State<AnalysisResultsPage> createState() => '
+                                                           '_AnalysisResultsPageState();\n'
+                                                           '}\n'
+                                                           '\n'
+                                                           'class _AnalysisResultsPageState extends '
+                                                           'State<AnalysisResultsPage> {\n'
+                                                           '  final a = Get.find<LocalAnalysisService>();\n'
+                                                           '  final c = Get.find<LibraryController>();\n'
+                                                           '  List<Map<String, Object?>> rows = [];\n'
+                                                           '  final selected = <String>{};\n'
+                                                           '  bool loading = true, more = true, saving = false, '
+                                                           'fetching = false;\n'
+                                                           '  int _loadGeneration = 0;\n'
+                                                           '  late final queries = AnalysisQueries(a.repository.db);\n'
+                                                           '  bool get grouped =>\n'
+                                                           "      widget.group == null && ['duplicate', "
+                                                           "'similar'].contains(widget.kind);\n"
+                                                           '  late Worker worker;\n'
+                                                           '  @override\n'
+                                                           '  void initState() {\n'
+                                                           '    super.initState();\n'
+                                                           '    worker = ever(c.revision, (_) {\n'
+                                                           '      if (!saving) load();\n'
+                                                           '    });\n'
+                                                           '    load();\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  @override\n'
+                                                           '  void dispose() {\n'
+                                                           '    worker.dispose();\n'
+                                                           '    super.dispose();\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  Future<void> load({bool append = false}) async {\n'
+                                                           '    if (append && (fetching || saving)) return;\n'
+                                                           '    final generation = ++_loadGeneration;\n'
+                                                           '    if (mounted) setState(() => fetching = true);\n'
+                                                           '    try {\n'
+                                                           '      final offset = append ? rows.length : 0;\n'
+                                                           '      final result = grouped\n'
+                                                           '          ? await queries.groups(widget.kind, offset: '
+                                                           'offset)\n'
+                                                           '          : await queries.items(\n'
+                                                           '              widget.kind, group: widget.group, offset: '
+                                                           'offset,\n'
+                                                           '              blurThreshold: a.blurThreshold.value,\n'
+                                                           '            );\n'
+                                                           '      if (mounted && generation == _loadGeneration) {\n'
+                                                           '        setState(() {\n'
+                                                           '          rows = append ? [...rows, ...result] : result;\n'
+                                                           '          more = result.length == 60;\n'
+                                                           '          loading = false;\n'
+                                                           '          selected.removeWhere((id) => !rows.any((r) => '
+                                                           "r['id'] == id));\n"
+                                                           '        });\n'
+                                                           '      }\n'
+                                                           '    } catch (_) {\n'
+                                                           '      if (mounted && generation == _loadGeneration) {\n'
+                                                           "        Get.snackbar('SwipeClean', 'loadError'.tr);\n"
+                                                           '      }\n'
+                                                           '    } finally {\n'
+                                                           '      if (mounted && generation == _loadGeneration) {\n'
+                                                           '        setState(() {\n'
+                                                           '          fetching = false;\n'
+                                                           '          loading = false;\n'
+                                                           '        });\n'
+                                                           '      }\n'
+                                                           '    }\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  Future<void> compare() async {\n'
+                                                           '    if (saving || fetching || rows.length < 2 || '
+                                                           'widget.group == null) return;\n'
+                                                           '    final revision = c.revision.value;\n'
+                                                           '    final chosen = await Get.to<String>(() => '
+                                                           'ComparePage(\n'
+                                                           '      items: rows.map(MediaRecord.new).toList(),\n'
+                                                           "      recommended: rows.first['recommended'] as String?,\n"
+                                                           '      revision: revision,\n'
+                                                           '    ));\n'
+                                                           '    if (!mounted || chosen == null || revision != '
+                                                           'c.revision.value) return;\n'
+                                                           "    if (rows.any((row) => row['id'] == chosen)) {\n"
+                                                           '      setState(() => selected.add(chosen));\n'
+                                                           '    }\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  Future<void> addCandidates() async {\n'
+                                                           '    if (saving || !c.ready.value || '
+                                                           '!c.permission.value.hasAccess || a.running.value) return;\n'
+                                                           '    setState(() => saving = true);\n'
+                                                           '    var count = 0;\n'
+                                                           '    try {\n'
+                                                           '      // 그룹이 재생성되거나 사진이 수정되었으면 이전 선택을 사용하지 않는다.\n'
+                                                           '      final current = await queries.items(\n'
+                                                           '        widget.kind, group: widget.group, all: true,\n'
+                                                           '        blurThreshold: a.blurThreshold.value,\n'
+                                                           '      );\n'
+                                                           "      final byId = {for (final row in current) row['id']: "
+                                                           'row};\n'
+                                                           '      for (final row in rows.where((r) => '
+                                                           "selected.contains(r['id']))) {\n"
+                                                           "        final fresh = byId[row['id']];\n"
+                                                           "        if (fresh == null || fresh['modified'] != "
+                                                           "row['modified']) continue;\n"
+                                                           '        try {\n'
+                                                           '          await c.decide(MediaRecord(fresh), '
+                                                           'ReviewState.pendingDeletion);\n'
+                                                           '          count++;\n'
+                                                           '        } catch (_) {\n'
+                                                           '          // 중간에 접근 권한이 변경된 항목은 후보로 추가하지 않는다.\n'
+                                                           '        }\n'
+                                                           '      }\n'
+                                                           '      selected.clear();\n'
+                                                           "      if (count == 0) Get.snackbar('SwipeClean', "
+                                                           "'staleCandidates'.tr);\n"
+                                                           '    } catch (_) {\n'
+                                                           "      Get.snackbar('SwipeClean', 'error'.tr);\n"
+                                                           '    } finally {\n'
+                                                           '      if (mounted) {\n'
+                                                           '        setState(() => saving = false);\n'
+                                                           '        await load();\n'
+                                                           '      }\n'
+                                                           '    }\n'
+                                                           '    if (mounted && count > 0) {\n'
+                                                           '      await Get.to(() => Scaffold(\n'
+                                                           "        appBar: AppBar(title: Text('trash'.tr)),\n"
+                                                           '        body: const SafeArea(child: TrashPage()),\n'
+                                                           '      ));\n'
+                                                           '    }\n'
+                                                           '  }\n'
+                                                           '\n'
+                                                           '  @override\n'
+                                                           '  Widget build(BuildContext context) => Scaffold(\n'
+                                                           '    appBar: AppBar(title: Text(widget.kind.tr)),\n'
+                                                           '    body: Obx(() {\n'
+                                                           '      if (!c.ready.value || !c.permission.value.hasAccess) '
+                                                           '{\n'
+                                                           "        return Center(child: Text('permission'.tr));\n"
+                                                           '      }\n'
+                                                           '      return SafeArea(\n'
+                                                           '      child: Column(\n'
+                                                           '        children: [\n'
+                                                           '          Padding(\n'
+                                                           '            padding: const EdgeInsets.all(12),\n'
+                                                           "            child: Text('analysisNotice'.tr),\n"
+                                                           '          ),\n'
+                                                           '          if (!grouped)\n'
+                                                           '            Wrap(\n'
+                                                           '              children: [\n'
+                                                           '                if (widget.group != null)\n'
+                                                           '                  OutlinedButton.icon(\n'
+                                                           '                    onPressed: saving || fetching || '
+                                                           'rows.length < 2 ? null : compare,\n'
+                                                           '                    icon: const '
+                                                           'Icon(Icons.compare_outlined),\n'
+                                                           "                    label: Text('comparePhotos'.tr),\n"
+                                                           '                  ),\n'
+                                                           '                TextButton(\n'
+                                                           '                  onPressed: saving\n'
+                                                           '                      ? null\n'
+                                                           '                      : () => setState(\n'
+                                                           '                          () => selected.addAll(\n'
+                                                           '                            rows\n'
+                                                           '                                .where(\n'
+                                                           '                                  (r) =>\n'
+                                                           "                                      r['id'] != "
+                                                           "r['recommended'] &&\n"
+                                                           "                                      r['state'] == "
+                                                           "'unreviewed' && r['favorite'] != 1,\n"
+                                                           '                                )\n'
+                                                           "                                .map((r) => r['id'] as "
+                                                           'String),\n'
+                                                           '                          ),\n'
+                                                           '                        ),\n'
+                                                           "                  child: Text('selectExtras'.tr),\n"
+                                                           '                ),\n'
+                                                           '                TextButton(\n'
+                                                           '                  onPressed: saving ? null : () => '
+                                                           'setState(selected.clear),\n'
+                                                           "                  child: Text('clear'.tr),\n"
+                                                           '                ),\n'
+                                                           '              ],\n'
+                                                           '            ),\n'
+                                                           '          Expanded(\n'
+                                                           '            child: loading\n'
+                                                           '                ? const Center(child: '
+                                                           'CircularProgressIndicator())\n'
+                                                           '                : rows.isEmpty\n'
+                                                           "                ? Center(child: Text('empty'.tr))\n"
+                                                           '                : grouped\n'
+                                                           '                ? ListView.builder(\n'
+                                                           '                    itemCount: rows.length,\n'
+                                                           '                    itemBuilder: (context, i) {\n'
+                                                           '                      final row = rows[i];\n'
+                                                           '                      return ListTile(\n'
+                                                           '                        leading: SizedBox(\n'
+                                                           '                          width: 56,\n'
+                                                           '                          height: 56,\n'
+                                                           '                          child: '
+                                                           "MediaThumbnail(row['recommended'] as String),\n"
+                                                           '                        ),\n'
+                                                           "                        title: Text('${widget.kind.tr} · "
+                                                           "${row['total']}'),\n"
+                                                           "                        subtitle: Text('recommended'.tr),\n"
+                                                           '                        onTap: () => Get.to(\n'
+                                                           '                          () => AnalysisResultsPage(\n'
+                                                           '                            kind: widget.kind,\n'
+                                                           "                            group: row['id'] as int,\n"
+                                                           '                          ),\n'
+                                                           '                        ),\n'
+                                                           '                      );\n'
+                                                           '                    },\n'
+                                                           '                  )\n'
+                                                           '                : GridView.builder(\n'
+                                                           '                    gridDelegate:\n'
+                                                           '                        const '
+                                                           'SliverGridDelegateWithMaxCrossAxisExtent(\n'
+                                                           '                          maxCrossAxisExtent: 180,\n'
+                                                           '                          childAspectRatio: .8,\n'
+                                                           '                        ),\n'
+                                                           '                    itemCount: rows.length,\n'
+                                                           '                    itemBuilder: (context, i) {\n'
+                                                           '                      final row = rows[i];\n'
+                                                           "                      final id = row['id'] as String;\n"
+                                                           '                      return Card(\n'
+                                                           '                        child: InkWell(\n'
+                                                           '                          onTap: saving\n'
+                                                           '                              ? null\n'
+                                                           '                              : () => setState(\n'
+                                                           '                                  () => '
+                                                           'selected.contains(id)\n'
+                                                           '                                      ? '
+                                                           'selected.remove(id)\n'
+                                                           '                                      : selected.add(id),\n'
+                                                           '                                ),\n'
+                                                           '                          child: Column(\n'
+                                                           '                            children: [\n'
+                                                           '                              Expanded(\n'
+                                                           '                                child: Stack(\n'
+                                                           '                                  fit: StackFit.expand,\n'
+                                                           '                                  children: [\n'
+                                                           '                                    MediaThumbnail(id),\n'
+                                                           '                                    Align(\n'
+                                                           '                                      alignment: '
+                                                           'Alignment.topRight,\n'
+                                                           '                                      child: Icon(\n'
+                                                           '                                        '
+                                                           'selected.contains(id)\n'
+                                                           '                                            ? '
+                                                           'Icons.check_circle\n'
+                                                           '                                            : '
+                                                           'Icons.radio_button_unchecked,\n'
+                                                           '                                        color: '
+                                                           'Colors.white,\n'
+                                                           '                                      ),\n'
+                                                           '                                    ),\n'
+                                                           '                                    if (id == '
+                                                           "row['recommended'])\n"
+                                                           '                                      Align(\n'
+                                                           '                                        alignment: '
+                                                           'Alignment.topLeft,\n'
+                                                           '                                        child: Chip(\n'
+                                                           '                                          label: '
+                                                           "Text('recommended'.tr),\n"
+                                                           '                                        ),\n'
+                                                           '                                      ),\n'
+                                                           '                                  ],\n'
+                                                           '                                ),\n'
+                                                           '                              ),\n'
+                                                           "                              Text((row['state'] as "
+                                                           'String).tr),\n'
+                                                           '                              IconButton(\n'
+                                                           "                                tooltip: 'preview'.tr,\n"
+                                                           '                                onPressed: () => Get.to(() '
+                                                           '=> PreviewPage(id)),\n'
+                                                           '                                icon: const '
+                                                           'Icon(Icons.zoom_in),\n'
+                                                           '                              ),\n'
+                                                           '                            ],\n'
+                                                           '                          ),\n'
+                                                           '                        ),\n'
+                                                           '                      );\n'
+                                                           '                    },\n'
+                                                           '                  ),\n'
+                                                           '          ),\n'
+                                                           '          if (more)\n'
+                                                           '            TextButton(\n'
+                                                           '              onPressed: fetching || saving ? null : () => '
+                                                           'load(append: true),\n'
+                                                           "              child: Text('more'.tr),\n"
+                                                           '            ),\n'
+                                                           '          if (!grouped)\n'
+                                                           '            Padding(\n'
+                                                           '              padding: const EdgeInsets.all(12),\n'
+                                                           '              child: FilledButton(\n'
+                                                           '                onPressed: saving || selected.isEmpty ? '
+                                                           'null : addCandidates,\n'
+                                                           "                child: Text('${'addCandidates'.tr} "
+                                                           "(${selected.length})'),\n"
+                                                           '              ),\n'
+                                                           '            ),\n'
+                                                           '        ],\n'
+                                                           '      ),\n'
+                                                           '    );\n'
+                                                           '    }),\n'
+                                                           '  );\n'
+                                                           '}\n'},
+ 'lib/app/core/translations/app_translations.dart': {'before': ['11a9ef2e80e543a99c1c0ed2fdd9791b698ee483f2b0b15792aaafd877d67da1'],
+                                                     'source': "import 'package:get/get.dart';\n"
+                                                               '\n'
+                                                               'class AppTranslations extends Translations {\n'
+                                                               '  @override\n'
+                                                               '  Map<String, Map<String, String>> get keys => {\n'
+                                                               "    'en': {\n"
+                                                               '      \'analysisPartialGrouping\': "Preparing results '
+                                                               'so far…",\n'
+                                                               '      \'analysisPartialDone\': "Stopped · results so '
+                                                               'far are ready",\n'
+                                                               '      \'analysisResults\': "Analysis results",\n'
+                                                               '      \'analysisPartialNotice\': "These are results so '
+                                                               'far. Unanalyzed items may not be included.",\n'
+                                                               '      \'analyzedItems\': "Analysis completed",\n'
+                                                               '      \'analysisGroups\': "groups",\n'
+                                                               '      \'analysisItems\': "items",\n'
+                                                               '      \'resumeAnalysis\': "Resume analysis",\n'
+                                                               '      \'sortOrder\': "Sort order",\n'
+                                                               '      \'sortNewest\': "Newest first",\n'
+                                                               '      \'sortOldest\': "Oldest first",\n'
+                                                               '      \'sortLargest\': "Largest known first",\n'
+                                                               '      \'sortMixed\': "Mixed order",\n'
+                                                               '      \'savedMediaNotice\': "Tap a photo to preview. '
+                                                               'The star toggles the in-app favorite; review again '
+                                                               'clears the star and returns it to the review queue.",\n'
+                                                               '      \'unfavorite\': "Remove favorite",\n'
+                                                               '      \'reviewAgain\': "Review again (clear '
+                                                               'favorite)",\n'
+                                                               '      \'batchLimit\': "Up to 500 per batch",\n'
+                                                               '      \'selectBatch\': "Select first items",\n'
+                                                               '      \'favoriteDeleteWarning\': "Your selection '
+                                                               'includes starred items. Check them before deleting.",\n'
+                                                               '      \'comparePhotos\': "Compare photos",\n'
+                                                               '      \'compareNotice\': "Choose two loaded photos. '
+                                                               'Pinch to zoom. Selecting a photo only marks it in the '
+                                                               'review list.",\n'
+                                                               '      \'selectForReview\': "Mark for review",\n'
+                                                               '      \'selectedSize\': "Calculate selected sizes (10 '
+                                                               'at a time)",\n'
+                                                               '      \'sizeCalculated\': "Sizes updated; unknown '
+                                                               'sizes may remain.",\n'
+                                                               '      \'homeHeading\': "Make room for life",\n'
+                                                               '      \'homeSubheading\': "A little progress every '
+                                                               'day.",\n'
+                                                               '      \'reviewProgress\': "Your review progress",\n'
+                                                               '      \'libraryOverview\': "Your library",\n'
+                                                               '      \'cleanHeading\': "Organize your library",\n'
+                                                               '      \'cleanSubheading\': "Choose a month or an '
+                                                               'album.",\n'
+                                                               '      \'settingsHeading\': "Make it yours",\n'
+                                                               '      \'settingsSubheading\': "Control appearance and '
+                                                               'access.",\n'
+                                                               '      \'appearanceSection\': "Appearance",\n'
+                                                               '      \'accessSection\': "Photo access",\n'
+                                                               '      \'toolsSection\': "Tools & support",\n'
+                                                               '      \'dataSection\': "Data management",\n'
+                                                               '      \'doneSubtitle\': "Everything in this collection '
+                                                               'has been reviewed.",\n'
+                                                               '      \'swipeSideHint\': "Left: candidate · Right: '
+                                                               'keep",\n'
+                                                               '      \'trashEmptySubtitle\': "Candidates appear here '
+                                                               'after swiping left.",\n'
+                                                               "      'analysisThumbnail': 'Analyzing thumbnails and "
+                                                               "metadata',\n"
+                                                               "      'analysisExact': 'Comparing local originals',\n"
+                                                               "      'analysisGroup': 'Building groups',\n"
+                                                               "      'analysisStopping': 'Stopping safely…',\n"
+                                                               "      'staleCandidates': 'The selected photos changed. "
+                                                               "Review them again.',\n"
+                                                               "      'adPrivacyUnavailable': 'No privacy form is "
+                                                               "available right now.',\n"
+                                                               "      'donationPending': 'The store is processing your "
+                                                               "purchase.',\n"
+                                                               "      'donationCanceled': 'Purchase cancelled.',\n"
+                                                               "      'photoAlbums': 'Photo albums',\n"
+                                                               "      'videoAlbums': 'Video albums',\n"
+                                                               "      'loaded': 'loaded',\n"
+                                                               '\n'
+                                                               "      'resumeSession': 'Resume last session',\n"
+                                                               '      "analysis": "Photo analysis",\n'
+                                                               '      "analysisSummary": "Duplicates · similar · '
+                                                               'blurry",\n'
+                                                               '      "analysisNotice":\n'
+                                                               '          "Analysis is a suggestion. Night scenes and '
+                                                               'intentional blur may be misclassified. Review before '
+                                                               'deletion.",\n'
+                                                               '      "skipped": "Skipped",\n'
+                                                               '      "exactScan": "Include exact file comparison",\n'
+                                                               '      "exactNotice":\n'
+                                                               '          "Reads local originals with SHA-256. Uses '
+                                                               'time, battery and temporary storage. iCloud originals '
+                                                               'are not downloaded.",\n'
+                                                               '      "pauseAnalysis": "Stop analysis",\n'
+                                                               '      "startAnalysis": "Analyze photos",\n'
+                                                               '      "analysisPaused": "Stopped · resume on next '
+                                                               'run",\n'
+                                                               '      "analysisDone": "Analysis complete",\n'
+                                                               '      "similarDistance": "Similarity distance",\n'
+                                                               '      "blurThreshold": "Blur sensitivity",\n'
+                                                               '      "duplicate": "Duplicate photos",\n'
+                                                               '      "similar": "Similar photos",\n'
+                                                               '      "blurry": "Blurry photos",\n'
+                                                               '      "screenshots": "Screenshots",\n'
+                                                               '      "largeVideos": "Videos over 100 MB",\n'
+                                                               '      "unreviewed": "Unreviewed",\n'
+                                                               '      "kept": "Kept",\n'
+                                                               '      "pendingDeletion": "Deletion candidate",\n'
+                                                               '      "deleted": "Deleted",\n'
+                                                               '      "selectExtras": "Select loaded alternatives",\n'
+                                                               '      "recommended": "Recommended",\n'
+                                                               '      "addCandidates": "Add candidates",\n'
+                                                               '      "adPrivacy": "Ad privacy choices",\n'
+                                                               '      "statistics": "Deletion statistics",\n'
+                                                               '      "donationTitle": "Support SwipeClean",\n'
+                                                               '      "donationShortDescription": "One-time voluntary '
+                                                               'support",\n'
+                                                               '      "donationDescription":\n'
+                                                               '          "SwipeClean is free to use. If it has been '
+                                                               'helpful, you can support its development with a '
+                                                               'one-time contribution.",\n'
+                                                               '      "donationDisclaimer":\n'
+                                                               '          "A voluntary one-time purchase. It does not '
+                                                               'unlock features or change app behavior.",\n'
+                                                               '      "donationRestore": "Restore purchases",\n'
+                                                               '      "donationNotConfigured": "Donation options are '
+                                                               'not available yet.",\n'
+                                                               '      "donationStoreUnavailable": "The store is '
+                                                               'currently unavailable.",\n'
+                                                               '      "donationProductsNotFound": "Donation products '
+                                                               'could not be loaded.",\n'
+                                                               '      "donationError": "The purchase could not be '
+                                                               'completed. Please try again.",\n'
+                                                               '      "donationThankYou": "Thank you for supporting '
+                                                               'SwipeClean!",\n'
+                                                               '      "donationRestoreStarted": "Checking previous '
+                                                               'contributions…",\n'
+                                                               '      "daily": "Daily",\n'
+                                                               '      "weekly": "Weekly",\n'
+                                                               '      "monthly": "Monthly",\n'
+                                                               '      "privacyDetails":\n'
+                                                               '          "Photos and analysis results stay on the '
+                                                               'device and are not sent to external AI or servers. '
+                                                               'Google advertising may process device and network '
+                                                               'information according to consent settings. Photos, '
+                                                               'location and EXIF are not supplied for advertising.",\n'
+                                                               '      "terms": "Terms",\n'
+                                                               '      "termsText":\n'
+                                                               '          "Analysis is advisory; you decide what to '
+                                                               'delete. OS trash policies may delay reclaimed space. '
+                                                               'Operator and support details must be added to the '
+                                                               'published terms before release.",\n'
+                                                               "      'measureSize': 'Calculate size (may take "
+                                                               "time)',\n"
+                                                               "      'home': 'Home',\n"
+                                                               "      'clean': 'Clean',\n"
+                                                               "      'trash': 'Trash',\n"
+                                                               "      'settings': 'Settings',\n"
+                                                               "      'start': 'Start cleaning',\n"
+                                                               "      'chooseMedia': 'Choose what to organize',\n"
+                                                               "      'access': 'Allow photo access',\n"
+                                                               "      'permission':\n"
+                                                               "          'Photo access is needed to organize your "
+                                                               "library. Photos stay on your device.',\n"
+                                                               "      'limited': 'Limited photo access',\n"
+                                                               "      'manage': 'Manage access',\n"
+                                                               "      'empty': 'No photos to display',\n"
+                                                               "      'loading': 'Indexing library',\n"
+                                                               "      'loadError': 'Could not load the library. Please "
+                                                               "retry.',\n"
+                                                               "      'retry': 'Retry',\n"
+                                                               "      'all': 'All media',\n"
+                                                               "      'keep': 'Keep',\n"
+                                                               "      'favorite': 'Favorite',\n"
+                                                               "      'undo': 'Undo',\n"
+                                                               "      'delete': 'Delete selected',\n"
+                                                               "      'cancel': 'Cancel',\n"
+                                                               "      'confirm': 'Continue',\n"
+                                                               "      'warning':\n"
+                                                               "          'Only selected candidates will be sent to "
+                                                               'the system deletion dialog. Recently Deleted or Trash '
+                                                               'may retain files; disk space may not be freed '
+                                                               "immediately.',\n"
+                                                               "      'result': 'Deletion result',\n"
+                                                               "      'success': 'Completed',\n"
+                                                               "      'failed': 'Cancelled or unsuccessful',\n"
+                                                               "      'unknown': 'Size unknown',\n"
+                                                               "      'remaining': 'Remaining',\n"
+                                                               "      'reviewed': 'Reviewed',\n"
+                                                               "      'photos': 'Photos',\n"
+                                                               "      'videos': 'Videos',\n"
+                                                               "      'pending': 'Candidates',\n"
+                                                               "      'theme': 'Theme',\n"
+                                                               "      'system': 'System',\n"
+                                                               "      'light': 'Light',\n"
+                                                               "      'dark': 'Dark',\n"
+                                                               "      'language': 'Language',\n"
+                                                               "      'reset': 'Reset review history',\n"
+                                                               "      'resetWarning':\n"
+                                                               "          'Reset decisions and history? Your actual "
+                                                               "photos will not be deleted.',\n"
+                                                               "      'cache': 'Clear analysis cache',\n"
+                                                               "      'privacy': 'Privacy',\n"
+                                                               "      'privacyText':\n"
+                                                               "          'Photos and videos are processed on this "
+                                                               'device. This version has banner ads but no account or '
+                                                               'photo-processing server. Deletion requires your '
+                                                               "confirmation.',\n"
+                                                               "      'version': 'Version',\n"
+                                                               "      'preview': 'Preview',\n"
+                                                               "      'unavailable': 'Media unavailable or stored in "
+                                                               "iCloud',\n"
+                                                               "      'download': 'Load this item from iCloud',\n"
+                                                               "      'albums': 'Albums',\n"
+                                                               "      'months': 'Months',\n"
+                                                               "      'storage': 'Device storage',\n"
+                                                               "      'available': 'Available',\n"
+                                                               "      'selected': 'Selected',\n"
+                                                               "      'remove': 'Remove candidate',\n"
+                                                               "      'selectAll': 'Select all loaded',\n"
+                                                               "      'clear': 'Clear selection',\n"
+                                                               "      'more': 'Load more',\n"
+                                                               "      'history': 'Recent deletions',\n"
+                                                               "      'noHistory': 'No deletion history',\n"
+                                                               "      'year': 'Year',\n"
+                                                               "      'done': 'All caught up',\n"
+                                                               "      'hint': 'Release on left: candidate · right: "
+                                                               "keep · Star: favorite',\n"
+                                                               "      'bytesNotice':\n"
+                                                               "          'Candidate sizes may be unknown. This is not "
+                                                               "freed disk space.',\n"
+                                                               "      'error': 'The operation failed. Your candidates "
+                                                               "are retained.',\n"
+                                                               "      'saved': 'Saved',\n"
+                                                               "      'play': 'Play / pause',\n"
+                                                               '    },\n'
+                                                               "    'ko': {\n"
+                                                               '      \'analysisPartialGrouping\': "분석한 사진의 결과 정리 '
+                                                               '중…",\n'
+                                                               '      \'analysisPartialDone\': "분석 중단 · 현재까지 결과 확인 '
+                                                               '가능",\n'
+                                                               '      \'analysisResults\': "사진 분석 결과",\n'
+                                                               '      \'analysisPartialNotice\': "현재까지의 분석 결과입니다. 아직 '
+                                                               '분석하지 않은 사진은 포함되지 않을 수 있습니다.",\n'
+                                                               '      \'analyzedItems\': "분석 완료",\n'
+                                                               '      \'analysisGroups\': "그룹",\n'
+                                                               '      \'analysisItems\': "개",\n'
+                                                               '      \'resumeAnalysis\': "분석 이어서 하기",\n'
+                                                               '      \'sortOrder\': "정렬 순서",\n'
+                                                               '      \'sortNewest\': "최신순",\n'
+                                                               '      \'sortOldest\': "오래된순",\n'
+                                                               '      \'sortLargest\': "확인된 용량순",\n'
+                                                               '      \'sortMixed\': "섞어서 보기",\n'
+                                                               '      \'savedMediaNotice\': "사진을 누르면 미리보기, 별 버튼은 앱 내 '
+                                                               '즐겨찾기 설정입니다. 다시 정리하면 별 표시도 해제됩니다.",\n'
+                                                               '      \'unfavorite\': "즐겨찾기 해제",\n'
+                                                               '      \'reviewAgain\': "다시 정리하기 (별 해제)",\n'
+                                                               '      \'batchLimit\': "한 번에 최대 500개",\n'
+                                                               '      \'selectBatch\': "일괄 선택",\n'
+                                                               '      \'favoriteDeleteWarning\': "즐겨찾기 항목이 포함되어 있습니다. '
+                                                               '삭제 전 다시 확인하세요.",\n'
+                                                               '      \'comparePhotos\': "사진 비교",\n'
+                                                               '      \'compareNotice\': "불러온 사진 두 장을 골라 비교하세요. 확대가 '
+                                                               '가능하며 선택한 항목은 검토 목록에 표시할 뿐 삭제되지 않습니다.",\n'
+                                                               '      \'selectForReview\': "검토 대상으로 선택",\n'
+                                                               '      \'selectedSize\': "선택 용량 계산 (최대 10개씩)",\n'
+                                                               '      \'sizeCalculated\': "용량을 갱신했습니다. 확인 불가 항목이 남을 수 '
+                                                               '있습니다.",\n'
+                                                               '      \'homeHeading\': "사진을 가볍게,\\n추억은 오래",\n'
+                                                               '      \'homeSubheading\': "소중한 순간만 남겨보세요.",\n'
+                                                               '      \'reviewProgress\': "내 정리 현황",\n'
+                                                               '      \'libraryOverview\': "내 사진 보관함",\n'
+                                                               '      \'cleanHeading\': "나만의 사진 정리",\n'
+                                                               '      \'cleanSubheading\': "월별 또는 앨범별로 빠르게 분류하세요.",\n'
+                                                               '      \'settingsHeading\': "나에게 맞는 설정",\n'
+                                                               '      \'settingsSubheading\': "화면 구성과 접근 권한을 관리하세요.",\n'
+                                                               '      \'appearanceSection\': "화면 설정",\n'
+                                                               '      \'accessSection\': "사진 접근",\n'
+                                                               '      \'toolsSection\': "도구 및 지원",\n'
+                                                               '      \'dataSection\': "데이터 관리",\n'
+                                                               '      \'doneSubtitle\': "이 범위의 사진을 모두 확인했어요.",\n'
+                                                               '      \'swipeSideHint\': "왼쪽으로 놓기 · 삭제 후보 / 오른쪽 · '
+                                                               '보존",\n'
+                                                               '      \'trashEmptySubtitle\': "왼쪽으로 분류한 사진이 여기에 '
+                                                               '표시됩니다.",\n'
+                                                               "      'analysisThumbnail': '썸네일·메타데이터 분석 중',\n"
+                                                               "      'analysisExact': '로컬 원본 중복 확인 중',\n"
+                                                               "      'analysisGroup': '유사·중복 그룹 생성 중',\n"
+                                                               "      'analysisStopping': '안전하게 중단 중…',\n"
+                                                               "      'staleCandidates': '선택한 사진이 변경되었습니다. 다시 확인해 "
+                                                               "주세요.',\n"
+                                                               "      'adPrivacyUnavailable': '현재 표시할 광고 개인정보 양식이 "
+                                                               "없습니다.',\n"
+                                                               "      'donationPending': '스토어에서 결제를 처리 중입니다.',\n"
+                                                               "      'donationCanceled': '결제가 취소되었습니다.',\n"
+                                                               "      'photoAlbums': '사진 앨범',\n"
+                                                               "      'videoAlbums': '동영상 앨범',\n"
+                                                               "      'loaded': '불러옴',\n"
+                                                               '\n'
+                                                               "      'resumeSession': '최근 정리 이어서',\n"
+                                                               '      "analysis": "사진 자동 분석",\n'
+                                                               '      "analysisSummary": "중복 · 유사 · 흐릿한 사진",\n'
+                                                               '      "analysisNotice":\n'
+                                                               '          "분석 결과는 참고용입니다. 야간·배경 흐림 사진은 오분류될 수 있습니다. 삭제 '
+                                                               '전 직접 확인하세요.",\n'
+                                                               '      "skipped": "건너뜀",\n'
+                                                               '      "exactScan": "원본 중복 검사 포함",\n'
+                                                               '      "exactNotice":\n'
+                                                               '          "로컬 원본을 읽어 SHA-256으로 비교합니다. 대량 사진은 시간·배터리·임시 '
+                                                               '공간을 사용합니다. iCloud 원본은 다운로드하지 않습니다.",\n'
+                                                               '      "pauseAnalysis": "분석 중단",\n'
+                                                               '      "startAnalysis": "사진 분석 시작",\n'
+                                                               '      "analysisPaused": "중단됨 · 다음 실행에서 이어서 분석",\n'
+                                                               '      "analysisDone": "분석 완료",\n'
+                                                               '      "similarDistance": "유사도 허용 차이",\n'
+                                                               '      "blurThreshold": "흐림 민감도",\n'
+                                                               '      "duplicate": "중복 사진",\n'
+                                                               '      "similar": "유사 사진",\n'
+                                                               '      "blurry": "흐릿한 사진",\n'
+                                                               '      "screenshots": "스크린샷",\n'
+                                                               '      "largeVideos": "100 MB 이상 동영상",\n'
+                                                               '      "unreviewed": "아직 정리하지 않음",\n'
+                                                               '      "kept": "보관됨",\n'
+                                                               '      "pendingDeletion": "삭제 후보",\n'
+                                                               '      "deleted": "삭제 완료",\n'
+                                                               '      "selectExtras": "불러온 항목 중 추천 외 선택",\n'
+                                                               '      "recommended": "보관 추천",\n'
+                                                               '      "addCandidates": "삭제 후보 추가",\n'
+                                                               '      "adPrivacy": "광고 개인정보 선택",\n'
+                                                               '      "statistics": "삭제 통계",\n'
+                                                               '      "donationTitle": "SwipeClean 후원하기",\n'
+                                                               '      "donationShortDescription": "원하는 금액으로 일회성 후원",\n'
+                                                               '      "donationDescription":\n'
+                                                               '          "SwipeClean은 무료로 이용할 수 있습니다. 앱이 도움이 되었다면 원하는 '
+                                                               '금액으로 개발을 후원해 주세요.",\n'
+                                                               '      "donationDisclaimer": "자발적인 일회성 후원입니다. 기능 잠금 해제나 '
+                                                               '앱 동작 변경은 없습니다.",\n'
+                                                               '      "donationRestore": "이전 후원 복원",\n'
+                                                               '      "donationNotConfigured": "아직 후원 상품이 준비되지 '
+                                                               '않았습니다.",\n'
+                                                               '      "donationStoreUnavailable": "현재 스토어에 연결할 수 '
+                                                               '없습니다.",\n'
+                                                               '      "donationProductsNotFound": "후원 상품을 불러오지 '
+                                                               '못했습니다.",\n'
+                                                               '      "donationError": "후원을 완료하지 못했습니다. 잠시 후 다시 시도해 '
+                                                               '주세요.",\n'
+                                                               '      "donationThankYou": "SwipeClean을 후원해 주셔서 '
+                                                               '감사합니다!",\n'
+                                                               '      "donationRestoreStarted": "이전 후원을 확인하고 있습니다…",\n'
+                                                               '      "daily": "일별",\n'
+                                                               '      "weekly": "주별",\n'
+                                                               '      "monthly": "월별",\n'
+                                                               '      "privacyDetails":\n'
+                                                               '          "사진과 분석 결과는 기기 내부에 저장되며 외부 AI나 서버로 전송하지 '
+                                                               '않습니다. 앱 화면 하단에 배너 광고가 표시되며, Google 광고 SDK가 동의 설정에 따라 '
+                                                               '네트워크와 기기 정보를 처리할 수 있습니다. 광고에 사진·위치·EXIF를 제공하지 않습니다. 앱 '
+                                                               '삭제 시 로컬 기록이 제거됩니다.",\n'
+                                                               '      "terms": "이용 안내",\n'
+                                                               '      "termsText":\n'
+                                                               '          "분석은 참고 정보이며 사진 삭제 결정은 사용자가 합니다. OS 휴지통 정책에 '
+                                                               '따라 즉시 공간이 확보되지 않을 수 있습니다. 출시 전 운영자 정보와 고객지원 연락처가 포함된 '
+                                                               '정식 약관을 제공할 예정입니다.",\n'
+                                                               "      'measureSize': '용량 계산 (시간이 걸릴 수 있음)',\n"
+                                                               "      'home': '홈',\n"
+                                                               "      'clean': '정리',\n"
+                                                               "      'trash': '삭제 후보',\n"
+                                                               "      'settings': '설정',\n"
+                                                               "      'start': '사진 정리 시작',\n"
+                                                               "      'chooseMedia': '정리할 항목을 선택하세요',\n"
+                                                               "      'access': '사진 접근 허용',\n"
+                                                               "      'permission': '사진을 정리하려면 라이브러리 접근이 필요합니다. 사진은 기기 "
+                                                               "안에서만 처리합니다.',\n"
+                                                               "      'limited': '선택한 사진만 접근 가능',\n"
+                                                               "      'manage': '접근 권한 관리',\n"
+                                                               "      'empty': '표시할 사진이 없습니다',\n"
+                                                               "      'loading': '사진 목록 동기화 중',\n"
+                                                               "      'loadError': '목록을 불러오지 못했습니다. 다시 시도해 주세요.',\n"
+                                                               "      'retry': '다시 시도',\n"
+                                                               "      'all': '전체 사진·동영상',\n"
+                                                               "      'keep': '보존',\n"
+                                                               "      'favorite': '즐겨찾기',\n"
+                                                               "      'undo': '되돌리기',\n"
+                                                               "      'delete': '선택 항목 삭제',\n"
+                                                               "      'cancel': '취소',\n"
+                                                               "      'confirm': '계속',\n"
+                                                               "      'warning':\n"
+                                                               "          '선택한 후보만 OS 삭제 확인 절차로 전달합니다. 최근 삭제된 항목 또는 "
+                                                               "휴지통에 보관될 수 있어 저장 공간이 즉시 확보되지 않을 수 있습니다.',\n"
+                                                               "      'result': '삭제 결과',\n"
+                                                               "      'success': '삭제 완료',\n"
+                                                               "      'failed': '취소 또는 실패',\n"
+                                                               "      'unknown': '용량 확인 불가',\n"
+                                                               "      'remaining': '남은 항목',\n"
+                                                               "      'reviewed': '정리 완료',\n"
+                                                               "      'photos': '사진',\n"
+                                                               "      'videos': '동영상',\n"
+                                                               "      'pending': '삭제 후보',\n"
+                                                               "      'theme': '테마',\n"
+                                                               "      'system': '시스템 설정',\n"
+                                                               "      'light': '라이트',\n"
+                                                               "      'dark': '다크',\n"
+                                                               "      'language': '언어',\n"
+                                                               "      'reset': '정리 기록 초기화',\n"
+                                                               "      'resetWarning': '분류와 정리 기록을 초기화할까요? 실제 사진은 삭제하지 "
+                                                               "않습니다.',\n"
+                                                               "      'cache': '분석 캐시 삭제',\n"
+                                                               "      'privacy': '개인정보 처리 안내',\n"
+                                                               "      'privacyText':\n"
+                                                               "          '사진과 동영상은 기기 내부에서 처리합니다. 하단 광고가 표시되며 계정이나 사진 "
+                                                               "분석 서버는 사용하지 않습니다. 사진 삭제에는 사용자 확인이 필요합니다.',\n"
+                                                               "      'version': '버전',\n"
+                                                               "      'preview': '미리보기',\n"
+                                                               "      'unavailable': '사진에 접근할 수 없거나 iCloud에 저장되어 "
+                                                               "있습니다',\n"
+                                                               "      'download': '이 항목을 iCloud에서 불러오기',\n"
+                                                               "      'albums': '앨범별',\n"
+                                                               "      'months': '월별',\n"
+                                                               "      'storage': '기기 저장 공간',\n"
+                                                               "      'available': '사용 가능',\n"
+                                                               "      'selected': '선택됨',\n"
+                                                               "      'remove': '후보에서 제거',\n"
+                                                               "      'selectAll': '불러온 항목 전체 선택',\n"
+                                                               "      'clear': '전체 선택 해제',\n"
+                                                               "      'more': '더 불러오기',\n"
+                                                               "      'history': '최근 삭제 기록',\n"
+                                                               "      'noHistory': '삭제 기록이 없습니다',\n"
+                                                               "      'year': '연도',\n"
+                                                               "      'done': '정리가 완료되었습니다',\n"
+                                                               "      'hint': '왼쪽에서 놓기: 삭제 후보 · 오른쪽: 보존 · 별 버튼: "
+                                                               "즐겨찾기',\n"
+                                                               "      'bytesNotice': '확인되지 않은 용량이 포함될 수 있습니다. 실제 확보된 "
+                                                               "공간이 아닙니다.',\n"
+                                                               "      'error': '작업을 완료하지 못했습니다. 삭제 후보는 유지됩니다.',\n"
+                                                               "      'saved': '저장했습니다',\n"
+                                                               "      'play': '재생 / 일시 정지',\n"
+                                                               '    },\n'
+                                                               "    'ja': {\n"
+                                                               '      \'analysisPartialGrouping\': "分析済み写真の結果を整理中…",\n'
+                                                               "      'analysisPartialDone': "
+                                                               '"分析を停止しました・途中結果を確認できます",\n'
+                                                               '      \'analysisResults\': "分析結果",\n'
+                                                               "      'analysisPartialNotice': "
+                                                               '"現時点の結果です。未分析の項目は含まれない場合があります。",\n'
+                                                               '      \'analyzedItems\': "分析済み",\n'
+                                                               '      \'analysisGroups\': "グループ",\n'
+                                                               '      \'analysisItems\': "件",\n'
+                                                               '      \'resumeAnalysis\': "分析を再開",\n'
+                                                               '      \'sortOrder\': "並び順",\n'
+                                                               '      \'sortNewest\': "新しい順",\n'
+                                                               '      \'sortOldest\': "古い順",\n'
+                                                               '      \'sortLargest\': "確認済み容量が大きい順",\n'
+                                                               '      \'sortMixed\': "混合順",\n'
+                                                               "      'savedMediaNotice': "
+                                                               '"写真をタップして確認できます。星はアプリ内のお気に入りを切り替え、再整理すると星も解除されます。",\n'
+                                                               '      \'unfavorite\': "お気に入りを解除",\n'
+                                                               '      \'reviewAgain\': "再整理（星を解除）",\n'
+                                                               '      \'batchLimit\': "一度に最大500件",\n'
+                                                               '      \'selectBatch\': "一括選択",\n'
+                                                               "      'favoriteDeleteWarning': "
+                                                               '"お気に入りが含まれています。削除前に再確認してください。",\n'
+                                                               '      \'comparePhotos\': "写真を比較",\n'
+                                                               "      'compareNotice': "
+                                                               '"読み込み済みの2枚を選択して拡大できます。選択しても確認リストに追加するだけです。",\n'
+                                                               '      \'selectForReview\': "確認対象に選択",\n'
+                                                               '      \'selectedSize\': "選択項目の容量を計算（最大10件ずつ）",\n'
+                                                               "      'sizeCalculated': "
+                                                               '"容量を更新しました。不明な項目が残る場合があります。",\n'
+                                                               '      \'homeHeading\': "写真をすっきり、\\n思い出はそのまま",\n'
+                                                               '      \'homeSubheading\': "大切な瞬間だけを残しましょう。",\n'
+                                                               '      \'reviewProgress\': "整理の進み具合",\n'
+                                                               '      \'libraryOverview\': "ライブラリ",\n'
+                                                               '      \'cleanHeading\': "写真を整理しよう",\n'
+                                                               '      \'cleanSubheading\': "月別・アルバム別に整理できます。",\n'
+                                                               '      \'settingsHeading\': "自分好みに設定",\n'
+                                                               '      \'settingsSubheading\': "表示やアクセス権限を管理します。",\n'
+                                                               '      \'appearanceSection\': "表示設定",\n'
+                                                               '      \'accessSection\': "写真へのアクセス",\n'
+                                                               '      \'toolsSection\': "ツールとサポート",\n'
+                                                               '      \'dataSection\': "データ管理",\n'
+                                                               '      \'doneSubtitle\': "この範囲の写真をすべて確認しました。",\n'
+                                                               '      \'swipeSideHint\': "左側で離す：削除候補 / 右側：保存",\n'
+                                                               "      'trashEmptySubtitle': "
+                                                               '"左にスワイプした写真がここに表示されます。",\n'
+                                                               "      'analysisThumbnail': 'サムネイル・メタデータを分析中',\n"
+                                                               "      'analysisExact': 'ローカルの元ファイルを比較中',\n"
+                                                               "      'analysisGroup': '類似・重複グループを作成中',\n"
+                                                               "      'analysisStopping': '安全に停止中…',\n"
+                                                               "      'staleCandidates': "
+                                                               "'選択した写真が変更されました。もう一度確認してください。',\n"
+                                                               "      'adPrivacyUnavailable': "
+                                                               "'現在表示できる広告プライバシーフォームはありません。',\n"
+                                                               "      'donationPending': 'ストアで購入を処理しています。',\n"
+                                                               "      'donationCanceled': '購入がキャンセルされました。',\n"
+                                                               "      'photoAlbums': '写真アルバム',\n"
+                                                               "      'videoAlbums': '動画アルバム',\n"
+                                                               "      'loaded': '件を読み込み',\n"
+                                                               '\n'
+                                                               "      'resumeSession': '前回の整理を続ける',\n"
+                                                               '      "analysis": "写真の自動分析",\n'
+                                                               '      "analysisSummary": "重複・類似・ぼやけた写真",\n'
+                                                               '      "analysisNotice": '
+                                                               '"分析は参考情報です。夜景や背景ぼけは誤判定される場合があります。削除前に確認してください。",\n'
+                                                               '      "skipped": "スキップ",\n'
+                                                               '      "exactScan": "元ファイルの重複も検査",\n'
+                                                               '      "exactNotice":\n'
+                                                               '          '
+                                                               '"ローカルの元ファイルをSHA-256で比較します。時間・電池・一時容量を使用します。iCloudはダウンロードしません。",\n'
+                                                               '      "pauseAnalysis": "分析を停止",\n'
+                                                               '      "startAnalysis": "写真の分析を開始",\n'
+                                                               '      "analysisPaused": "停止済み・次回に続行",\n'
+                                                               '      "analysisDone": "分析完了",\n'
+                                                               '      "similarDistance": "類似度の許容差",\n'
+                                                               '      "blurThreshold": "ぼけの感度",\n'
+                                                               '      "duplicate": "重複写真",\n'
+                                                               '      "similar": "類似写真",\n'
+                                                               '      "blurry": "ぼやけた写真",\n'
+                                                               '      "screenshots": "スクリーンショット",\n'
+                                                               '      "largeVideos": "100 MB以上の動画",\n'
+                                                               '      "unreviewed": "未整理",\n'
+                                                               '      "kept": "保存済み",\n'
+                                                               '      "pendingDeletion": "削除候補",\n'
+                                                               '      "deleted": "削除済み",\n'
+                                                               '      "selectExtras": "読み込み済みの推奨以外を選択",\n'
+                                                               '      "recommended": "保存を推奨",\n'
+                                                               '      "addCandidates": "削除候補に追加",\n'
+                                                               '      "adPrivacy": "広告プライバシー設定",\n'
+                                                               '      "statistics": "削除統計",\n'
+                                                               '      "donationTitle": "SwipeCleanを応援",\n'
+                                                               '      "donationShortDescription": "任意の金額で一回限りの支援",\n'
+                                                               '      "donationDescription": '
+                                                               '"SwipeCleanは無料で利用できます。お役に立てた場合は、任意の金額で開発をご支援ください。",\n'
+                                                               '      "donationDisclaimer": '
+                                                               '"任意の一回限りの購入です。機能の解除やアプリの動作変更はありません。",\n'
+                                                               '      "donationRestore": "以前の購入を復元",\n'
+                                                               '      "donationNotConfigured": "支援商品はまだ利用できません。",\n'
+                                                               '      "donationStoreUnavailable": "現在ストアに接続できません。",\n'
+                                                               '      "donationProductsNotFound": "支援商品を読み込めませんでした。",\n'
+                                                               '      "donationError": "購入を完了できませんでした。もう一度お試しください。",\n'
+                                                               '      "donationThankYou": '
+                                                               '"SwipeCleanへのご支援ありがとうございます！",\n'
+                                                               '      "donationRestoreStarted": "以前のご支援を確認しています…",\n'
+                                                               '      "daily": "日別",\n'
+                                                               '      "weekly": "週別",\n'
+                                                               '      "monthly": "月別",\n'
+                                                               '      "privacyDetails":\n'
+                                                               '          '
+                                                               '"写真と分析結果は端末内に保存され、外部AIやサーバーに送信しません。画面下部にバナー広告を表示します。Google広告SDKは同意設定に従ってネットワークや端末情報を処理する場合があります。写真・位置・EXIFは広告に提供しません。アプリ削除でローカル履歴が消去されます。",\n'
+                                                               '      "terms": "利用案内",\n'
+                                                               '      "termsText":\n'
+                                                               '          '
+                                                               '"分析は参考情報です。削除は利用者が決めます。OSのゴミ箱により空き容量がすぐ増えない場合があります。公開前に運営者・連絡先を含む正式な規約を提供します。",\n'
+                                                               "      'measureSize': '容量を計算（時間がかかる場合があります）',\n"
+                                                               "      'home': 'ホーム',\n"
+                                                               "      'clean': '整理',\n"
+                                                               "      'trash': '削除候補',\n"
+                                                               "      'settings': '設定',\n"
+                                                               "      'start': '写真を整理',\n"
+                                                               "      'chooseMedia': '整理する項目を選択してください',\n"
+                                                               "      'access': '写真へのアクセスを許可',\n"
+                                                               "      'permission': "
+                                                               "'整理するには写真へのアクセスが必要です。写真は端末内で処理します。',\n"
+                                                               "      'limited': '選択した写真のみアクセス可能',\n"
+                                                               "      'manage': 'アクセス権限を管理',\n"
+                                                               "      'empty': '表示する写真がありません',\n"
+                                                               "      'loading': 'ライブラリを同期中',\n"
+                                                               "      'loadError': '読み込めませんでした。再試行してください。',\n"
+                                                               "      'retry': '再試行',\n"
+                                                               "      'all': 'すべての写真・動画',\n"
+                                                               "      'keep': '保存',\n"
+                                                               "      'favorite': 'お気に入り',\n"
+                                                               "      'undo': '元に戻す',\n"
+                                                               "      'delete': '選択項目を削除',\n"
+                                                               "      'cancel': 'キャンセル',\n"
+                                                               "      'confirm': '続ける',\n"
+                                                               "      'warning': "
+                                                               "'選択した候補のみシステムの削除確認に送ります。最近削除した項目やゴミ箱に保存され、空き容量がすぐ増えない場合があります。',\n"
+                                                               "      'result': '削除結果',\n"
+                                                               "      'success': '削除完了',\n"
+                                                               "      'failed': 'キャンセルまたは失敗',\n"
+                                                               "      'unknown': '容量不明',\n"
+                                                               "      'remaining': '残り',\n"
+                                                               "      'reviewed': '整理済み',\n"
+                                                               "      'photos': '写真',\n"
+                                                               "      'videos': '動画',\n"
+                                                               "      'pending': '削除候補',\n"
+                                                               "      'theme': 'テーマ',\n"
+                                                               "      'system': 'システム',\n"
+                                                               "      'light': 'ライト',\n"
+                                                               "      'dark': 'ダーク',\n"
+                                                               "      'language': '言語',\n"
+                                                               "      'reset': '整理履歴をリセット',\n"
+                                                               "      'resetWarning': "
+                                                               "'分類と履歴をリセットしますか？実際の写真は削除されません。',\n"
+                                                               "      'cache': '分析キャッシュを削除',\n"
+                                                               "      'privacy': 'プライバシー',\n"
+                                                               "      'privacyText':\n"
+                                                               '          '
+                                                               "'写真と動画は端末内で処理します。バナー広告を表示しますが、アカウントや写真分析サーバーは使用しません。削除には確認が必要です。',\n"
+                                                               "      'version': 'バージョン',\n"
+                                                               "      'preview': 'プレビュー',\n"
+                                                               "      'unavailable': 'アクセスできないかiCloudに保存されています',\n"
+                                                               "      'download': 'この項目をiCloudから読み込む',\n"
+                                                               "      'albums': 'アルバム',\n"
+                                                               "      'months': '月別',\n"
+                                                               "      'storage': '端末ストレージ',\n"
+                                                               "      'available': '空き容量',\n"
+                                                               "      'selected': '選択済み',\n"
+                                                               "      'remove': '候補から除外',\n"
+                                                               "      'selectAll': '読み込み済みをすべて選択',\n"
+                                                               "      'clear': '選択を解除',\n"
+                                                               "      'more': 'さらに読み込む',\n"
+                                                               "      'history': '最近の削除履歴',\n"
+                                                               "      'noHistory': '削除履歴はありません',\n"
+                                                               "      'year': '年',\n"
+                                                               "      'done': '整理が完了しました',\n"
+                                                               "      'hint': '左側で離す：削除候補・右側：保存・星：お気に入り',\n"
+                                                               "      'bytesNotice': "
+                                                               "'不明な容量を含む場合があります。実際に空いた容量ではありません。',\n"
+                                                               "      'error': '操作に失敗しました。削除候補は保持されます。',\n"
+                                                               "      'saved': '保存しました',\n"
+                                                               "      'play': '再生 / 一時停止',\n"
+                                                               '    },\n'
+                                                               '  };\n'
+                                                               '}\n'},
+ 'test/partial_analysis_test.dart': {'before': [None],
+                                     'source': "import 'package:flutter_test/flutter_test.dart';\n"
+                                               "import 'package:sqflite_common_ffi/sqflite_ffi.dart';\n"
+                                               'import '
+                                               "'package:swipe_clean/app/core/services/analysis/analysis_queries.dart';\n"
+                                               'import '
+                                               "'package:swipe_clean/app/core/services/analysis/local_analysis_service.dart';\n"
+                                               "import 'package:swipe_clean/app/data/database/app_database.dart';\n"
+                                               'import '
+                                               "'package:swipe_clean/app/data/repositories/cleanup_repository.dart';\n"
+                                               '\n'
+                                               '/// 실제 사진 열기 없이 각 분석 항목이 DB에 저장된 후의 중단 흐름을 시험한다.\n'
+                                               'class _FakeAnalysis extends LocalAnalysisService {\n'
+                                               '  _FakeAnalysis(super.repository);\n'
+                                               '  final inspected = <String>[];\n'
+                                               '  int? stopAt;\n'
+                                               '  bool backgroundStop = false;\n'
+                                               '  bool stopInExact = false;\n'
+                                               '\n'
+                                               '  @override\n'
+                                               '  Future<bool> hasAnalysisAccess() async => true;\n'
+                                               '\n'
+                                               '  @override\n'
+                                               '  Future<void> analyzeOne(Map<String, Object?> row) async {\n'
+                                               "    final id = row['id'] as String;\n"
+                                               "    await repository.db.insert('analysis_features', {\n"
+                                               "      'id': id, 'modified': row['modified'], 'version': 2,\n"
+                                               "      'hash': '0123456789abcdef', 'sharpness': 10.0,\n"
+                                               "      'exposure': 128.0, 'screenshot': id == 'a' ? 1 : 0,\n"
+                                               '    });\n'
+                                               '    inspected.add(id);\n'
+                                               '    if (inspected.length == stopAt) {\n'
+                                               '      if (backgroundStop) {\n'
+                                               '        cancel();\n'
+                                               '      } else {\n'
+                                               '        stopAndPublish();\n'
+                                               '      }\n'
+                                               '    }\n'
+                                               '  }\n'
+                                               '\n'
+                                               '  @override\n'
+                                               '  Future<void> exactDuplicates() async {\n'
+                                               '    if (!stopInExact) return;\n'
+                                               '    await repository.db.rawUpdate(\n'
+                                               '      "UPDATE analysis_features SET sha=\'synthetic-digest\' WHERE id '
+                                               'IN (\'a\',\'b\')",\n'
+                                               '    );\n'
+                                               '    stopAndPublish();\n'
+                                               '  }\n'
+                                               '}\n'
+                                               '\n'
+                                               'void main() {\n'
+                                               '  TestWidgetsFlutterBinding.ensureInitialized();\n'
+                                               '  sqfliteFfiInit();\n'
+                                               '  databaseFactory = databaseFactoryFfi;\n'
+                                               '  late AppDatabase database;\n'
+                                               '  late _FakeAnalysis service;\n'
+                                               '  late AnalysisQueries queries;\n'
+                                               '\n'
+                                               '  setUp(() async {\n'
+                                               '    database = await AppDatabase.open(path: inMemoryDatabasePath);\n'
+                                               '    service = _FakeAnalysis(CleanupRepository(database));\n'
+                                               '    queries = AnalysisQueries(database.db);\n'
+                                               "    for (final id in ['a', 'b', 'c', 'd']) {\n"
+                                               "      await database.db.insert('media_assets', {\n"
+                                               "        'id': id, 'type': 1, 'created': 1, 'modified': 1,\n"
+                                               "        'width': 100, 'height': 100, 'duration': 0,\n"
+                                               '      });\n'
+                                               '    }\n'
+                                               '  });\n'
+                                               '  tearDown(() async => database.db.close());\n'
+                                               '\n'
+                                               "  test('수동 중단은 저장된 사진의 유사 그룹을 공개하고 다음 실행에서 캐시를 재사용한다', () async {\n"
+                                               '    service.stopAt = 2;\n'
+                                               '    await service.run();\n'
+                                               "    expect(service.inspected, ['a', 'b']);\n"
+                                               '    expect(service.running.value, isFalse);\n'
+                                               "    expect(service.message.value, 'analysisPartialDone');\n"
+                                               '    final partial = await queries.summary();\n'
+                                               "    expect(partial['analyzed'], 2);\n"
+                                               "    expect(partial['total'], 4);\n"
+                                               "    expect(partial['similar'], 1);\n"
+                                               "    expect(partial['duplicate'], 0);\n"
+                                               "    expect(partial['blurry'], 2);\n"
+                                               "    expect(partial['screenshots'], 1);\n"
+                                               "    expect((await queries.groups('similar')).single['total'], 2);\n"
+                                               '\n'
+                                               '    service.stopAt = null;\n'
+                                               '    await service.run();\n'
+                                               "    expect(service.inspected, ['a', 'b', 'c', 'd']);\n"
+                                               "    expect((await queries.summary())['analyzed'], 4);\n"
+                                               "    expect((await queries.groups('similar')).single['total'], 4);\n"
+                                               '  });\n'
+                                               '\n'
+                                               "  test('앱 백그라운드 중단은 새 그룹 계산을 시작하지 않는다', () async {\n"
+                                               '    service.stopAt = 2;\n'
+                                               '    service.backgroundStop = true;\n'
+                                               '    await service.run();\n'
+                                               "    expect(service.message.value, 'analysisPaused');\n"
+                                               "    expect((await queries.summary())['analyzed'], 2);\n"
+                                               "    expect(await queries.groups('similar'), isEmpty);\n"
+                                               '  });\n'
+                                               '\n'
+                                               "  test('원본 중복 검사 중단도 이미 저장된 SHA의 그룹을 공개한다', () async {\n"
+                                               '    service.stopInExact = true;\n'
+                                               '    await service.run(exact: true);\n'
+                                               "    expect(service.message.value, 'analysisPartialDone');\n"
+                                               "    final group = (await queries.groups('duplicate')).single;\n"
+                                               "    expect(group['total'], 2);\n"
+                                               "    expect((await queries.summary())['duplicate'], 1);\n"
+                                               '  });\n'
+                                               '\n'
+                                               "  test('현재 수정 버전과 접근 가능한 사진만 결과 건수에 반영한다', () async {\n"
+                                               '    service.stopAt = 2;\n'
+                                               '    await service.run();\n'
+                                               "    await database.db.update('media_assets', {'visible': 0},\n"
+                                               "      where: 'id=?', whereArgs: ['a']);\n"
+                                               "    await database.db.update('media_assets', {'modified': 2},\n"
+                                               "      where: 'id=?', whereArgs: ['b']);\n"
+                                               '    final current = await queries.summary();\n'
+                                               "    expect(current['analyzed'], 0);\n"
+                                               "    expect(current['total'], 3);\n"
+                                               "    expect(current['similar'], 0);\n"
+                                               "    expect(current['blurry'], 0);\n"
+                                               "    expect(current['screenshots'], 0);\n"
+                                               '  });\n'
+                                               '}\n'}}
+DOCS = {'README.md': '### 분석 중단 후 결과 보기\n'
+              '\n'
+              '수동 중단 시 새 사진·원본 조회를 멈추고, 이미 저장된 분석 캐시로 중복·유사 그룹을 정리한다. 완료 후 분석한 항목 수와 카테고리별 건수를 확인할 수 있으며, 다음 분석은 기존 '
+              '캐시를 재사용한다. 중복 그룹은 원본 중복 검사로 저장된 SHA가 있는 항목에 한한다. 백그라운드/앱 종료 시에는 그룹화도 중단하고 기존 결과를 유지한다. 분류 및 실제 삭제 정책은 '
+              '변경하지 않는다.\n'
+              '\n'
+              '검증: 패치 적용/재적용, 번역 키 일치, 합성 SQLite 결과 집계를 확인했다. Flutter/Dart SDK가 없는 환경이므로 '
+              '`test/partial_analysis_test.dart`와 기존 테스트, 포맷/분석/빌드 및 실기기에서 중단·재개를 별도 검증해야 한다.\n',
+ 'CHANGELOG.md': '### 분석 중단 후 결과 공개 보완 (2026-11-30)\n'
+                 '\n'
+                 '- 수동 중단 시 이미 저장된 캐시의 중복·유사 그룹을 생성하고 결과 수 및 완료 건수를 보여준다.\n'
+                 '- 백그라운드 중단은 추가 그룹 작업을 시작하지 않는다. 이미 저장된 캐시는 다음 실행에서 재사용한다.\n'
+                 '- 분석 버튼 문구를 일반 사용자에게 이해하기 쉬운 표현으로 변경하고 상세 설정을 접을 수 있게 했다.\n'
+                 '- 합성 SQLite 및 패치 적용 테스트는 수행했다. Flutter/Dart SDK 부재로 Flutter analyze/test/빌드와 실기기 검증은 미실행이다.\n'}
 
-MARKER = '## SwipeClean UI/UX 디자인 개편'
-NOTE = """
 
-## SwipeClean UI/UX 디자인 개편
-
-- 에메랄드/아이보리 디자인 시스템과 다크 모드, 공통 패널, 버튼 및 탐색 스타일을 사용한다.
-- 홈에 정리 진행률, 남은 항목 수, 시작/이어서 진행 버튼, 사진·동영상·보관·삭제 후보 현황을 배치했다. 기기 저장 공간과 삭제 후보는 별도로 표시한다.
-- 월별/앨범별 사진 정리 화면은 대표 이미지와 진행률을 표시하고 월 목록을 지연 생성한다.
-- 스와이프 화면은 여백을 줄여 사진 크기를 확보하고 날짜·해상도·용량 정보와 좌우 분류 버튼을 구분한다. 이전 화면 중앙선 판정 코드와 DB 분류 흐름은 변경하지 않는다.
-- 삭제 후보에서 선택한 항목을 체크·테두리로 구분한다. 실제 삭제는 기존 확인 다이얼로그 및 OS 삭제 API를 통한다.
-- 설정을 그룹으로 구분하고 분석, 후원, 통계, 원본 미리보기의 시각적 스타일을 통일한다. 한국어/일본어/영어 및 테마 설정을 유지한다.
-- 별도 패키지, 원격 이미지, 서버, 광고 추가, 원본 사진 다운로드를 도입하지 않는다.
-- Python 패치 적용/재실행 및 소스 구조 검사는 실행했다. 환경에 Flutter/Dart SDK가 없어 dart format, flutter analyze, flutter test, iOS/Android 빌드 및 실제 화면 렌더링은 실행하지 못했다. 로컬 환경에서 --verify와 실제 기기 테스트를 실행한다.
-"""
-
-def digest(source):
-    # dart format에서 바뀌는 공백과 후행 쉼표 차이를 허용한다.
-    value = re.sub(r',(?=[)\]}])', '', re.sub(r'\s+', '', source))
-    return hashlib.sha256(value.encode('utf-8')).hexdigest()
+def fingerprint(source):
+    """Dart 포맷터의 공백/후행 쉼표 변경만 허용한다."""
+    pattern = r"(?:'''[\s\S]*?'''|\"\"\"[\s\S]*?\"\"\"|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|[A-Za-z_$]\w*|\d+|[^\s])"
+    tokens = re.findall(pattern, source)
+    tokens = [t for i, t in enumerate(tokens) if not (
+        t == ',' and i + 1 < len(tokens) and tokens[i + 1] in (')', ']', '}')
+    )]
+    return hashlib.sha256(json.dumps(tokens, ensure_ascii=False).encode()).hexdigest()
 
 
-def collect(root):
-    changes = {}
-    gesture = root / 'lib/app/modules/swipe/widgets/swipe_gesture_card.dart'
-    if not gesture.is_file():
-        raise ValueError('먼저 화면 중앙선 스와이프 패치를 적용하세요.')
-    for path, variants in VARIANTS.items():
-        file = root / path
-        old = file.read_text(encoding='utf-8')
-        key = digest(old)
-        if any(key == digest(v) for v in variants.values()):
-            continue
-        if key not in variants:
-            raise ValueError(f'{path}: 확인한 이전 버전과 다릅니다. 사용자 수정을 보호하기 위해 중단합니다.')
-        changes[path] = variants[key]
-    for path, expected in NEW_FILES.items():
-        file = root / path
-        if file.exists():
-            if digest(file.read_text(encoding='utf-8')) != digest(expected):
-                raise ValueError(f'{path}: 다른 내용의 파일이 이미 존재합니다.')
-        else:
-            changes[path] = expected
-    for name in ['README.md', 'CHANGELOG.md']:
-        file = root / name
-        if file.is_file():
-            old = file.read_text(encoding='utf-8')
-            if MARKER not in old:
-                changes[name] = old.rstrip() + NOTE
-    return changes
-
-
-def apply(root, changes):
-    # 적용 전 모든 파일을 메모리에 보관하고 실패한 쓰기는 되돌린다.
-    originals = {}
-    written = []
-    for name in changes:
-        file = root / name
-        originals[name] = (file.read_bytes(), file.stat().st_mode) if file.exists() else None
+def atomic_write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix='.partial_analysis_', dir=path.parent)
     try:
-        for name, source in changes.items():
-            file = root / name
-            file.parent.mkdir(parents=True, exist_ok=True)
-            fd, temporary = tempfile.mkstemp(prefix='.swipe_ui_', dir=file.parent)
-            try:
-                with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
-                    handle.write(source)
-                if originals[name]:
-                    os.chmod(temporary, originals[name][1] & 0o777)
-                else:
-                    os.chmod(temporary, 0o644)
-                os.replace(temporary, file)
-                written.append(name)
-            finally:
-                if os.path.exists(temporary):
-                    os.unlink(temporary)
-    except OSError:
-        for name in reversed(written):
-            file = root / name
-            original = originals[name]
-            if original is None:
-                file.unlink(missing_ok=True)
-            else:
-                file.write_bytes(original[0])
-                os.chmod(file, original[1] & 0o777)
-        raise
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+        os.chmod(name, (path.stat().st_mode & 0o777) if path.exists() else 0o644)
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
 
 
-def verify(root):
-    if not shutil.which('flutter') or not shutil.which('dart'):
-        print('소스는 적용되었습니다. Flutter/Dart SDK가 없어 검증을 실행할 수 없습니다.', file=sys.stderr)
-        return 3
-    dart_files = [*VARIANTS, *NEW_FILES]
-    commands = [
-        ['flutter', 'pub', 'get'],
-        ['dart', 'format', *dart_files],
-        ['flutter', 'analyze'],
-        ['flutter', 'test'],
-    ]
-    for command in commands:
-        print('실행:', ' '.join(command), flush=True)
-        result = subprocess.run(command, cwd=root)
-        if result.returncode:
-            return result.returncode
-    return 0
+def preflight(root):
+    changes = []
+    conflicts = []
+    for rel, entry in FILES.items():
+        path = root / rel
+        if path.is_symlink() or root not in path.resolve().parents:
+            conflicts.append(f'{rel}: 심볼릭 링크 또는 프로젝트 외부 경로')
+            continue
+        old = path.read_bytes() if path.exists() else None
+        try:
+            actual = fingerprint(old.decode('utf-8')) if old is not None else None
+        except UnicodeError:
+            conflicts.append(f'{rel}: UTF-8 소스가 아님')
+            continue
+        source = entry['source']
+        if actual == fingerprint(source):
+            continue
+        if actual not in entry['before']:
+            conflicts.append(f'{rel}: 예상 버전과 다름 (사용자 코드 보호)')
+            continue
+        changes.append((path, old, source.encode('utf-8')))
+    for rel, section in DOCS.items():
+        path = root / rel
+        if path.is_symlink() or root not in path.resolve().parents or not path.is_file():
+            conflicts.append(f'{rel}: 문서 경로를 확인할 수 없음')
+            continue
+        old = path.read_bytes()
+        source = old.decode('utf-8')
+        if section.strip() in source:
+            continue
+        marker = section.strip().splitlines()[0]
+        if marker in source:
+            conflicts.append(f'{rel}: 분석 중단 보완 문서가 이미 존재하지만 내용이 다름')
+            continue
+        changes.append((path, old, (source.rstrip() + '\n\n' + section.strip() + '\n').encode('utf-8')))
+    return changes, conflicts
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--project', type=Path, default=Path.cwd())
-    parser.add_argument('--check', action='store_true', help='파일을 수정하지 않고 적용 가능한지 확인')
-    parser.add_argument('--verify', action='store_true', help='적용 후 Flutter 포맷/분석/테스트 실행')
+    parser.add_argument('--project', type=Path, default=Path.cwd(), help='Flutter 프로젝트 루트')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='변경 없이 적용 가능한지 확인')
+    mode.add_argument('--verify', action='store_true', help='변경 없이 적용 완료 상태 확인')
     args = parser.parse_args()
     root = args.project.expanduser().resolve()
-    pubspec = root / 'pubspec.yaml'
-    if not pubspec.is_file() or not re.search(r'^name:\s*swipe_clean\s*$', pubspec.read_text(encoding='utf-8'), re.M):
-        print('SwipeClean 프로젝트 루트에서 실행하세요.', file=sys.stderr)
+    if not (root / 'pubspec.yaml').is_file() or not re.search(
+        r'(?m)^name:\s*swipe_clean\s*$', (root / 'pubspec.yaml').read_text(encoding='utf-8')
+    ):
+        print('오류: SwipeClean Flutter 프로젝트 루트에서 실행하세요.', file=sys.stderr)
         return 1
+    changes, conflicts = preflight(root)
+    if conflicts:
+        print('충돌 발견. 어떤 파일도 수정하지 않았습니다.', file=sys.stderr)
+        print('\n'.join(conflicts), file=sys.stderr)
+        return 1
+    if not changes:
+        print('분석 중단 결과 패치 적용 완료 상태입니다. 변경할 파일이 없습니다.')
+        return 0
+    if args.verify:
+        print(f'분석 중단 결과 패치 미적용 파일 {len(changes)}개.', file=sys.stderr)
+        return 1
+    print(f'분석 중단 결과 패치 변경 예정 파일: {len(changes)}개')
+    for path, old, _ in changes:
+        print(f'  {"추가" if old is None else "수정"}: {path.relative_to(root)}')
+    if args.check:
+        print('사전 검사 통과. 파일은 수정하지 않았습니다.')
+        return 0
+
+    # 쓰기 전 변경 대상 기존 파일을 별도 폴더에 백업하고 모두 재확인한다.
+    backup = Path(tempfile.mkdtemp(prefix='swipe_clean_partial_analysis_backup_', dir=root.parent))
+    for path, old, _ in changes:
+        if old is not None:
+            dest = backup / path.relative_to(root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+        current = path.read_bytes() if path.exists() else None
+        if current != old:
+            print(f'충돌: 실행 중 파일이 바뀌었습니다: {path}\n백업: {backup}', file=sys.stderr)
+            return 1
+    applied = []
     try:
-        changes = collect(root)
-    except (OSError, ValueError) as exc:
-        print(f'패치 중단: {exc}\n파일을 변경하지 않았습니다.', file=sys.stderr)
-        return 2
-    if changes:
-        for path in changes:
-            print('변경 예정:', path)
-        if args.check:
-            print('적용 가능. 파일 변경 없음.')
-            return 0
-        try:
-            apply(root, changes)
-        except OSError as exc:
-            print(f'쓰기 실패: {exc}', file=sys.stderr)
-            return 2
-        print(f'UI/UX 개편 완료: {len(changes)}개 파일')
-    else:
-        print('이미 UI/UX 개편 패치가 적용되어 있습니다.')
-    if args.verify and not args.check:
-        return verify(root)
+        for path, old, new in changes:
+            atomic_write(path, new)
+            applied.append((path, old))
+        remaining, conflicts = preflight(root)
+        if remaining or conflicts:
+            raise RuntimeError('적용 후 검증 실패')
+    except Exception as exc:
+        for path, old in reversed(applied):
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                atomic_write(path, old)
+        print(f'변경 롤백: {exc}\n백업: {backup}', file=sys.stderr)
+        return 1
+    print(f'분석 중단 결과 패치 적용 완료. 기존 파일 백업: {backup}')
+    print('다음: dart format lib test && flutter analyze && flutter test')
     return 0
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    sys.exit(main())

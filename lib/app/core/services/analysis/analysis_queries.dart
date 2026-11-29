@@ -21,6 +21,36 @@ class AnalysisQueries {
     )
   ''';
 
+  /// 완료된 캐시와 실제 유효한 결과만 표시한다. 그룹 숫자는 사진 수가 아니다.
+  Future<Map<String, Object?>> summary({double blurThreshold = 80}) async {
+    final rows = await db.rawQuery('''
+      WITH valid AS ($_valid),
+      group_totals AS (
+        SELECT g.kind, COUNT(v.id) member_count
+        FROM analysis_groups g JOIN valid v ON v.group_id=g.id
+        GROUP BY g.id,g.kind HAVING COUNT(v.id)>1
+      ),
+      current AS (
+        SELECT m.type,m.state,m.bytes media_bytes,
+          a.version,a.sharpness,a.screenshot,a.bytes analysis_bytes
+        FROM media_assets m
+        LEFT JOIN analysis_features a ON a.id=m.id AND a.modified=m.modified
+        WHERE m.visible=1 AND m.state!='deleted'
+      )
+      SELECT COUNT(*) total,
+        COALESCE(SUM(version=2),0) analyzed,
+        (SELECT COUNT(*) FROM group_totals WHERE kind='duplicate') duplicate,
+        (SELECT COUNT(*) FROM group_totals WHERE kind='similar') similar,
+        COALESCE(SUM(type=1 AND sharpness<?),0) blurry,
+        COALESCE(SUM(type=1 AND screenshot=1),0) screenshots,
+        COALESCE(SUM(type=2 AND COALESCE(media_bytes,analysis_bytes,0)>=100000000),0) largeVideos,
+        COALESCE(SUM(type=2),0) videos,
+        COALESCE(SUM(state='unreviewed'),0) unreviewed
+      FROM current
+    ''', [blurThreshold]);
+    return rows.first;
+  }
+
   Future<List<Map<String, Object?>>> groups(String kind, {int offset = 0}) =>
       db.rawQuery('''
         WITH valid AS ($_valid),
@@ -48,7 +78,7 @@ class AnalysisQueries {
         )
         SELECT m.*,c.recommended FROM valid v
         JOIN media_assets m ON m.id=v.id JOIN chosen c ON c.id=v.group_id
-        ORDER BY m.created DESC,m.id$paging
+        ORDER BY CASE WHEN m.id=c.recommended THEN 0 ELSE 1 END,m.created DESC,m.id$paging
       ''', [group, group, kind, if (!all) offset]);
     }
     final args = <Object?>[];

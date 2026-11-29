@@ -11,6 +11,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../controllers/library_controller.dart';
 import '../../swipe/views/swipe_page.dart';
 import '../../trash/views/trash_page.dart';
+import '../../library/views/saved_media_page.dart';
 import '../../../widgets/media_thumbnail.dart';
 
 class ShellPage extends StatefulWidget {
@@ -166,7 +167,7 @@ class HomePage extends StatelessWidget {
           final data = snapshot.data;
           if (data == null) return const Center(child: CircularProgressIndicator());
           int count(String key) => (data[key] as num? ?? 0).toInt();
-          final total = count('total');
+          final total = (data['reviewTotal'] as num?)?.toInt() ?? count('total');
           final remaining = count('remaining');
           final reviewed = (total - remaining).clamp(0, total).toInt();
           final progress = total == 0 ? 0.0 : reviewed / total;
@@ -262,12 +263,25 @@ class HomePage extends StatelessWidget {
               ]),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'))),
+                Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'),
+                  onTap: () => Get.to(() => const SavedMediaPage()))),
                 const SizedBox(width: 10),
                 Expanded(child: _HomeMetric(icon: Icons.delete_outline, label: 'pending'.tr, value: count('pending'), danger: true,
                   onTap: () => Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)),
                     body: const SafeArea(child: TrashPage()))))),
               ]),
+              const SizedBox(height: 20),
+              CleanPanel(
+                onTap: () => Get.to(() => const SavedMediaPage(favoritesOnly: true)),
+                child: Row(children: [
+                  const CleanIcon(Icons.star_outline_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('favorite'.tr, style: theme.textTheme.titleMedium)),
+                  Text('${count('favorites')}', style: theme.textTheme.titleLarge),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right_rounded),
+                ]),
+              ),
               const SizedBox(height: 20),
               CleanSectionTitle('storage'.tr),
               CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -302,33 +316,6 @@ class HomePage extends StatelessWidget {
                   ]),
                 ),
               ],
-              const SizedBox(height: 20),
-              CleanSectionTitle('history'.tr),
-              FutureBuilder<List<Map<String, Object?>>>(
-                future: c.repository.db.query('cleanup_history', orderBy: 'created DESC', limit: 10),
-                builder: (context, history) {
-                  if (history.connectionState == ConnectionState.waiting && !history.hasData) {
-                    return const LinearProgressIndicator();
-                  }
-                  final rows = history.data ?? [];
-                  return CleanPanel(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                    child: Column(children: [
-                      if (history.hasError) ListTile(title: Text('loadError'.tr))
-                      else if (rows.isEmpty) ListTile(
-                        leading: const CleanIcon(Icons.history),
-                        title: Text('noHistory'.tr),
-                      )
-                      else for (final row in rows)
-                        ListTile(
-                          leading: const CleanIcon(Icons.check_circle_outline),
-                          title: Text(DateTime.fromMillisecondsSinceEpoch(row['created'] as int).toLocal().toString().split('.').first),
-                          subtitle: Text(formatBytes(row['bytes'] as num?)),
-                        ),
-                    ]),
-                  );
-                },
-              ),
             ],
           );
         },

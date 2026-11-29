@@ -9,6 +9,7 @@ import '../../data/models/media_record.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
+import 'compare_page.dart';
 
 class AnalysisPage extends StatefulWidget {
   const AnalysisPage({super.key});
@@ -20,6 +21,68 @@ class _AnalysisPageState extends State<AnalysisPage> {
   final a = Get.find<LocalAnalysisService>();
   final c = Get.find<LibraryController>();
   bool exact = false;
+  late final queries = AnalysisQueries(a.repository.db);
+  Future<Map<String, Object?>>? _summary;
+  int _summaryRevision = -1;
+
+  Future<Map<String, Object?>> _summaryForRevision(int revision) {
+    if (_summary == null || _summaryRevision != revision) {
+      _summaryRevision = revision;
+      _summary = queries.summary(blurThreshold: a.blurThreshold.value);
+    }
+    return _summary!;
+  }
+
+  Widget _resultList(Map<String, Object?> summary) {
+    int count(String key) => (summary[key] as num? ?? 0).toInt();
+    final analyzed = count('analyzed');
+    final total = count('total');
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CleanSectionTitle('analysisResults'.tr),
+        CleanPanel(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${'analyzedItems'.tr} $analyzed / $total',
+              style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            CleanProgress(value: total == 0 ? 0.0 : analyzed / total),
+            if (analyzed < total) ...[
+              const SizedBox(height: 8),
+              Text('analysisPartialNotice'.tr, style: theme.textTheme.bodySmall),
+            ],
+          ],
+        )),
+        const SizedBox(height: 8),
+        for (final kind in [
+          'duplicate', 'similar', 'blurry', 'screenshots',
+          'largeVideos', 'videos', 'unreviewed',
+        ])
+          Card(
+            child: ListTile(
+              leading: CleanIcon(switch (kind) {
+                'duplicate' => Icons.copy_outlined,
+                'similar' => Icons.collections_outlined,
+                'blurry' => Icons.blur_on,
+                'screenshots' => Icons.screenshot_monitor,
+                'largeVideos' || 'videos' => Icons.videocam_outlined,
+                _ => Icons.photo_library_outlined,
+              }),
+              title: Text(kind.tr),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text('${count(kind)} ${(['duplicate', 'similar'].contains(kind) ? 'analysisGroups' : 'analysisItems').tr}',
+                  style: theme.textTheme.bodyMedium),
+                const Icon(Icons.chevron_right),
+              ]),
+              onTap: () => Get.to(() => AnalysisResultsPage(kind: kind)),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('analysis'.tr)),
@@ -27,6 +90,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
       if (!c.ready.value || !c.permission.value.hasAccess) {
         return Center(child: Text('permission'.tr));
       }
+      final revision = c.revision.value;
+      final analyzing = a.running.value;
       return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -44,12 +109,18 @@ class _AnalysisPageState extends State<AnalysisPage> {
           Obx(
             () => Column(
               children: [
-                Text(a.phase.value.tr),
-                LinearProgressIndicator(value: a.progress.value),
-                if (a.stopping.value) Text('analysisStopping'.tr),
-                Text(
-                  '${a.processed.value}/${a.total.value} · ${'skipped'.tr}: ${a.skipped.value}',
-                ),
+                if (a.running.value) ...[
+                  Text(a.phase.value.tr),
+                  LinearProgressIndicator(
+                    value: a.publishingPartial.value ? null : a.progress.value,
+                  ),
+                  if (a.stopping.value && !a.publishingPartial.value)
+                    Text('analysisStopping'.tr),
+                  if (!a.publishingPartial.value && a.phase.value != 'analysisGroup')
+                    Text(
+                      '${a.processed.value}/${a.total.value} · ${'skipped'.tr}: ${a.skipped.value}',
+                    ),
+                ],
                 if (a.message.value.isNotEmpty) Text(a.message.value.tr),
                 SwitchListTile(
                   title: Text('exactScan'.tr),
@@ -60,10 +131,11 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       : (v) => setState(() => exact = v),
                 ),
                 FilledButton.icon(
-                  onPressed: a.stopping.value
+                  onPressed: a.stopping.value ||
+                          (a.running.value && a.phase.value == 'analysisGroup')
                       ? null
                       : a.running.value
-                      ? a.cancel
+                      ? a.stopAndPublish
                       : () async {
                           await a.run(exact: exact);
                           Get.find<LibraryController>().revision.value++;
@@ -73,78 +145,87 @@ class _AnalysisPageState extends State<AnalysisPage> {
                     a.running.value ? Icons.pause : Icons.auto_awesome,
                   ),
                   label: Text(
-                    (a.running.value ? 'pauseAnalysis' : 'startAnalysis').tr,
+                    (a.publishingPartial.value
+                        ? 'analysisPartialGrouping'
+                        : a.running.value && a.phase.value == 'analysisGroup'
+                        ? 'analysisGroup'
+                        : a.running.value
+                        ? 'pauseAnalysis'
+                        : (a.message.value == 'analysisPartialDone' ||
+                           a.message.value == 'analysisPaused')
+                        ? 'resumeAnalysis'
+                        : 'startAnalysis').tr,
                   ),
                 ),
-                Text('${'similarDistance'.tr}: ${a.distance.value}'),
-                Slider(
-                  value: a.distance.value.toDouble(),
-                  min: 0,
-                  max: 7,
-                  divisions: 7,
-                  onChanged: a.running.value
-                      ? null
-                      : (v) => a.distance.value = v.round(),
-                  onChangeEnd: (v) async {
-                    await a.repository.setSetting(
-                      'similarDistance',
-                      v.round().toString(),
-                    );
-                    await a.regroup();
-                    c.revision.value++;
-                    if (mounted) setState(() {});
-                  },
-                ),
-                Text('${'blurThreshold'.tr}: ${a.blurThreshold.value.round()}'),
-                Slider(
-                  value: a.blurThreshold.value,
-                  min: 10,
-                  max: 250,
-                  divisions: 24,
-                  onChanged: a.running.value
-                      ? null
-                      : (v) => a.blurThreshold.value = v,
-                  onChangeEnd: (v) =>
-                      a.repository.setSetting('blurThreshold', v.toString()),
-                ),
-                TextButton(
-                  onPressed: a.running.value
-                      ? null
-                      : () async {
-                          await a.clearCache();
-                          c.revision.value++;
-                          if (mounted) setState(() {});
-                        },
-                  child: Text('cache'.tr),
+                ExpansionTile(
+                  title: Text('settings'.tr),
+                  children: [
+                    Text('${'similarDistance'.tr}: ${a.distance.value}'),
+                    Slider(
+                      value: a.distance.value.toDouble(),
+                      min: 0,
+                      max: 7,
+                      divisions: 7,
+                      onChanged: a.running.value
+                          ? null
+                          : (v) => a.distance.value = v.round(),
+                      onChangeEnd: (v) async {
+                        await a.repository.setSetting(
+                          'similarDistance',
+                          v.round().toString(),
+                        );
+                        await a.regroup();
+                        c.revision.value++;
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                    Text('${'blurThreshold'.tr}: ${a.blurThreshold.value.round()}'),
+                    Slider(
+                      value: a.blurThreshold.value,
+                      min: 10,
+                      max: 250,
+                      divisions: 24,
+                      onChanged: a.running.value
+                          ? null
+                          : (v) => a.blurThreshold.value = v,
+                      onChangeEnd: (v) async {
+                        await a.repository.setSetting('blurThreshold', v.toString());
+                        c.revision.value++;
+                      },
+                    ),
+                    TextButton(
+                      onPressed: a.running.value
+                          ? null
+                          : () async {
+                              await a.clearCache();
+                              c.revision.value++;
+                              if (mounted) setState(() {});
+                            },
+                      child: Text('cache'.tr),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          for (final kind in [
-            'duplicate',
-            'similar',
-            'blurry',
-            'screenshots',
-            'largeVideos',
-            'videos',
-            'unreviewed',
-          ])
-            Card(
-              child: ListTile(
-                leading: CleanIcon(switch (kind) {
-                  'duplicate' => Icons.copy_outlined,
-                  'similar' => Icons.collections_outlined,
-                  'blurry' => Icons.blur_on,
-                  'screenshots' => Icons.screenshot_monitor,
-                  'largeVideos' || 'videos' => Icons.videocam_outlined,
-                  _ => Icons.photo_library_outlined,
-                }),
-                title: Text(kind.tr),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: a.running.value ? null : () {
-                  Get.to(() => AnalysisResultsPage(kind: kind));
-                },
-              ),
+          if (!analyzing)
+            FutureBuilder<Map<String, Object?>>(
+              future: _summaryForRevision(revision),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const LinearProgressIndicator();
+                }
+                if (snapshot.hasError || !snapshot.hasData) {
+                  return CleanEmptyState(
+                    icon: Icons.error_outline, title: 'loadError'.tr,
+                    action: TextButton(
+                      onPressed: () => setState(() => _summary = null),
+                      child: Text('retry'.tr),
+                    ),
+                  );
+                }
+                return _resultList(snapshot.data!);
+              },
             ),
         ],
       ),
@@ -221,6 +302,20 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
     }
   }
 
+  Future<void> compare() async {
+    if (saving || fetching || rows.length < 2 || widget.group == null) return;
+    final revision = c.revision.value;
+    final chosen = await Get.to<String>(() => ComparePage(
+      items: rows.map(MediaRecord.new).toList(),
+      recommended: rows.first['recommended'] as String?,
+      revision: revision,
+    ));
+    if (!mounted || chosen == null || revision != c.revision.value) return;
+    if (rows.any((row) => row['id'] == chosen)) {
+      setState(() => selected.add(chosen));
+    }
+  }
+
   Future<void> addCandidates() async {
     if (saving || !c.ready.value || !c.permission.value.hasAccess || a.running.value) return;
     setState(() => saving = true);
@@ -277,6 +372,12 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
           if (!grouped)
             Wrap(
               children: [
+                if (widget.group != null)
+                  OutlinedButton.icon(
+                    onPressed: saving || fetching || rows.length < 2 ? null : compare,
+                    icon: const Icon(Icons.compare_outlined),
+                    label: Text('comparePhotos'.tr),
+                  ),
                 TextButton(
                   onPressed: saving
                       ? null
@@ -286,7 +387,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                                 .where(
                                   (r) =>
                                       r['id'] != r['recommended'] &&
-                                      r['state'] == 'unreviewed',
+                                      r['state'] == 'unreviewed' && r['favorite'] != 1,
                                 )
                                 .map((r) => r['id'] as String),
                           ),

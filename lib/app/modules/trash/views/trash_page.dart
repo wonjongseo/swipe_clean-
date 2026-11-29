@@ -3,6 +3,7 @@ import '../../../widgets/clean_ui.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../data/models/media_record.dart';
+import '../../../data/models/media_order.dart';
 import '../../home/controllers/library_controller.dart';
 import '../../swipe/views/preview_page.dart';
 import '../../../widgets/media_thumbnail.dart';
@@ -15,7 +16,14 @@ class TrashPage extends StatefulWidget {
 
 class _TrashPageState extends State<TrashPage> {
   final c = Get.find<LibraryController>();
-  final selected = <String>{};
+  static const batchLimit = 500;
+  final selected = <String, MediaRecord>{};
+  final sizeAttempts = <String>{};
+  int? type;
+  int total = 0;
+  MediaOrder order = MediaOrder.newest;
+  bool working = false;
+  bool failed = false;
   List<MediaRecord> items = [];
   bool loading = true;
   bool more = true;
@@ -25,7 +33,7 @@ class _TrashPageState extends State<TrashPage> {
   @override
   void initState() {
     super.initState();
-    worker = ever(c.revision, (_) => load());
+    worker = ever(c.revision, (_) { if (!working) load(); });
     load();
   }
 
@@ -35,25 +43,58 @@ class _TrashPageState extends State<TrashPage> {
     super.dispose();
   }
 
-  Future<void> load({bool append = false}) async {
-    if (append && fetching) return;
+  Future<void> load({bool append = false, bool preserveSelection = false}) async {
+    if (append && (fetching || working)) return;
     final generation = ++_loadGeneration;
-    if (mounted) setState(() => fetching = true);
+    final oldSelection = preserveSelection ? Map<String, MediaRecord>.of(selected) : <String, MediaRecord>{};
+    if (!mounted) return;
+    setState(() {
+      fetching = true;
+      failed = false;
+      if (!append) {
+        selected.clear();
+        if (!preserveSelection) sizeAttempts.clear();
+        items = [];
+        total = 0;
+        loading = true;
+      }
+    });
     try {
-    final rows = await c.records(
-      state: 'pendingDeletion',
-      offset: append ? items.length : 0,
-    );
-    if (mounted && generation == _loadGeneration) {
-      setState(() {
-        items = append ? [...items, ...rows] : rows;
-        more = rows.length == 60;
-        loading = false;
-        selected.removeWhere((id) => !items.any((a) => a.id == id));
-      });
-    }
+      final rows = await c.records(
+        state: 'pendingDeletion',
+        offset: append ? items.length : 0,
+        type: type,
+        order: order,
+      );
+      final count = await c.recordCount(state: 'pendingDeletion', type: type);
+      // 용량만 갱신한 경우 선택 ID의 현재 상태와 수정 버전을 대조한다.
+      final refreshed = <String, MediaRecord>{};
+      if (oldSelection.isNotEmpty) {
+        final fresh = await c.repository.db.query(
+          'media_assets',
+          where: "visible=1 AND state='pendingDeletion' AND id IN (${List.filled(oldSelection.length, '?').join(',')})",
+          whereArgs: oldSelection.keys.toList(),
+        );
+        for (final row in fresh) {
+          final item = MediaRecord(row);
+          final previous = oldSelection[item.id]!;
+          if (item.data['modified'] == previous.data['modified'] && item.favorite == previous.favorite) {
+            refreshed[item.id] = item;
+          }
+        }
+      }
+      if (mounted && generation == _loadGeneration) {
+        setState(() {
+          items = append ? [...items, ...rows] : rows;
+          total = count;
+          more = items.length < total;
+          loading = false;
+          if (preserveSelection) selected.addAll(refreshed);
+        });
+      }
     } catch (_) {
       if (mounted && generation == _loadGeneration) {
+        setState(() => failed = true);
         Get.snackbar('SwipeClean', 'loadError'.tr);
       }
     } finally {
@@ -66,46 +107,117 @@ class _TrashPageState extends State<TrashPage> {
     }
   }
 
-  Future<void> remove() async {
-    final ids = selected.toList();
-    for (final item in items.where((item) => ids.contains(item.id))) {
-      try {
-        await c.decide(item, ReviewState.unreviewed);
-      } catch (_) {
-        Get.snackbar('SwipeClean', 'error'.tr);
-        break;
+  Future<void> selectBatch() async {
+    if (working || fetching || c.busy.value || c.deleting.value) return;
+    setState(() => working = true);
+    final revision = c.revision.value;
+    try {
+      final rows = await c.records(
+        state: 'pendingDeletion', type: type, order: order, limit: batchLimit,
+      );
+      if (!mounted) return;
+      if (revision != c.revision.value || !c.ready.value) {
+        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+        return;
+      }
+      setState(() {
+        selected.clear();
+        for (final item in rows) { selected[item.id] = item; }
+      });
+    } catch (_) {
+      Get.snackbar('SwipeClean', 'error'.tr);
+    } finally {
+      if (mounted) {
+        setState(() => working = false);
+        if (revision != c.revision.value) await load();
       }
     }
-    selected.clear();
-    if (mounted) setState(() {});
+  }
+
+  Future<void> measureSelected() async {
+    if (working || fetching || c.busy.value || c.deleting.value) return;
+    final unknownItems = selected.values.where((a) => a.bytes == null).toList();
+    if (unknownItems.every((a) => sizeAttempts.contains(a.id))) sizeAttempts.clear();
+    final unknown = unknownItems.where((a) => !sizeAttempts.contains(a.id)).take(10).toList();
+    if (unknown.isEmpty) return;
+    setState(() => working = true);
+    try {
+      // 사용자가 요청한 소량의 로컬 용량만 순차 계산한다.
+      for (final item in unknown) {
+        if (!mounted || !c.ready.value || !c.permission.value.hasAccess || c.busy.value) break;
+        sizeAttempts.add(item.id);
+        await c.measureSize(item);
+      }
+      if (mounted) Get.snackbar('SwipeClean', 'sizeCalculated'.tr);
+    } catch (_) {
+      Get.snackbar('SwipeClean', 'error'.tr);
+    } finally {
+      if (mounted) {
+        setState(() => working = false);
+        await load(preserveSelection: true);
+      }
+    }
+  }
+
+  Future<void> remove() async {
+    if (working || fetching || selected.isEmpty) return;
+    setState(() => working = true);
+    final candidates = selected.values.toList();
+    try {
+      final count = await c.updateManaged(candidates, state: ReviewState.unreviewed);
+      if (count != candidates.length) Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+    } catch (_) {
+      Get.snackbar('SwipeClean', 'error'.tr);
+    } finally {
+      if (mounted) {
+        setState(() => working = false);
+        await load();
+      }
+    }
   }
 
   Future<void> delete() async {
-    final candidates = items.where((item) => selected.contains(item.id)).toList();
+    if (working || fetching || c.busy.value || c.deleting.value) return;
+    final candidates = selected.values.toList();
     if (candidates.isEmpty) return;
-    final approved = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text('${'delete'.tr} (${candidates.length})'),
-        content: Text('warning'.tr),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: Text('cancel'.tr),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Get.back(result: true),
-            child: Text('confirm'.tr),
-          ),
-        ],
-      ),
-    );
-    if (approved != true) return;
+    setState(() => working = true);
+    final revision = c.revision.value;
+    var requested = false;
     try {
+      final approved = await Get.dialog<bool>(
+        AlertDialog(
+          title: Text('${'delete'.tr} (${candidates.length})'),
+          content: Text([
+            formatBytes(candidates.fold<int>(0, (sum, a) => sum + (a.bytes ?? 0))),
+            if (candidates.any((a) => a.bytes == null))
+              "${'unknown'.tr}: ${candidates.where((a) => a.bytes == null).length}",
+            if (candidates.any((a) => a.favorite)) 'favoriteDeleteWarning'.tr,
+            'warning'.tr,
+          ].join('\n\n')),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(result: false),
+              child: Text('cancel'.tr),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: () => Get.back(result: true),
+              child: Text('confirm'.tr),
+            ),
+          ],
+        ),
+      );
+      if (approved != true || !mounted) return;
+      if (revision != c.revision.value) {
+        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+        return;
+      }
+      requested = true;
       final count = await c.deleteSelected(candidates, confirmed: approved == true);
+      if (!mounted) return;
       await Get.to(
         () => Scaffold(
           appBar: AppBar(title: Text('result'.tr)),
@@ -131,6 +243,11 @@ class _TrashPageState extends State<TrashPage> {
       );
     } catch (_) {
       Get.snackbar('SwipeClean', 'error'.tr);
+    } finally {
+      if (mounted) {
+        setState(() => working = false);
+        if (requested || revision != c.revision.value) await load();
+      }
     }
   }
 
@@ -143,7 +260,8 @@ class _TrashPageState extends State<TrashPage> {
     final colors = theme.colorScheme;
     final deleting = c.deleting.value;
     final syncing = c.busy.value;
-    final chosen = items.where((a) => selected.contains(a.id)).toList();
+    final disabled = deleting || syncing || working || fetching || failed;
+    final chosen = selected.values.toList();
     final bytes = chosen.fold<int>(0, (v, a) => v + (a.bytes ?? 0));
     final unknown = chosen.where((a) => a.bytes == null).length;
     final sizeText = [formatBytes(bytes), if (unknown > 0) '${'unknown'.tr}: $unknown'].join(' · ');
@@ -158,11 +276,37 @@ class _TrashPageState extends State<TrashPage> {
                 const CleanIcon(Icons.delete_outline_rounded, danger: true, size: 48),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${'selected'.tr} ${selected.length} / ${items.length}', style: theme.textTheme.titleLarge),
+                  Text('${'selected'.tr} ${selected.length} / $total', style: theme.textTheme.titleLarge),
                   Text(sizeText,
                     style: theme.textTheme.bodySmall),
                 ])),
               ]),
+              Row(children: [
+                Expanded(child: DropdownButton<int>(
+                  isExpanded: true, value: type ?? 0,
+                  onChanged: disabled ? null : (v) {
+                    setState(() => type = v == 0 ? null : v);
+                    load();
+                  },
+                  items: [
+                    DropdownMenuItem(value: 0, child: Text('all'.tr)),
+                    DropdownMenuItem(value: 1, child: Text('photos'.tr)),
+                    DropdownMenuItem(value: 2, child: Text('videos'.tr)),
+                  ],
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: DropdownButton<MediaOrder>(
+                  isExpanded: true, value: order,
+                  onChanged: disabled ? null : (v) {
+                    if (v == null) return;
+                    setState(() => order = v);
+                    load();
+                  },
+                  items: [for (final v in MediaOrder.values)
+                    DropdownMenuItem(value: v, child: Text(v.label.tr))],
+                )),
+              ]),
+              Text('${'loaded'.tr} ${items.length} / $total · ${'batchLimit'.tr}'),
               const SizedBox(height: 8),
               Text('bytesNotice'.tr, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
               const SizedBox(height: 8),
@@ -171,16 +315,22 @@ class _TrashPageState extends State<TrashPage> {
                 runSpacing: 0,
                 children: [
                   TextButton.icon(
-                    onPressed: deleting || items.isEmpty ? null : () => setState(() => selected.addAll(items.map((a) => a.id))),
+                    onPressed: disabled || total == 0 ? null : selectBatch,
                     icon: const Icon(Icons.select_all, size: 18),
-                    label: Text('selectAll'.tr),
+                    label: Text('${'selectBatch'.tr} (${total.clamp(0, batchLimit)})'),
                   ),
                   TextButton(
-                    onPressed: deleting || selected.isEmpty ? null : () => setState(selected.clear),
+                    onPressed: disabled || selected.isEmpty ? null : () => setState(selected.clear),
                     child: Text('clear'.tr),
                   ),
+                  if (unknown > 0)
+                    TextButton.icon(
+                      onPressed: disabled ? null : measureSelected,
+                      icon: const Icon(Icons.data_usage_outlined, size: 18),
+                      label: Text('selectedSize'.tr),
+                    ),
                   TextButton.icon(
-                    onPressed: selected.isEmpty || deleting ? null : remove,
+                    onPressed: selected.isEmpty || disabled ? null : remove,
                     icon: const Icon(Icons.restore, size: 18),
                     label: Text('remove'.tr),
                   ),
@@ -189,9 +339,12 @@ class _TrashPageState extends State<TrashPage> {
             ]),
           ),
         ),
+        if (working || fetching) const LinearProgressIndicator(),
         Expanded(
           child: loading
               ? const Center(child: CircularProgressIndicator())
+              : failed
+              ? CleanEmptyState(icon: Icons.error_outline, title: 'loadError'.tr, action: FilledButton(onPressed: () => load(), child: Text('retry'.tr)))
               : items.isEmpty
               ? CleanEmptyState(icon: Icons.delete_outline, title: 'empty'.tr, subtitle: 'trashEmptySubtitle'.tr)
               : GridView.builder(
@@ -204,7 +357,7 @@ class _TrashPageState extends State<TrashPage> {
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final a = items[index];
-                    final marked = selected.contains(a.id);
+                    final marked = selected.containsKey(a.id);
                     return Semantics(
                       selected: marked,
                       button: true,
@@ -213,8 +366,16 @@ class _TrashPageState extends State<TrashPage> {
                         borderRadius: BorderRadius.circular(15),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
-                          onTap: deleting ? null : () => setState(() =>
-                            marked ? selected.remove(a.id) : selected.add(a.id)),
+                          onTap: disabled ? null : () {
+                            if (!marked && selected.length >= batchLimit) {
+                              Get.snackbar('SwipeClean', 'batchLimit'.tr);
+                              return;
+                            }
+                            setState(() {
+                              if (marked) { selected.remove(a.id); }
+                              else { selected[a.id] = a; }
+                            });
+                          },
                           onLongPress: () => Get.to(() => PreviewPage(a.id)),
                           child: Stack(fit: StackFit.expand, children: [
                             MediaThumbnail(a.id),
@@ -249,6 +410,8 @@ class _TrashPageState extends State<TrashPage> {
                                 onPressed: () => Get.to(() => PreviewPage(a.id)),
                               ),
                             ),
+                            if (a.favorite)
+                              const Positioned(top: 8, left: 8, child: Icon(Icons.star_rounded, color: Colors.amber)),
                             if (a.type == 2)
                               const Positioned(bottom: 12, left: 10,
                                 child: Icon(Icons.videocam_rounded, color: Colors.white, shadows: [Shadow(color: Colors.black, blurRadius: 5)])),
@@ -259,8 +422,8 @@ class _TrashPageState extends State<TrashPage> {
                   },
                 ),
         ),
-        if (more && !loading)
-          TextButton(onPressed: fetching ? null : () => load(append: true), child: Text('more'.tr)),
+        if (more && !loading && !failed)
+          TextButton(onPressed: disabled ? null : () => load(append: true), child: Text('more'.tr)),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           child: SizedBox(
@@ -268,7 +431,7 @@ class _TrashPageState extends State<TrashPage> {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: colors.error, foregroundColor: colors.onError,
                 minimumSize: const Size(0, 54)),
-              onPressed: selected.isEmpty || deleting || syncing || !c.ready.value ? null : delete,
+              onPressed: selected.isEmpty || disabled || !c.ready.value ? null : delete,
               icon: deleting
                   ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: colors.onError))
                   : const Icon(Icons.delete_outline_rounded),

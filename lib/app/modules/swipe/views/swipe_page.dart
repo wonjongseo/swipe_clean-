@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../data/models/media_record.dart';
 import '../../../data/models/media_scope.dart';
+import '../../../data/models/media_order.dart';
 import '../../home/controllers/library_controller.dart';
 import '../../../widgets/media_thumbnail.dart';
 import 'preview_page.dart';
@@ -27,6 +28,7 @@ class _SwipePageState extends State<SwipePage> {
   bool loading = true;
   bool saving = false;
   bool _gestureActive = false;
+  MediaOrder order = MediaOrder.newest;
   int total = 0;
   int remaining = 0;
   bool measuring = false;
@@ -67,6 +69,7 @@ class _SwipePageState extends State<SwipePage> {
         state: 'unreviewed',
         type: widget.type,
         albumId: widget.albumId,
+        order: order,
       );
       final stats = await c.statsForType(
         widget.type, month: widget.month, albumId: widget.albumId,
@@ -74,7 +77,7 @@ class _SwipePageState extends State<SwipePage> {
       if (!mounted) return;
       setState(() {
         items = result;
-        total = (stats['total'] as num).toInt();
+        total = ((stats['reviewTotal'] ?? stats['total']) as num).toInt();
         remaining = (stats['remaining'] as num).toInt();
         needsReload = c.revision.value != revision;
       });
@@ -168,6 +171,23 @@ class _SwipePageState extends State<SwipePage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(widget.title ?? widget.month ?? 'all'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: [
+        PopupMenuButton<MediaOrder>(
+          tooltip: 'sortOrder'.tr,
+          icon: const Icon(Icons.sort_rounded),
+          enabled: _canReview && !_gestureActive && !measuring,
+          initialValue: order,
+          onSelected: (value) {
+            if (value == order || !_canReview || _gestureActive) return;
+            setState(() => order = value);
+            unawaited(reload());
+          },
+          itemBuilder: (_) => [
+            for (final value in MediaOrder.values)
+              PopupMenuItem(value: value, child: Text(value.label.tr)),
+          ],
+        ),
+      ],
     ),
     body: SafeArea(
       child: loading

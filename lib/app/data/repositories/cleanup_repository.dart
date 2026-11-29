@@ -49,6 +49,45 @@ class CleanupRepository {
     });
   }
 
+  /// 선택 시점과 상태/수정 버전이 같은 항목만 변경하고 undo 기록을 남긴다.
+  Future<int> updateManaged(
+    List<MediaRecord> items, {
+    ReviewState? state,
+    bool? favorite,
+  }) async {
+    if (state == ReviewState.deleted) return 0;
+    return db.transaction((txn) async {
+      var count = 0;
+      for (final item in items) {
+        final rows = await txn.query(
+          'media_assets',
+          where: "id=? AND visible=1 AND state!='deleted' AND modified=? AND state=? AND favorite=?",
+          whereArgs: [item.id, item.data['modified'], item.state.name, item.favorite ? 1 : 0],
+        );
+        if (rows.isEmpty) continue;
+        final nextState = state?.name ?? item.state.name;
+        final nextFavorite = favorite == null ? (item.favorite ? 1 : 0) : (favorite ? 1 : 0);
+        if (nextState == item.state.name && nextFavorite == (item.favorite ? 1 : 0)) continue;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await txn.insert('cleanup_actions', {
+          'asset_id': item.id,
+          'previous_state': item.state.name,
+          'previous_favorite': item.favorite ? 1 : 0,
+          'created': now,
+        });
+        if (nextState != item.state.name) {
+          await txn.insert('review_events', {
+            'asset_id': item.id, 'state': nextState, 'created': now,
+          });
+        }
+        await txn.update('media_assets', {'state': nextState, 'favorite': nextFavorite},
+          where: 'id=?', whereArgs: [item.id]);
+        count++;
+      }
+      return count;
+    });
+  }
+
   Future<String?> undo({MediaScope scope = const MediaScope()}) =>
       db.transaction((txn) async {
     final args = <Object?>['deleted'];

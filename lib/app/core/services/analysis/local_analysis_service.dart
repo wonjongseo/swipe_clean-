@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -34,6 +35,9 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
   LocalAnalysisService(this.repository);
   final CleanupRepository repository;
   final running = false.obs, stopping = false.obs;
+  final publishingPartial = false.obs;
+  bool _scanActive = false;
+  bool _publishPartial = false;
   final progress = 0.0.obs, processed = 0.obs, skipped = 0.obs, total = 0.obs;
   final phase = 'analysisThumbnail'.obs, message = ''.obs;
   final distance = 4.obs;
@@ -63,8 +67,18 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void cancel() {
+  /// 사용자 요청은 스캔만 중단하고, 저장된 결과로 그룹을 생성한다.
+  void stopAndPublish() {
+    if (!running.value || stopping.value) return;
+    _cancelWork(publishPartial: _scanActive);
+  }
+
+  // 백그라운드/종료 시에는 결과 생성도 즉시 중단한다.
+  void cancel() => _cancelWork(publishPartial: false);
+
+  void _cancelWork({required bool publishPartial}) {
     if (!running.value) return;
+    _publishPartial = publishPartial && _scanActive;
     _cancel = true;
     stopping.value = true;
     _worker?.kill(priority: Isolate.immediate);
@@ -145,6 +159,9 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
 
   void _begin() {
     _cancel = false;
+    _scanActive = false;
+    _publishPartial = false;
+    publishingPartial.value = false;
     _token = DateTime.now().microsecondsSinceEpoch;
     running.value = true;
     stopping.value = false;
@@ -156,18 +173,28 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
 
   void _finish() {
     if (_cancel) message.value = 'analysisPaused';
+    _scanActive = false;
+    _publishPartial = false;
+    publishingPartial.value = false;
     running.value = false;
     stopping.value = false;
+  }
+
+  /// 실제 권한 확인을 분리해 가상 라이브러리의 중단 흐름도 테스트한다.
+  @visibleForTesting
+  Future<bool> hasAnalysisAccess() async {
+    final permission = await PhotoManager.getPermissionState(
+      requestOption: const PermissionRequestOption(),
+    );
+    return permission.hasAccess;
   }
 
   Future<void> run({bool exact = false}) async {
     if (running.value) return;
     _begin();
+    _scanActive = true;
     try {
-      final permission = await PhotoManager.getPermissionState(
-        requestOption: const PermissionRequestOption(),
-      );
-      if (!permission.hasAccess) throw StateError('permission');
+      if (!await hasAnalysisAccess()) throw StateError('permission');
       final count = Sqflite.firstIntValue(await repository.db.rawQuery(
         'SELECT COUNT(*) FROM media_assets WHERE visible=1',
       )) ?? 0;
@@ -200,8 +227,19 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
         }
       }
       if (exact && !_cancel) await exactDuplicates();
-      if (!_cancel) await _regroup();
-      if (!_cancel) message.value = 'analysisDone';
+      _scanActive = false;
+      if (_cancel && _publishPartial) {
+        // 진행 중이던 썸네일/원본 작업은 종료됐다. 저장된 캐시만 그룹화한다.
+        // 별도의 토큰이나 원본 파일 요청 없이 DB와 Isolate만 사용한다.
+        _publishPartial = false;
+        _cancel = false;
+        publishingPartial.value = true;
+        await _regroup(partial: true);
+        if (!_cancel) message.value = 'analysisPartialDone';
+      } else if (!_cancel) {
+        await _regroup();
+        if (!_cancel) message.value = 'analysisDone';
+      }
     } catch (_) {
       if (!_cancel) message.value = 'error';
     } finally {
@@ -337,8 +375,8 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _regroup() async {
-    _startPhase('analysisGroup', 1);
+  Future<void> _regroup({bool partial = false}) async {
+    _startPhase(partial ? 'analysisPartialGrouping' : 'analysisGroup', 1);
     final rows = await repository.db.rawQuery(
       'SELECT a.*,m.width,m.height,m.created FROM analysis_features a JOIN media_assets m ON a.id=m.id AND a.modified=m.modified WHERE m.visible=1 ORDER BY m.created,m.id',
     );

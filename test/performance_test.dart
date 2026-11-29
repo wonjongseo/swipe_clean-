@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:swipe_clean/app/core/services/media/media_service.dart';
 import 'package:swipe_clean/app/data/database/app_database.dart';
 import 'package:swipe_clean/app/data/models/media_record.dart';
+import 'package:swipe_clean/app/data/models/media_order.dart';
 import 'package:swipe_clean/app/data/repositories/cleanup_repository.dart';
 import 'package:swipe_clean/app/modules/home/controllers/library_controller.dart';
 import 'package:swipe_clean/app/modules/swipe/views/swipe_page.dart';
@@ -47,6 +48,9 @@ class SwipeTestController extends LibraryController {
     int? type,
     int offset = 0,
     String? albumId,
+    bool favoritesOnly = false,
+    MediaOrder order = MediaOrder.newest,
+    int limit = 60,
   }) async {
     reads++;
     return List.generate(

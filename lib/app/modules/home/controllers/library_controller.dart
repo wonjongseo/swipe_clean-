@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../data/models/media_record.dart';
 import '../../../data/models/media_scope.dart';
+import '../../../data/models/media_order.dart';
 import '../../../data/repositories/cleanup_repository.dart';
 import '../../../core/services/media/media_service.dart';
 
@@ -228,9 +229,14 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         await Future<void>.delayed(Duration.zero);
       }
       await repository.db.transaction((txn) async {
-        await txn.delete('album_members', where: 'album_id=?', whereArgs: [album.id]);
+        // 이번 앱 정리에서 실제 삭제한 항목의 마지막 앨범 범위는 진행률용으로 보존한다.
+        await txn.delete(
+          'album_members',
+          where: "album_id=? AND asset_id NOT IN (SELECT id FROM media_assets WHERE $_completed)",
+          whereArgs: [album.id],
+        );
         await txn.rawInsert(
-          'INSERT INTO album_members(album_id,asset_id) SELECT ?,asset_id FROM album_scan',
+          'INSERT OR IGNORE INTO album_members(album_id,asset_id) SELECT ?,asset_id FROM album_scan',
           [album.id],
         );
       });
@@ -246,6 +252,9 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     int? type,
     int offset = 0,
     String? albumId,
+    bool favoritesOnly = false,
+    MediaOrder order = MediaOrder.newest,
+    int limit = 60,
   }) async {
     final args = <Object?>[];
     final filter = MediaScope(month: month, type: type, albumId: albumId).where(args);
@@ -254,15 +263,39 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       conditions.add('state=?');
       args.add(state);
     }
+    if (favoritesOnly) conditions.add('favorite=1');
     return (await repository.db.query(
       'media_assets',
       where: conditions.join(' AND '),
       whereArgs: args,
-      orderBy: 'created DESC, id',
-      limit: 60,
+      orderBy: order.sql,
+      limit: limit.clamp(1, 500).toInt(),
       offset: offset,
     )).map(MediaRecord.new).toList();
   }
+
+  Future<int> recordCount({String? state, int? type, bool favoritesOnly = false}) async {
+    final conditions = <String>['visible=1'];
+    final args = <Object?>[];
+    if (state != null) {
+      conditions.add('state=?');
+      args.add(state);
+    }
+    if (type != null) {
+      conditions.add('type=?');
+      args.add(type);
+    }
+    if (favoritesOnly) conditions.add('favorite=1');
+    final rows = await repository.db.rawQuery(
+      'SELECT COUNT(*) total FROM media_assets WHERE ${conditions.join(' AND ')}', args,
+    );
+    return (rows.first['total'] as num).toInt();
+  }
+
+  // 실제 OS 성공 기록이 있고 현재 삭제 상태인 항목만 한 번씩 반영한다.
+  static const _completed =
+      "state='deleted' AND id IN (SELECT asset_id FROM cleanup_history)";
+  static const _reviewScope = "(visible=1 OR ($_completed))";
 
   // 동일 revision과 타입에만 집계 결과를 재사용한다.
   Future<List<Map<String, Object?>>> months({int? type}) {
@@ -278,7 +311,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
 
   Future<List<Map<String, Object?>>> _loadMonths(int? type) =>
       repository.db.rawQuery(
-        "SELECT strftime('%Y-%m',created/1000,'unixepoch','localtime') month, COUNT(*) total, SUM(state != 'unreviewed') reviewed, MAX(id) cover FROM media_assets WHERE visible=1${type == null ? '' : ' AND type=?'} GROUP BY month ORDER BY month DESC",
+        "SELECT strftime('%Y-%m',created/1000,'unixepoch','localtime') month, COUNT(*) total, SUM(state != 'unreviewed') reviewed, MAX(CASE WHEN visible=1 THEN id END) cover FROM media_assets WHERE $_reviewScope${type == null ? '' : ' AND type=?'} GROUP BY month HAVING SUM(visible=1)>0 ORDER BY month DESC",
         type == null ? [] : [type],
       );
 
@@ -287,7 +320,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       _statsRevision = revision.value;
       _stats = repository.db
           .rawQuery(
-            "SELECT COUNT(*) total, COALESCE(SUM(type=1),0) photos, COALESCE(SUM(type=2),0) videos, COALESCE(SUM(state='kept'),0) kept, COALESCE(SUM(state='unreviewed'),0) remaining, COALESCE(SUM(state='pendingDeletion'),0) pending, COALESCE(SUM(CASE WHEN state='pendingDeletion' THEN bytes ELSE 0 END),0) bytes FROM media_assets WHERE visible=1",
+            "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM($_completed),0) completed, COALESCE(SUM(visible=1 AND type=1),0) photos, COALESCE(SUM(visible=1 AND type=2),0) videos, COALESCE(SUM(visible=1 AND favorite=1),0) favorites, COALESCE(SUM(visible=1 AND state='kept'),0) kept, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining, COALESCE(SUM(visible=1 AND state='pendingDeletion'),0) pending, COALESCE(SUM(CASE WHEN visible=1 AND state='pendingDeletion' THEN bytes ELSE 0 END),0) bytes FROM media_assets WHERE $_reviewScope",
           )
           .then((rows) => rows.first);
     }
@@ -300,7 +333,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     final args = <Object?>[];
     final filter = MediaScope(type: type, month: month, albumId: albumId).where(args);
     return (await repository.db.rawQuery(
-      "SELECT COUNT(*) total, COALESCE(SUM(state='unreviewed'),0) remaining FROM media_assets WHERE visible=1 AND $filter",
+      "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining FROM media_assets WHERE $_reviewScope AND $filter",
       args,
     )).first;
   }
@@ -352,6 +385,20 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     if (!applied) throw StateError('asset changed');
     HapticFeedback.lightImpact();
     revision.value++;
+  }
+
+  /// 보존 목록 및 삭제 후보의 일괄 재분류는 DB에서만 처리한다.
+  Future<int> updateManaged(
+    List<MediaRecord> items, {
+    ReviewState? state,
+    bool? favorite,
+  }) async {
+    if (deleting.value || busy.value || !ready.value || !permission.value.hasAccess) {
+      throw StateError('media unavailable');
+    }
+    final count = await repository.updateManaged(items, state: state, favorite: favorite);
+    if (count > 0) revision.value++;
+    return count;
   }
 
   Future<void> undo({MediaScope scope = const MediaScope()}) async {

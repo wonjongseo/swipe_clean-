@@ -56,6 +56,12 @@ class _PreviewPageState extends State<PreviewPage> {
     super.dispose();
   }
 
+  String _time(Duration value) {
+    final minutes = value.inMinutes.toString().padLeft(2, '0');
+    final seconds = (value.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xff111a16),
@@ -81,26 +87,51 @@ class _PreviewPageState extends State<PreviewPage> {
                 ],
               )
             : video != null
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(child: Center(child: AspectRatio(
-                    aspectRatio: video!.value.aspectRatio,
-                    child: VideoPlayer(video!),
-                  ))),
-                  IconButton(
-                    tooltip: 'play'.tr,
-                    color: Colors.white,
-                    onPressed: () {
-                      setState(() {
-                        video!.value.isPlaying ? video!.pause() : video!.play();
-                      });
-                    },
-                    icon: Icon(
-                      video!.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                    ),
-                  ),
-                ],
+            ? ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: video!,
+                builder: (context, value, _) {
+                  final end = value.duration.inMilliseconds;
+                  final position = value.position.inMilliseconds.clamp(0, end).toDouble();
+                  return Column(
+                    children: [
+                      Expanded(child: Center(child: AspectRatio(
+                        aspectRatio: value.aspectRatio,
+                        child: VideoPlayer(video!),
+                      ))),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(children: [
+                          Slider(
+                            value: position,
+                            max: end > 0 ? end.toDouble() : 1.0,
+                            onChanged: end <= 0 ? null : (v) {
+                              video!.seekTo(Duration(milliseconds: v.round()));
+                            },
+                            semanticFormatterCallback: (v) => _time(Duration(milliseconds: v.round())),
+                          ),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            Text(_time(Duration(milliseconds: position.round())), style: const TextStyle(color: Colors.white)),
+                            Text(_time(value.duration), style: const TextStyle(color: Colors.white)),
+                          ]),
+                        ]),
+                      ),
+                      IconButton(
+                        tooltip: 'play'.tr,
+                        color: Colors.white,
+                        onPressed: () async {
+                          if (value.isPlaying) {
+                            await video!.pause();
+                          } else {
+                            if (position >= end) await video!.seekTo(Duration.zero);
+                            await video!.play();
+                          }
+                        },
+                        icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow, size: 32),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  );
+                },
               )
             : InteractiveViewer(
                 minScale: 0.5,
