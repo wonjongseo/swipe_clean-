@@ -1,3 +1,4 @@
-// AdMob.xcconfig로 복사 후 실제 iOS 앱 ID로 변경한다.
-// Debug/Release.xcconfig에서 선택적으로 읽는다.
-ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511
+// iOS Release/Profile 기본값은 Release.xcconfig에 설정되어 있다.
+// 별도 앱 ID가 필요한 경우에만 AdMob.xcconfig로 복사하여 덮어쓴다.
+// Debug/Profile의 배너 광고 단위는 Dart에서 테스트 ID로 강제한다.
+ADMOB_APP_ID=ca-app-pub-9712392194582442~2496538801

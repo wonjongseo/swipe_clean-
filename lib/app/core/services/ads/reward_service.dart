@@ -6,8 +6,40 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// UMP 동의 결과가 확정된 뒤만 배너를 요청한다.
 class BannerAdService extends GetxService {
-  static const androidId = String.fromEnvironment('ADMOB_BANNER_ANDROID');
-  static const iosId = String.fromEnvironment('ADMOB_BANNER_IOS');
+  static const defaultAndroidId = 'ca-app-pub-9712392194582442/9240222770';
+  static const androidId = String.fromEnvironment(
+    'ADMOB_BANNER_ANDROID',
+    defaultValue: defaultAndroidId,
+  );
+  static const defaultIosId = 'ca-app-pub-9712392194582442/4004740796';
+  static const iosId = String.fromEnvironment(
+    'ADMOB_BANNER_IOS',
+    defaultValue: defaultIosId,
+  );
+
+  /// 개발/프로파일 빌드는 항상 Google 테스트 광고만 사용한다.
+  /// iOS/Android 출시 빌드는 별도 Dart define이 없어도 등록된 실제 배너를 사용한다.
+  static String bannerUnitIdFor(
+    TargetPlatform platform, {
+    required bool releaseMode,
+    String iosUnit = iosId,
+    String androidUnit = androidId,
+  }) {
+    switch (platform) {
+      case TargetPlatform.iOS:
+        if (!releaseMode) {
+          return 'ca-app-pub-3940256099942544/2934735716';
+        }
+        return iosUnit.trim().isEmpty ? defaultIosId : iosUnit.trim();
+      case TargetPlatform.android:
+        if (!releaseMode) {
+          return 'ca-app-pub-3940256099942544/6300978111';
+        }
+        return androidUnit.trim().isEmpty ? defaultAndroidId : androidUnit.trim();
+      default:
+        return '';
+    }
+  }
   final revision = 0.obs;
   final privacyRequired = false.obs;
   bool canShow = false;
@@ -89,15 +121,10 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
   Worker? _worker;
   Timer? _retry;
   int _generation = 0;
-  String get _unitId {
-    final ios = defaultTargetPlatform == TargetPlatform.iOS;
-    if (!kReleaseMode) {
-      return ios
-          ? 'ca-app-pub-3940256099942544/2934735716'
-          : 'ca-app-pub-3940256099942544/6300978111';
-    }
-    return ios ? BannerAdService.iosId : BannerAdService.androidId;
-  }
+  String get _unitId => BannerAdService.bannerUnitIdFor(
+    defaultTargetPlatform,
+    releaseMode: kReleaseMode,
+  );
 
   @override
   void initState() {
@@ -105,7 +132,9 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _unitId.isEmpty ||
           ![TargetPlatform.iOS, TargetPlatform.android].contains(defaultTargetPlatform) ||
-          !Get.isRegistered<BannerAdService>()) return;
+          !Get.isRegistered<BannerAdService>()) {
+        return;
+      }
       final service = Get.find<BannerAdService>();
       _worker = ever(service.revision, (_) => _reload());
       if (service.canShow) _reload();
@@ -133,7 +162,9 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
 
   Future<void> _load(int generation) async {
     if (!mounted || generation != _generation || _ad != null ||
-        !Get.find<BannerAdService>().canShow) return;
+        !Get.find<BannerAdService>().canShow) {
+      return;
+    }
     try {
       final ad = BannerAd(
         adUnitId: _unitId,

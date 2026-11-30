@@ -5,8 +5,10 @@
 - [ ] App Store Connect / Play Console에 3개 일회성 비소모성 후원 상품을 등록한다.
 - [ ] AdMob에 각 플랫폼 앱과 배너 광고 단위를 등록한다.
 - [ ] config/store.example.json을 config/store.local.json으로 복사해 실제 값 지정.
-- [ ] Android는 ORG_GRADLE_PROJECT_ADMOB_APP_ID에 실제 Android 광고 앱 ID 지정.
-- [ ] iOS는 ios/Flutter/AdMob.example.xcconfig를 AdMob.xcconfig로 복사해 실제 iOS 앱 ID 지정.
+- [x] Android 실제 앱 ID와 배너 ID를 Gradle Release 및 Dart 기본값에 연결.
+- [ ] 별도 Android 앱 ID가 필요한 경우에만 ORG_GRADLE_PROJECT_ADMOB_APP_ID로 덮어쓰고, 출시 실기기에서 광고 등록 및 게재 상태를 확인한다.
+- [x] iOS 실제 앱 ID와 배너 ID를 Release.xcconfig 및 Dart 기본값에 연결.
+- [ ] 별도 iOS 앱 ID가 필요한 경우에만 AdMob.xcconfig로 덮어쓰고, Release 실기기에서 등록 상태와 광고 요청 성공을 확인한다. 테스트는 테스트 광고/테스트 기기로 진행한다.
 - [ ] Android key.properties.example을 key.properties로 복사해 실제 업로드 키로 서명 설정.
 - [ ] iOS Xcode에서 Team, Signing, capability 및 배포 서명을 설정한다.
 - [ ] python3 tool/check_release.py 실행 후 실제 계정의 상품/광고 등록 상태를 다시 확인한다.

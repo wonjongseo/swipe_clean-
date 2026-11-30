@@ -135,3 +135,15 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 중복/유사 결과의 그룹 상세가 같은 GetX 화면 유형으로 인해 생략될 수 있는 경로를 Flutter Navigator의 독립 라우트로 변경했다.
 - 분석 완료 및 모든 결과를 탐색하고 사진 터치 미리보기, 별도 후보 선택, 60개 단위 추가 조회, 오류 재시도를 제공한다.
 - 합성 DB 및 패치 적용 검증을 완료했다. Flutter SDK와 Xcode가 없는 환경이므로 Flutter 분석/테스트/빌드 및 실기기 검증은 미실행이다.
+
+### iOS 배너 광고 출시 설정
+
+- iOS Release의 실제 AdMob 앱/배너 광고 ID 기본값을 연결했다. 기존 하단 배너, UMP 동의, 디버그/프로파일 테스트 광고 동작을 유지한다.
+- 선택적 로컬 광고 설정과 출시 설정 예시를 iOS ID와 일치시킨다. Android 광고 및 후원 설정은 변경하지 않는다.
+- 광고 ID 선택에 대한 단위 테스트를 추가했다. Python 패치 및 구성 정적 검증은 완료했으나 Flutter SDK/Xcode 부재로 Flutter 분석/테스트/빌드, 실기기 광고 노출은 미실행이다.
+
+### Android 배너 광고 출시 설정
+
+- Android 실제 AdMob 앱/배너 광고 ID 기본값을 Release 빌드에 연결했다. Debug/Profile 테스트 광고, iOS 설정, UMP, 기존 하단 슬롯과 서명 동작은 유지한다.
+- 출시 설정 예시 및 선택적 로컬 설정의 Android 광고 값만 갱신한다. 기존 광고 단위 선택 테스트에 Android 기본값을 추가했다.
+- Python 패치 및 구성 정적 검증은 완료했다. Flutter/Android SDK 부재로 Flutter 분석/테스트, APK/AAB 빌드 및 실기기 광고 요청 검증은 미실행이다.

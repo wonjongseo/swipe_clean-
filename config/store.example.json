@@ -1,8 +1,8 @@
 {
-  "ADMOB_APP_ID_ANDROID": "",
-  "ADMOB_APP_ID_IOS": "",
-  "ADMOB_BANNER_ANDROID": "",
-  "ADMOB_BANNER_IOS": "",
+  "ADMOB_APP_ID_ANDROID": "ca-app-pub-9712392194582442~4123627464",
+  "ADMOB_APP_ID_IOS": "ca-app-pub-9712392194582442~2496538801",
+  "ADMOB_BANNER_ANDROID": "ca-app-pub-9712392194582442/9240222770",
+  "ADMOB_BANNER_IOS": "ca-app-pub-9712392194582442/4004740796",
   "DONATION_SMALL_ID": "com.example.swipeclean.support.small",
   "DONATION_MEDIUM_ID": "com.example.swipeclean.support.medium",
   "DONATION_LARGE_ID": "com.example.swipeclean.support.large"

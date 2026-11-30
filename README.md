@@ -131,3 +131,19 @@ Android 스크린샷 검사는 파일명/경로 휴리스틱으로 완전하지 
 - 분석 완료 건수 및 각 분류를 눌러 실제 사진을 확인한다. 중복·유사 그룹 목록 → 그룹의 사진 목록 → 사진 미리보기 순서로 각각 독립 화면을 연다.
 - 사진 영역 터치는 미리보기이며 체크박스는 삭제 후보 선택 전용이다. 후보 등록과 실제 OS 삭제 확인 흐름은 유지한다. 결과는 60개씩 지연 조회한다.
 - 합성 SQLite 조회, Python 패치 재적용 및 충돌 방지를 검증했다. Flutter/Dart SDK 및 Xcode 부재로 dart format, flutter analyze/test, 네이티브 빌드 및 실기기 자동 잠금/화면 이동 검증은 미실행이다.
+
+### iOS 실제 배너 광고 연결 (2026-11-30)
+
+- 발급받은 iOS AdMob 앱 ID는 `ios/Flutter/Release.xcconfig`, 배너 단위 ID는 `BannerAdService`와 `config/store.example.json`에 연결했다. 기존 `Info.plist`의 GADApplicationIdentifier와 하단 배너 슬롯을 그대로 사용한다.
+- Debug/Profile은 항상 Google 테스트 배너를 사용한다. Release는 별도의 Dart define 없이도 등록된 iOS 광고 단위 ID를 사용하며, 다른 유닛이 필요한 경우 `ADMOB_BANNER_IOS`로 지정할 수 있다.
+- 선택적 로컬 `AdMob.xcconfig`나 `config/store.local.json`이 존재하면 이번 Python 패치는 iOS 광고 ID 항목만 갱신한다. Android 광고와 후원 ID는 유지한다.
+- macOS에서 `flutter pub get` 및 앱 재빌드 후 개발 중에는 테스트 배너를 확인한다. 실제 유닛을 검증할 때는 AdMob 테스트 기기를 설정한다. 실제 광고 노출은 광고 승인/게재 상태, 네트워크 및 UMP 동의 상태 등에 따라 달라진다.
+- Python 패치 및 구성 일치 검사, Dart 소스 구조 검사를 수행했다. Flutter/Dart SDK 및 Xcode가 없는 환경이므로 flutter analyze/test, iOS 빌드, 광고 요청/노출 실기기 검증은 미실행이다. Android 실제 광고 설정 및 기타 출시 준비는 별도로 수행한다.
+
+### Android 실제 배너 광고 연결 (2026-11-30)
+
+- Android Release의 AdMob 앱 ID는 `android/app/build.gradle.kts`의 기본값으로 설정하고, 기존 Manifest의 `admobAppId`를 활용한다. Debug/Profile은 Google 테스트 앱/배너 ID를 사용한다.
+- Android 배너 광고 단위 ID는 `BannerAdService`와 출시 설정 예시에 연결한다. Release는 별도 Dart define이나 Gradle 속성 없이 등록된 기본값을 사용한다. 다른 광고 설정이 필요한 경우에만 `ADMOB_BANNER_ANDROID`, `ORG_GRADLE_PROJECT_ADMOB_APP_ID`로 덮어쓴다.
+- 기존 iOS 실제 광고와 개발용 테스트 광고, 하단 배너 슬롯, UMP 동의 및 사용자 개인정보 선택, 앱 서명 설정을 유지한다. 선택적 로컬 설정 파일의 Android 광고 항목만 갱신한다.
+- 실제 광고 요청은 등록·게재 상태, 네트워크, 동의 여부에 따라 달라진다. 개발 및 테스트는 테스트 광고 또는 AdMob 테스트 기기를 이용한다.
+- Python 패치와 구성 정적 검사, 재적용 및 로컬 설정 보존을 검증했다. Flutter/Dart SDK와 Android 빌드 환경이 없어 dart format, flutter analyze/test, APK/AAB 빌드 및 실기기 광고 노출 검증은 미실행이다.

@@ -15,6 +15,11 @@ val hasReleaseKey = listOf("storeFile", "storePassword", "keyAlias", "keyPasswor
     !releaseKey.getProperty(it).isNullOrBlank()
 }
 
+// 실제 출시 앱 ID는 기본값으로 제공하며 별도 Gradle 속성으로 변경할 수 있다.
+val defaultReleaseAdmobAppId = "ca-app-pub-9712392194582442~4123627464"
+val releaseAdmobAppId = providers.gradleProperty("ADMOB_APP_ID").orNull
+    ?.trim()?.takeIf { it.isNotEmpty() } ?: defaultReleaseAdmobAppId
+
 android {
     namespace = "com.example.swipe_clean"
     compileSdk = flutter.compileSdkVersion
@@ -31,7 +36,8 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        manifestPlaceholders["admobAppId"] = project.findProperty("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
+        // Debug/Profile은 Google 테스트 앱 ID를 사용한다.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         applicationId = "com.example.swipe_clean"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -54,6 +60,7 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             // 실제 출시 서명이 없으면 unsigned로 남긴다. 디버그 키로 출시하지 않는다.
             if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
         }

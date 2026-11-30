@@ -35,9 +35,20 @@ if 'PRODUCT_BUNDLE_IDENTIFIER = com.example.' in ios.read_text():
     issues.append('iOS bundle identifier: 출시용 ID로 변경 필요')
 if not (ROOT / 'android/key.properties').is_file():
     issues.append('Android key.properties: 서명 설정 필요')
-admob = ROOT / 'ios/Flutter/AdMob.xcconfig'
-if not admob.is_file() or not config.get('ADMOB_APP_ID_IOS') or str(config['ADMOB_APP_ID_IOS']) not in admob.read_text():
-    issues.append('iOS AdMob.xcconfig: 실제 iOS 앱 ID를 설정 파일과 일치시켜야 함')
+# Release.xcconfig 기본 설정과 선택적 로컬 덮어쓰기를 같은 순서로 확인한다.
+def xcconfig_app_id(path):
+    if not path.is_file():
+        return None
+    assignments = re.findall(r'(?m)^[ \t]*ADMOB_APP_ID[ \t]*=[ \t]*([^\r\n]*)',
+                             path.read_text(encoding='utf-8'))
+    return assignments[-1].split('//', 1)[0].strip() if assignments else None
+
+ios_id = xcconfig_app_id(ROOT / 'ios/Flutter/Release.xcconfig')
+override = xcconfig_app_id(ROOT / 'ios/Flutter/AdMob.xcconfig')
+if override is not None:
+    ios_id = override
+if not ios_id or ios_id != config.get('ADMOB_APP_ID_IOS'):
+    issues.append('iOS Release.xcconfig/AdMob.xcconfig: 실제 iOS 앱 ID를 설정 파일과 일치시켜야 함')
 if issues:
     print('\n'.join(f'[미완료] {item}' for item in issues))
     raise SystemExit(1)
