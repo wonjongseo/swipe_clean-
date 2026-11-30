@@ -5,5 +5,7 @@
   "ADMOB_BANNER_IOS": "ca-app-pub-9712392194582442/4004740796",
   "DONATION_SMALL_ID": "com.example.swipeclean.support.small",
   "DONATION_MEDIUM_ID": "com.example.swipeclean.support.medium",
-  "DONATION_LARGE_ID": "com.example.swipeclean.support.large"
+  "DONATION_LARGE_ID": "com.example.swipeclean.support.large",
+  "ADMOB_INTERSTITIAL_IOS": "ca-app-pub-9712392194582442/8327751305",
+  "ADMOB_INTERSTITIAL_ANDROID": "ca-app-pub-9712392194582442/3402727681"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../widgets/clean_ui.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
+import '../../../core/services/ads/deletion_interstitial_service.dart';
 import '../../../data/models/media_record.dart';
 import '../../../data/models/media_order.dart';
 import '../../home/controllers/library_controller.dart';
@@ -218,29 +219,52 @@ class _TrashPageState extends State<TrashPage> {
       requested = true;
       final count = await c.deleteSelected(candidates, confirmed: approved == true);
       if (!mounted) return;
-      await Get.to(
-        () => Scaffold(
-          appBar: AppBar(title: Text('result'.tr)),
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.task_alt, size: 72),
-                  Text(
-                    '${'success'.tr}: $count',
-                    style: Get.textTheme.headlineMedium,
-                  ),
-                  Text('${'failed'.tr}: ${candidates.length - count}'),
-                  const SizedBox(height: 20),
-                  Text('warning'.tr),
-                ],
+      // 명시적으로 결과를 확인하고 완료한 경우에만 화면 전환에서 광고를 검토한다.
+      final completed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (resultContext) => Scaffold(
+            appBar: AppBar(title: Text('result'.tr)),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.task_alt, size: 72),
+                    Text(
+                      '${'success'.tr}: $count',
+                      style: Get.textTheme.headlineMedium,
+                    ),
+                    Text('${'failed'.tr}: ${candidates.length - count}'),
+                    const SizedBox(height: 20),
+                    Text('warning'.tr),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: () {
+                        if (ModalRoute.of(resultContext)?.isCurrent == true) {
+                          Navigator.of(resultContext).pop(true);
+                        }
+                      },
+                      child: Text('deletionFinish'.tr),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       );
+      if (completed == true &&
+          count > 0 &&
+          mounted &&
+          Get.isRegistered<DeletionInterstitialService>()) {
+        // OS 삭제 결과가 확정된 뒤만 호출한다. 홈/설정 이동 또는 다른 화면은 제외한다.
+        await Get.find<DeletionInterstitialService>().showAfterDeletion(
+          deletedCount: count,
+          isStillAtTransition: () =>
+              mounted && ModalRoute.of(context)?.isCurrent == true,
+        );
+      }
     } catch (_) {
       Get.snackbar('SwipeClean', 'error'.tr);
     } finally {

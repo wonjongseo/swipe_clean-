@@ -18,7 +18,7 @@ except (OSError, ValueError):
     raise SystemExit('설정 파일을 읽을 수 없습니다: config/store.local.json')
 
 for platform in ('ANDROID', 'IOS'):
-    for kind, delimiter in (('APP_ID', '~'), ('BANNER', '/')):
+    for kind, delimiter in (('APP_ID', '~'), ('BANNER', '/'), ('INTERSTITIAL', '/')):
         key = f'ADMOB_{kind}_{platform}'
         value = str(config.get(key, ''))
         if not re.fullmatch(r'ca-app-pub-\d{16}' + re.escape(delimiter) + r'\d{10}', value) or '3940256099942544' in value:

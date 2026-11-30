@@ -150,6 +150,7 @@ class AppTranslations extends Translations {
       'warning':
           'Only selected candidates will be sent to the system deletion dialog. Recently Deleted or Trash may retain files; disk space may not be freed immediately.',
       'result': 'Deletion result',
+      'deletionFinish': 'Done',
       'success': 'Completed',
       'failed': 'Cancelled or unsuccessful',
       'unknown': 'Size unknown',
@@ -339,6 +340,7 @@ class AppTranslations extends Translations {
       'warning':
           '선택한 후보만 OS 삭제 확인 절차로 전달합니다. 최근 삭제된 항목 또는 휴지통에 보관될 수 있어 저장 공간이 즉시 확보되지 않을 수 있습니다.',
       'result': '삭제 결과',
+      'deletionFinish': '완료',
       'success': '삭제 완료',
       'failed': '취소 또는 실패',
       'unknown': '용량 확인 불가',
@@ -523,6 +525,7 @@ class AppTranslations extends Translations {
       'confirm': '続ける',
       'warning': '選択した候補のみシステムの削除確認に送ります。最近削除した項目やゴミ箱に保存され、空き容量がすぐ増えない場合があります。',
       'result': '削除結果',
+      'deletionFinish': '完了',
       'success': '削除完了',
       'failed': 'キャンセルまたは失敗',
       'unknown': '容量不明',

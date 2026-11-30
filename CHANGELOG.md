@@ -147,3 +147,10 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - Android 실제 AdMob 앱/배너 광고 ID 기본값을 Release 빌드에 연결했다. Debug/Profile 테스트 광고, iOS 설정, UMP, 기존 하단 슬롯과 서명 동작은 유지한다.
 - 출시 설정 예시 및 선택적 로컬 설정의 Android 광고 값만 갱신한다. 기존 광고 단위 선택 테스트에 Android 기본값을 추가했다.
 - Python 패치 및 구성 정적 검증은 완료했다. Flutter/Android SDK 부재로 Flutter 분석/테스트, APK/AAB 빌드 및 실기기 광고 요청 검증은 미실행이다.
+
+### iOS/Android 삭제 완료 전면 광고 (2026-11-30)
+
+- 발급받은 양쪽 전면 광고 ID, Debug/Profile 테스트 광고, 기존 앱/배너 ID 및 UMP 동의 연동.
+- OS 삭제 성공 후 결과 화면 완료에서만 광고 표시를 시도한다. 30분 최소 간격을 SQLite에 저장하며, 로드 실패·미동의·취소·성공 0건·백그라운드에서는 표시하지 않는다.
+- 실제 삭제 절차는 그대로 유지한다. 단위 테스트, 출시 설정 및 점검 항목을 추가했다.
+- Python 패치/설정/합성 SQLite 검증은 수행했다. Flutter SDK 부재로 Flutter 분석/테스트/빌드 및 실기기 검증은 미실행이다.
