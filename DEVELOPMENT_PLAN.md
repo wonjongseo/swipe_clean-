@@ -24,7 +24,7 @@ PhotoManager 권한, SQLite 상태 보존, 페이지 조회, 월별/앨범 탐�
 ## Phase 4 — 하단 배너 광고, 출시 준비
 
 - Premium, 스토어 결제, 일일 정리량 및 보상형 광고 제한 제거
-- 구매 시 기능 제한을 바꾸지 않는 자발적 일회성 후원 상품 제공
+- 자동 갱신 없이 반복 결제할 수 있고 기능이나 광고를 변경하지 않는 자발적 소모성 후원 상품 제공
 - 앱 하단 배너 광고와 UMP 동의/광고 개인정보 선택 화면
 - 후원 상품 ID와 실제 광고 ID는 `config/store.example.json`, `--dart-define`, Android Gradle 속성 및 `ios/Flutter/AdMob.xcconfig`에 설정
 - 아이콘/스플래시와 개인정보 설명, 이용 안내

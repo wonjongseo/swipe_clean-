@@ -17,6 +17,9 @@ try:
 except (OSError, ValueError):
     raise SystemExit('설정 파일을 읽을 수 없습니다: config/store.local.json')
 
+if str(config.get('ADMOB_TEST_MODE', 'false')).strip().lower() == 'true':
+    issues.append('ADMOB_TEST_MODE: 출시 빌드에서는 테스트 모드를 비활성화해야 함')
+
 for platform in ('ANDROID', 'IOS'):
     for kind, delimiter in (('APP_ID', '~'), ('BANNER', '/'), ('INTERSTITIAL', '/')):
         key = f'ADMOB_{kind}_{platform}'

@@ -8,6 +8,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../data/repositories/cleanup_repository.dart';
 import 'reward_service.dart';
+import 'ad_test_mode.dart';
 
 /// 앱을 재실행해도 실제 삭제 후 전면 광고의 최소 간격을 유지한다.
 class DeletionAdCooldown {
@@ -67,6 +68,7 @@ class DeletionInterstitialService extends GetxService
 
   final BannerAdService consentService;
   final DeletionAdCooldown cooldown;
+  final testStatus = AdTestStatus();
 
   static const defaultIosId = 'ca-app-pub-9712392194582442/8327751305';
   static const defaultAndroidId = 'ca-app-pub-9712392194582442/3402727681';
@@ -82,16 +84,21 @@ class DeletionInterstitialService extends GetxService
   static String unitIdFor(
     TargetPlatform platform, {
     required bool releaseMode,
+    bool forceTestMode = false,
     String iosUnit = iosId,
     String androidUnit = androidId,
   }) {
+    final test = AdTestMode.enabledFor(
+      releaseMode: releaseMode,
+      forceTestMode: forceTestMode,
+    );
     switch (platform) {
       case TargetPlatform.iOS:
-        return releaseMode
+        return !test
             ? (iosUnit.trim().isEmpty ? defaultIosId : iosUnit.trim())
             : 'ca-app-pub-3940256099942544/4411468910';
       case TargetPlatform.android:
-        return releaseMode
+        return !test
             ? (androidUnit.trim().isEmpty ? defaultAndroidId : androidUnit.trim())
             : 'ca-app-pub-3940256099942544/1033173712';
       default:
@@ -114,7 +121,11 @@ class DeletionInterstitialService extends GetxService
 
   String get _unit => kIsWeb
       ? ''
-      : unitIdFor(defaultTargetPlatform, releaseMode: kReleaseMode);
+      : unitIdFor(
+          defaultTargetPlatform,
+          releaseMode: kReleaseMode,
+          forceTestMode: AdTestMode.forced,
+        );
 
   bool get _foreground =>
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -129,6 +140,7 @@ class DeletionInterstitialService extends GetxService
     WidgetsBinding.instance.addObserver(this);
     _consentWorker = ever(consentService.revision, (_) {
       _invalidate();
+      testStatus.update(AdTestPhase.waiting);
       _preload();
     });
     _preload();
@@ -180,13 +192,15 @@ class DeletionInterstitialService extends GetxService
     _invalidate();
     final generation = _generation;
     _loading = true;
+    testStatus.update(AdTestPhase.loading);
     unawaited(_load(generation));
   }
 
   Future<void> _load(int generation) async {
-    void failed() {
+    void failed(Object error) {
       if (_closed || generation != _generation) return;
       _loading = false;
+      testStatus.update(AdTestPhase.failed, error: error.toString());
       _schedule(const Duration(minutes: 1));
     }
 
@@ -204,13 +218,14 @@ class DeletionInterstitialService extends GetxService
             _loading = false;
             _readyAd = ad;
             _adAge = Stopwatch()..start();
+            testStatus.update(AdTestPhase.ready);
             _schedule(_adLifetime);
           },
-          onAdFailedToLoad: (_) => failed(),
+          onAdFailedToLoad: failed,
         ),
       );
-    } catch (_) {
-      failed();
+    } catch (error) {
+      failed(error);
     }
   }
 
@@ -225,8 +240,62 @@ class DeletionInterstitialService extends GetxService
   void _finish(InterstitialAd ad) {
     if (!identical(_presentingAd, ad)) return;
     _presentingAd = null;
+    if (testStatus.phase.value == AdTestPhase.showing) {
+      testStatus.update(AdTestPhase.waiting);
+    }
     unawaited(_disposeAd(ad));
     _preload();
+  }
+
+  Future<bool> _present(
+    InterstitialAd ad, {
+    required bool recordCooldown,
+  }) async {
+    _timer?.cancel();
+    _readyAd = null;
+    _adAge = null;
+    _presentingAd = ad;
+    testStatus.update(AdTestPhase.showing);
+    try {
+      ad.fullScreenContentCallback = FullScreenContentCallback<InterstitialAd>(
+        onAdShowedFullScreenContent: (_) {
+          if (recordCooldown) unawaited(_recordShown());
+        },
+        onAdDismissedFullScreenContent: _finish,
+        onAdFailedToShowFullScreenContent: (ad, error) {
+          testStatus.update(AdTestPhase.failed, error: error.toString());
+          _finish(ad);
+        },
+      );
+      await ad.show();
+      return true;
+    } catch (error) {
+      testStatus.update(AdTestPhase.failed, error: error.toString());
+      _finish(ad);
+      return false;
+    }
+  }
+
+  /// 테스트 단위 ID가 선택된 빌드에서만 테스트 화면의 명시적 요청을 실행한다.
+  /// 개인 사진과 실제 삭제 광고의 SQLite 예약에는 접근하지 않는다.
+  bool get canTestInterstitial =>
+      AdTestMode.available &&
+      _eligible &&
+      !_reserving &&
+      _presentingAd == null &&
+      _fresh &&
+      _unit == unitIdFor(defaultTargetPlatform, releaseMode: false);
+
+  Future<bool> showTestInterstitial() async {
+    if (!AdTestMode.available ||
+        _unit != unitIdFor(defaultTargetPlatform, releaseMode: false)) {
+      return false;
+    }
+    if (!canTestInterstitial) {
+      _preload();
+      return false;
+    }
+    return _present(_readyAd!, recordCooldown: false);
   }
 
   /// 삭제 결과의 완료 버튼에서만 호출한다. 준비되지 않은 광고를 기다리지 않는다.
@@ -256,16 +325,7 @@ class DeletionInterstitialService extends GetxService
           !isStillAtTransition()) {
         return;
       }
-      _timer?.cancel();
-      _readyAd = null;
-      _adAge = null;
-      _presentingAd = ad;
-      ad.fullScreenContentCallback = FullScreenContentCallback<InterstitialAd>(
-        onAdShowedFullScreenContent: (_) => unawaited(_recordShown()),
-        onAdDismissedFullScreenContent: _finish,
-        onAdFailedToShowFullScreenContent: (ad, _) => _finish(ad),
-      );
-      await ad.show();
+      await _present(ad, recordCooldown: true);
     } catch (_) {
       _finish(ad);
     } finally {

@@ -6,6 +6,9 @@ import '../../statistics/statistics_page.dart';
 import '../../donation/donation_page.dart';
 import '../../../core/services/analysis/local_analysis_service.dart';
 import '../../../core/services/ads/reward_service.dart';
+import '../../../core/services/ads/ad_test_mode.dart';
+import '../../../core/services/ads/deletion_interstitial_service.dart';
+import 'ad_test_page.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../controllers/library_controller.dart';
@@ -709,6 +712,15 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: 12),
         CleanSectionTitle('privacy'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
+        if (AdTestMode.available &&
+            Get.isRegistered<BannerAdService>() &&
+            Get.isRegistered<DeletionInterstitialService>())
+          ListTile(
+            leading: const CleanIcon(Icons.bug_report_outlined, size: 38),
+            title: Text('adTestTitle'.tr),
+            subtitle: Text('adTestSubtitle'.tr),
+            onTap: () => Get.to(() => const AdTestPage()),
+          ),
         ListTile(
           leading: const CleanIcon(Icons.security_outlined, size: 38),
           title: Text('adPrivacy'.tr),
