@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.3 |
+| 문서 버전 | 1.4 |
 | 기준일 | 2026-12-01 (JST) |
-| 구현 확인 기준 | `main`의 `5da3ab2` (네이티브 확장 1차 병합) |
-| 문서 갱신 기준 | `main`의 `5da3ab2` |
+| 구현 확인 기준 | `main`의 `5da3ab2` + `fix/ios15-widget-font`의 위젯 호환성 수정 |
+| 문서 갱신 기준 | `main`의 `5da3ab2` 및 문서 브랜치 `31d84d0` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어 |
@@ -561,6 +561,7 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 | 1.1 | 2026-12-01 | 네이티브 OS 진입점, Target/컴포넌트 범위, 공통 라우팅 및 보안, 기기 내 인식 확장과 단계별 제안 추가. 사양서 동시 갱신을 개발 규칙으로 명시 | 문서 변경만; 신규 코드/타깃 구현·빌드·실기기 검증 없음 |
 | 1.2 | 2026-12-01 | 일일 정리·신규 발견·추억, 분석 연속 미리보기, 네이티브 진입점·위젯·알림·공유·스마트 분류·큰 화면 구현 반영. DB v5 및 보류 기능 명시 | 정적 구성·합성 SQL 검사; Flutter/native 빌드 및 기기 QA 미실행 |
 | 1.3 | 2026-12-01 | 네이티브 확장 1차 main 병합 반영 및 후속 제품 확장 후보(저장 공간 목표·보호·대표 추천·압축·스마트 앨범·공유·온보딩) 우선순위와 안전 완료 기준 추가(§16) | 문서 변경만; 신규 기능 미승인/미구현, 기존 런타임 QA 미실행 |
+| 1.4 | 2026-12-01 | CleanupWidget의 iOS 16 전용 View.fontWeight 호출 제거 및 기존 글꼴 굵기/최소 iOS 15 유지 | 사용자 Xcode 컴파일 오류 보고, 소스 정적 검토 및 수정. Xcode 재빌드·실기기 검증 미실행 |
 
 
 ## 15. 일괄 확장 1차 구현 — 사용자 승인 및 현재 상태 (2026-12-01)
@@ -577,7 +578,7 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 | 용량 추천·유사 비교 | 구현 | 기존 분석 캐시의 90일 경과 스크린샷, 대용량 동영상 및 그룹; 기존 그룹 비교 UI 유지 |
 | 주간 요약·리마인더 | 구현/보완 | 고유 사진의 현재 분류 기반 일간·주간 집계, 시간 지정 일일 알림. 주간 목표 및 요일별 반복은 미구현 |
 | 공통 외부 진입 | 구현 | 허용된 route 토큰만 수용, 초기화/권한/동기화 완료 대기. 기존 페이지 강제 종료 금지, 요청 버튼으로 진입 |
-| iOS Widget/Control/Shortcuts | 구현/출시 작업 | CleanupWidget Target, 홈/잠금 위젯·App Intents·지원 SDK의 Control·아이콘 바로가기. 실제 App Group과 서명·실기기 검증 필요 |
+| iOS Widget/Control/Shortcuts | 구현/출시 작업 | CleanupWidget Target, 홈/잠금 위젯·App Intents·지원 SDK의 Control·아이콘 바로가기. iOS 15 호환 글꼴 API 적용(v1.4); 실제 App Group과 서명·재빌드·실기기 검증 필요 |
 | Android Widget/Tile/Shortcuts | 구현 | RemoteViews, TileService, shortcuts XML, 내부 explicit Intent 및 스냅샷; 런처·OS별 실제 동작 확인 필요 |
 | 사진 공유 | 구현/보완 | iOS ReviewAction Target은 사진 복사 없이 5분 마커 및 앱 재선택. Android 표준 MediaStore URI 확인 후 앱 DB 검증 및 직접 선택, 일치 불가 시 재선택 |
 | 스마트 스크린샷 | 구현/보완 | Vision/동봉 ML Kit 한·일·영 OCR, 분석된 스크린샷 30개씩 사용자 실행, 분류 규칙 기반 후보, 원문 미저장; 실제 언어 정확도·발열 검증 미완료 |

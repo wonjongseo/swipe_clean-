@@ -45,6 +45,8 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 
 이번 기능 변경의 Flutter/Dart 분석·테스트 및 iOS/Android 빌드는 SDK가 없는 환경에서 명령을 시도했으나 실행할 수 없었습니다. 새 Target/ML Kit 의존성 및 앱 서명은 실제 SDK 환경과 테스트 기기로 반드시 확인해야 합니다. 기존 빌드 성공 기록은 이번 변경의 빌드 성공을 의미하지 않습니다.
 
+iOS 15.0 최소 지원 버전에서 CleanupWidget의 `Label.fontWeight` 컴파일 오류를 수정했습니다. 글꼴 굵기는 `Font.weight`로 지정하며 OS별 위젯 기능 분기와 기존 UI는 유지합니다. Xcode가 없는 환경에서 소스만 확인했으며 실제 재빌드는 아직 검증하지 않았습니다.
+
 ## 검증 및 남은 출시 작업
 
 이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.

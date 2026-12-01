@@ -23,6 +23,7 @@ App Group의 `cleanup-summary.json`은 날짜, 최근 갱신 시각, 오늘 확�
 - [ ] Flutter SDK 환경에서 `dart format lib test`, `flutter analyze`, `flutter test`, `flutter build apk --debug`, macOS `flutter build ios --simulator`.
 - [ ] 실기기/샘플 사진: v4 DB에서 v5 업그레이드, 2만 장, 10/20/50 목표, 중단/재개/되돌리기, 달력 날짜 변경, 최초 방문/새 사진/권한 제한.
 - [ ] 외부 진입: 앱 미실행/실행/다른 페이지 열림/권한 미허용/삭제 중, 잘못된 URL, 같은 요청 중복, 사진 단순 공유/부분 일치.
+- [ ] iOS 15 호환성: CleanupWidget의 굵기는 `Font.weight`로 지정한다. iOS 15 최소 버전 유지 상태에서 Runner와 CleanupWidget/ReviewAction을 함께 컴파일하고, iOS 15 홈 위젯 및 iOS 16+/16.1+/17+/18+ 조건 분기를 검증한다. 사용자 Xcode 오류 보고 후 소스 수정, Xcode 재빌드 미실행.
 - [ ] 위젯: 서명/App Group 설정 전후, 데이터 없음·권한 철회·날짜 변경·재설치·초기화, 시스템 위젯 갱신 주기.
 - [ ] 알림: 권한 거부/허용/끄기, 재부팅·시간 변경, 알림 선택 후 화면, 분석 시작/종료/앱 백그라운드 이동 시 진행 표시 제거.
 - [ ] 스마트 분류: 한·일·영 OCR, 로컬 불가·클라우드 전용, 중단·수정·권한 변경, 오분류가 직접 삭제로 연결되지 않음.

@@ -29,16 +29,16 @@ struct CleanupWidgetView: View {
     var content: some View {
         VStack(alignment: .leading, spacing: 5) {
             Label("SwipeClean", systemImage: "photo.stack")
-                .font(.caption).fontWeight(.semibold)
+                .font(.caption.weight(.semibold))
             if let value = entry.summary {
-                Text("\(value.today) / \(value.goal)").font(.title2).fontWeight(.bold)
+                Text("\(value.today) / \(value.goal)").font(.title2.weight(.bold))
                 ProgressView(value: min(1, Double(value.today) / Double(value.goal)))
             } else {
                 Text(SwipeSystem.localized("Open app to refresh", "앱에서 확인", "アプリで確認"))
                     .font(.caption)
             }
             Text(SwipeSystem.localized("Today's cleanup", "오늘의 정리", "今日の整理"))
-                .font(.caption).fontWeight(.semibold)
+                .font(.caption.weight(.semibold))
             if family == .systemMedium {
                 Link(destination: SwipeSystem.url("memory_today")) {
                     Label(SwipeSystem.localized("On this day", "과거의 오늘", "思い出の今日"), systemImage: "calendar")

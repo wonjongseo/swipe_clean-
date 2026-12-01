@@ -179,3 +179,9 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 기기 내 Vision 및 ML Kit OCR: 선택형 30장 배치, 추정 분류, 원문 저장 없음. 외부 기능에서 삭제하지 않음.
 - App Group/Bundle ID/서명, 실제 SDK 버전 및 알림 권한 세부 안내: docs/NATIVE_SETUP.md. docs/PRODUCT_SPEC.md v1.2 갱신.
 - BGTaskScheduler/WorkManager 백그라운드 분석, 별도 Apple Watch/Wear OS, 별도 Spotlight 색인, 전체 적응형 UI는 후속 작업. 신규 Flutter/Native 컴파일 및 실기기 검증 미완료: 환경에 Dart/Flutter 및 플랫폼 SDK 없음. 정적/합성 SQL 검증만 수행하며 개인 사진 삭제는 하지 않음.
+
+## 2026-12-01 — iOS 15 위젯 빌드 호환성 수정
+
+- `CleanupWidget.swift`에서 iOS 16 이상 전용 `View.fontWeight` 대신 기존 iOS 15에서도 사용할 수 있는 `Font.weight`를 적용한다. 제목/진행 수치/하단 라벨의 크기와 굵기는 동일하게 유지한다.
+- Runner 및 위젯의 iOS 15.0 최소 지원 버전과 기존 OS별 기능 분기는 변경하지 않는다. 사양서 v1.4 및 네이티브 QA 항목 갱신.
+- 사용자 Xcode 오류에 대해 관련 Swift 소스와 Deployment Target을 정적 검토했다. Xcode/Flutter/Dart SDK 부재로 실제 컴파일·Flutter 분석/테스트·실기기 확인은 미실행이다.
