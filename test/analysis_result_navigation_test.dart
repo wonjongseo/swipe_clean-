@@ -10,7 +10,7 @@ import 'package:swipe_clean/app/data/database/app_database.dart';
 import 'package:swipe_clean/app/data/repositories/cleanup_repository.dart';
 import 'package:swipe_clean/app/modules/analysis/analysis_page.dart';
 import 'package:swipe_clean/app/modules/home/controllers/library_controller.dart';
-import 'package:swipe_clean/app/modules/swipe/views/preview_page.dart';
+import 'package:swipe_clean/app/modules/swipe/views/review_preview_page.dart';
 
 class _FakeMedia implements MediaRepository {
   @override
@@ -56,6 +56,8 @@ void main() {
   databaseFactory = databaseFactoryFfi;
 
   testWidgets('분석 결과 → 중복 그룹 → 사진 미리보기 → 선택으로 이동한다', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final database = (await tester.runAsync(() async {
       final db = await AppDatabase.open(path: inMemoryDatabasePath);
       for (final id in ['a', 'b']) {
@@ -106,8 +108,12 @@ void main() {
       // 체크박스가 아닌 사진 중앙을 누르면 미리보기로만 이동한다.
       await tester.tap(photo);
       await tester.pumpAndSettle();
-      expect(find.byType(PreviewPage), findsOneWidget);
-      Navigator.of(tester.element(find.byType(PreviewPage))).pop();
+      expect(find.byType(ReviewPreviewPage), findsOneWidget);
+      await _waitFor(tester, find.text('2 / 2'));
+      await tester.tap(find.byTooltip('reviewPrevious'.tr));
+      await tester.pump();
+      expect(find.text('1 / 2'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(ReviewPreviewPage))).pop();
       await tester.pumpAndSettle();
       final select = find.byKey(const ValueKey('analysis-select-b'));
       expect(tester.widget<Checkbox>(select).value, isFalse);

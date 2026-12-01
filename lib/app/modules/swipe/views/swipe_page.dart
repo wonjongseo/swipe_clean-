@@ -16,11 +16,12 @@ import '../widgets/review_filmstrip.dart';
 import '../widgets/swipe_gesture_card.dart';
 
 class SwipePage extends StatefulWidget {
-  const SwipePage({super.key, this.month, this.albumId, this.title, this.type = 1});
+  const SwipePage({super.key, this.month, this.albumId, this.title, this.type = 1, this.ids});
   final String? month;
   final String? albumId;
   final String? title;
   final int type;
+  final List<String>? ids;
   @override
   State<SwipePage> createState() => _SwipePageState();
 }
@@ -59,12 +60,12 @@ class _SwipePageState extends State<SwipePage> {
     ];
   }
   MediaScope get scope => MediaScope(
-    month: widget.month, type: widget.type, albumId: widget.albumId,
+    month: widget.month, type: widget.type, albumId: widget.albumId, ids: widget.ids,
   );
   @override
   void initState() {
     super.initState();
-    if (widget.albumId == null) {
+    if (widget.albumId == null && widget.ids == null) {
       unawaited(c.repository.setSetting('lastMonth', widget.month ?? ''));
       unawaited(c.repository.setSetting('lastType', widget.type.toString()));
     }
@@ -93,9 +94,10 @@ class _SwipePageState extends State<SwipePage> {
         type: widget.type,
         albumId: widget.albumId,
         order: order,
+        ids: widget.ids,
       );
       final stats = await c.statsForType(
-        widget.type, month: widget.month, albumId: widget.albumId,
+        widget.type, month: widget.month, albumId: widget.albumId, ids: widget.ids,
       );
       if (!mounted) return;
       setState(() {

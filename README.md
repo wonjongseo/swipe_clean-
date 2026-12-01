@@ -39,6 +39,12 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 
 정확 중복 검사는 SHA-256을 위해 선택된 로컬 원본의 임시 복사본을 만들 수 있습니다. iCloud 원본과 Live Photo는 자동으로 내려받지 않으며 완전한 원본을 읽지 못하면 동일 파일이라고 판단하지 않습니다. 실제 삭제는 분석만으로 수행되지 않습니다.
 
+## OS 연동 및 오늘의 정리 (2026-12-01)
+
+오늘 10/20/50장 정리, 과거의 오늘, 신규 발견 사진, 빠른 용량 추천, 스크린샷 OCR 후보 및 분석 결과 연속 미리보기를 추가했습니다. iOS의 CleanupWidget/ReviewAction 및 Android의 홈 위젯·타일·바로가기·공유·선택형 알림을 연결했습니다. 관련 설정과 실제 기기 검증은 [NATIVE_SETUP.md](docs/NATIVE_SETUP.md), 상세 사양은 [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)를 확인하세요. iOS 위젯의 실제 수치 및 공유 마커는 App Group 설정이 필요합니다. 예약 알림과 분석 진행 표시는 기본 비활성화입니다. BGTaskScheduler/WorkManager 기반 백그라운드 분석 및 Apple Watch/Wear OS는 아직 미구현입니다.
+
+이번 기능 변경의 Flutter/Dart 분석·테스트 및 iOS/Android 빌드는 SDK가 없는 환경에서 명령을 시도했으나 실행할 수 없었습니다. 새 Target/ML Kit 의존성 및 앱 서명은 실제 SDK 환경과 테스트 기기로 반드시 확인해야 합니다. 기존 빌드 성공 기록은 이번 변경의 빌드 성공을 의미하지 않습니다.
+
 ## 검증 및 남은 출시 작업
 
 이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.

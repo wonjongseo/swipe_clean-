@@ -34,7 +34,8 @@ android = ROOT / 'android/app/build.gradle.kts'
 ios = ROOT / 'ios/Runner.xcodeproj/project.pbxproj'
 if 'applicationId = "com.example.' in android.read_text():
     issues.append('Android applicationId: 출시용 ID로 변경 필요')
-if 'PRODUCT_BUNDLE_IDENTIFIER = com.example.' in ios.read_text():
+if ('PRODUCT_BUNDLE_IDENTIFIER = com.example.' in ios.read_text() or
+        'SWIPECLEAN_BUNDLE_ID = com.example.' in ios.read_text()):
     issues.append('iOS bundle identifier: 출시용 ID로 변경 필요')
 if not (ROOT / 'android/key.properties').is_file():
     issues.append('Android key.properties: 서명 설정 필요')

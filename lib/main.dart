@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'app/core/theme/swipe_theme.dart';
 import 'package:flutter/services.dart';
+import 'app/core/theme/swipe_theme.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'app/bindings/app_binding.dart';
@@ -15,7 +15,11 @@ Future<void> main() async {
   // 압축 데이터 캐시와 별도로 Flutter의 디코딩 캐시도 상한을 둔다.
   PaintingBinding.instance.imageCache.maximumSize = 32;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final logicalSize = view.physicalSize / view.devicePixelRatio;
+  if (logicalSize.shortestSide < 600) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
   final repository = CleanupRepository(await AppDatabase.open());
   final language = await repository.setting('language');
   final theme = await repository.setting('theme');

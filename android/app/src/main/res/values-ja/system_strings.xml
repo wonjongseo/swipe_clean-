@@ -1,0 +1,9 @@
+<resources>
+  <string name="widget_today">今日の整理</string>
+  <string name="widget_memory">思い出の今日</string>
+  <string name="widget_analysis">写真分析</string>
+  <string name="widget_progress">%1$d / %2$d 確認</string>
+  <string name="widget_open">アプリで確認</string>
+  <string name="reminder_channel">整理通知</string>
+  <string name="reminder_text">少しだけ写真を整理しませんか。</string>
+</resources>

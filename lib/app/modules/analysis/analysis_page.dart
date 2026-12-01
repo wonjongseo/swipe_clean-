@@ -8,7 +8,8 @@ import '../trash/views/trash_page.dart';
 import '../../data/models/media_record.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
-import '../swipe/views/preview_page.dart';
+import '../swipe/views/review_preview_page.dart';
+import '../../data/models/media_scope.dart';
 import 'compare_page.dart';
 
 class AnalysisPage extends StatefulWidget {
@@ -269,6 +270,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   final c = Get.find<LibraryController>();
   List<Map<String, Object?>> rows = [];
   final selected = <String>{};
+  String? widePreviewId;
   bool loading = true, more = true, saving = false, fetching = false;
   bool loadFailed = false;
   final scroll = ScrollController();
@@ -415,8 +417,16 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   }
 
   Future<void> _openPreview(String id) async {
+    final records = rows.map(MediaRecord.new).toList(growable: false);
+    final index = records.indexWhere((item) => item.id == id);
+    if (index < 0) return;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => PreviewPage(id)),
+      MaterialPageRoute(builder: (_) => ReviewPreviewPage(
+        records: records,
+        initialIndex: index,
+        scope: const MediaScope(),
+        readOnly: true,
+      )),
     );
   }
 
@@ -463,7 +473,13 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
               children: [
                 InkWell(
                   key: ValueKey('analysis-preview-$id'),
-                  onTap: saving ? null : () => _openPreview(id),
+                  onTap: saving ? null : () {
+                    if (MediaQuery.sizeOf(context).width >= 760) {
+                      setState(() => widePreviewId = id);
+                    } else {
+                      _openPreview(id);
+                    }
+                  },
                   child: MediaThumbnail(id),
                 ),
                 Positioned(
@@ -525,6 +541,59 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         ],
       ),
     );
+  }
+
+  Widget _mediaGrid(bool canSelect) {
+    final grid = GridView.builder(
+      controller: scroll,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 180,
+        childAspectRatio: .8,
+      ),
+      itemCount: rows.length,
+      itemBuilder: (_, i) => _photoTile(rows[i], canSelect),
+    );
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < 760 || rows.isEmpty) return grid;
+      final found = rows.indexWhere((row) => row['id'] == widePreviewId);
+      final index = found < 0 ? 0 : found;
+      final id = rows[index]['id'] as String;
+      return Row(children: [
+        Expanded(flex: 3, child: grid),
+        const VerticalDivider(width: 1),
+        Expanded(flex: 4, child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(children: [
+            Expanded(child: InkWell(
+              onTap: () => _openPreview(id),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ColoredBox(
+                  color: const Color(0xff17211e),
+                  child: MediaThumbnail(id, size: 1080, fit: BoxFit.contain),
+                ),
+              ),
+            )),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconButton(
+                tooltip: 'reviewPrevious'.tr,
+                onPressed: index == 0 ? null : () => setState(() => widePreviewId = rows[index - 1]['id'] as String),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Text('${index + 1} / ${rows.length}'),
+              IconButton(
+                tooltip: 'reviewNext'.tr,
+                onPressed: index == rows.length - 1 ? null : () => setState(() => widePreviewId = rows[index + 1]['id'] as String),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ]),
+            FilledButton.tonalIcon(onPressed: saving ? null : () => _openPreview(id),
+              icon: const Icon(Icons.open_in_full), label: Text('preview'.tr)),
+          ]),
+        )),
+      ]);
+    });
   }
 
   @override
@@ -593,16 +662,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                       itemCount: rows.length,
                       itemBuilder: (_, i) => _groupTile(rows[i]),
                     )
-                  : GridView.builder(
-                      controller: scroll,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 180,
-                        childAspectRatio: .8,
-                      ),
-                      itemCount: rows.length,
-                      itemBuilder: (_, i) => _photoTile(rows[i], canSelect),
-                    ),
+                  : _mediaGrid(canSelect),
             ),
             if (fetching && !loading)
               const LinearProgressIndicator(),

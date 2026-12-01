@@ -1,6 +1,14 @@
 package com.example.swipe_clean
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.MediaStore
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import android.content.ContentUris
 import android.util.Size
 import android.view.WindowManager
@@ -20,19 +28,127 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var systemChannel: MethodChannel? = null
+    private var foreground = false
+    private var pendingRoute: String? = null
+    private var sharedIds: List<String> = emptyList()
+    private var reminderPermission: Pair<MethodChannel.Result, Pair<Int, Int>>? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        SystemFeatures.routeFrom(intent)?.let {
+            pendingRoute = it
+            sharedIds = SystemFeatures.verifiedSharedIds(this, intent)
+            systemChannel?.invokeMethod("routeAvailable", null)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 4101) return
+        val request = reminderPermission ?: return
+        reminderPermission = null
+        request.first.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED &&
+            SystemFeatures.scheduleReminder(this, true, request.second.first, request.second.second))
+    }
+
+    private fun setupSystem(engine: FlutterEngine) {
+        pendingRoute = SystemFeatures.routeFrom(intent)
+        sharedIds = SystemFeatures.verifiedSharedIds(this, intent)
+        systemChannel = MethodChannel(engine.dartExecutor.binaryMessenger, "swipe_clean/system").also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takeRoute" -> {
+                        result.success(pendingRoute)
+                        pendingRoute = null
+                        // 재생성 시 같은 인텐트를 반복 처리하지 않는다.
+                        setIntent(Intent(Intent.ACTION_MAIN))
+                    }
+                    "takeSharedIds" -> {
+                        result.success(sharedIds)
+                        sharedIds = emptyList()
+                    }
+                    "snapshot" -> {
+                        SystemFeatures.snapshot(this, call.argument<Boolean>("available") == true,
+                            call.argument<Int>("today") ?: 0, call.argument<Int>("goal") ?: 20,
+                            call.argument<String>("day"), call.argument<Number>("updatedAt")?.toLong() ?: 0L)
+                        result.success(null)
+                    }
+                    "reminder" -> {
+                        val enabled = call.argument<Boolean>("enabled") == true
+                        val hour = call.argument<Int>("hour") ?: 19
+                        val minute = call.argument<Int>("minute") ?: 0
+                        if (reminderPermission != null) {
+                            result.success(false)
+                        } else if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            reminderPermission = result to (hour to minute)
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4101)
+                        } else {
+                            result.success(SystemFeatures.scheduleReminder(this, enabled, hour, minute))
+                        }
+                    }
+                    "analysisStatus" -> {
+                        SystemFeatures.analysisProgress(this, call.argument<Boolean>("running") == true && foreground,
+                            call.argument<Int>("processed") ?: 0, call.argument<Int>("total") ?: 0)
+                        result.success(null)
+                    }
+                    "recognizeText" -> {
+                        val bytes = call.argument<ByteArray>("bytes")
+                        if (bytes == null || bytes.size > 4 * 1024 * 1024) {
+                            result.success(null)
+                        } else {
+                            analysisExecutor.execute {
+                                try {
+                                    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                                    if (options.outWidth !in 1..2000 || options.outHeight !in 1..2000) throw IllegalArgumentException()
+                                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: throw IllegalArgumentException()
+                                    val recognizer = when (call.argument<String>("language")) {
+                                        "ko" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+                                        "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+                                        else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                                    }
+                                    recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                                        .addOnCompleteListener { task ->
+                                            val text = if (task.isSuccessful) task.result.text.take(16000) else null
+                                            bitmap.recycle()
+                                            recognizer.close()
+                                            result.success(text)
+                                        }
+                                } catch (_: Exception) { runOnUiThread { result.success(null) } }
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
     private val analysisExecutor = Executors.newSingleThreadExecutor()
     private val signals = ConcurrentHashMap<Long, CancellationSignal>()
     @Volatile private var cancelledThrough = 0L
     private fun cancelled(token: Long?): Boolean = token != null && token <= cancelledThrough
 
     // 백그라운드 진입 시 화면 유지 플래그를 해제한다.
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+    }
+
     override fun onStop() {
+        foreground = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        SystemFeatures.analysisProgress(this, false)
         super.onStop()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        setupSystem(flutterEngine)
+        SystemFeatures.analysisProgress(this, false)
         // 이전 비정상 종료에서 남은 분석 임시 파일만 정리한다.
         analysisExecutor.execute {
             File(cacheDir, "swipe-analysis").listFiles()?.forEach { it.delete() }
@@ -161,6 +277,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        reminderPermission?.first?.success(false)
+        reminderPermission = null
+        systemChannel?.setMethodCallHandler(null)
         cancelledThrough = Long.MAX_VALUE
         signals.values.forEach { it.cancel() }
         analysisExecutor.shutdown()

@@ -1,3 +1,9 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
+import '../../../core/services/platform/system_bridge.dart';
+import '../../../data/repositories/routine_repository.dart';
+import '../../routine/routine_page.dart';
+import '../../routine/share_review_page.dart';
 import 'package:flutter/material.dart';
 import '../../../widgets/clean_ui.dart';
 import '../../../core/theme/swipe_theme.dart';
@@ -23,8 +29,185 @@ class ShellPage extends StatefulWidget {
   State<ShellPage> createState() => _ShellPageState();
 }
 
-class _ShellPageState extends State<ShellPage> {
+class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
   int index = 0;
+  final c = Get.find<LibraryController>();
+  late final routine = RoutineRepository(c.repository);
+  final _workers = <Worker>[];
+  Timer? _snapshotTimer;
+  Timer? _dayTimer;
+  String? _pending;
+  bool _routing = false;
+  bool _readingRoute = false;
+  int _snapshotGeneration = 0;
+  bool _foreground = true;
+  String? _snapshotSignature;
+  DateTime? _lastSnapshot;
+  Timer? _progressTimer;
+  bool _progressEnabled = false;
+  bool _systemProgressActive = false;
+
+  Future<void> _loadProgressSetting() async {
+    final value = await c.repository.setting('routineProgress');
+    if (!mounted) return;
+    _progressEnabled = value == 'true';
+    _publishProgress(immediate: true);
+  }
+
+  void _publishProgress({bool immediate = false}) {
+    if (!Get.isRegistered<LocalAnalysisService>()) return;
+    final analysis = Get.find<LocalAnalysisService>();
+    final active = _foreground && _progressEnabled && analysis.running.value &&
+        !analysis.stopping.value && c.ready.value && c.permission.value.hasAccess;
+    if (!active) {
+      _progressTimer?.cancel();
+      if (_systemProgressActive) {
+        _systemProgressActive = false;
+        unawaited(SystemBridge.analysisStatus(running: false));
+      }
+      return;
+    }
+    if (immediate) {
+      _progressTimer?.cancel();
+      _systemProgressActive = true;
+      unawaited(SystemBridge.analysisStatus(running: true, processed: analysis.processed.value, total: analysis.total.value));
+      return;
+    }
+    if (_progressTimer?.isActive == true) return;
+    _progressTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted || !_foreground || !_progressEnabled || !analysis.running.value ||
+          analysis.stopping.value || !c.ready.value || !c.permission.value.hasAccess) return;
+      _systemProgressActive = true;
+      unawaited(SystemBridge.analysisStatus(
+        running: true, processed: analysis.processed.value, total: analysis.total.value));
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    SystemBridge.channel.setMethodCallHandler((call) async {
+      if (call.method == 'routeAvailable') await _receive();
+    });
+    _workers.add(everAll([c.ready, c.permission, c.busy, c.revision, c.deleting], (_) {
+      _scheduleSnapshot();
+      _dispatch();
+      _publishProgress();
+    }));
+    _workers.add(ever(c.revision, (_) => _loadProgressSetting()));
+    if (Get.isRegistered<LocalAnalysisService>()) {
+      final analysis = Get.find<LocalAnalysisService>();
+      _workers.add(everAll([analysis.running, analysis.stopping, analysis.processed, analysis.total], (_) => _publishProgress()));
+    }
+    _loadProgressSetting();
+    _dayTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (_foreground) _scheduleSnapshot();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _receive();
+      _scheduleSnapshot();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _publishProgress(immediate: true);
+    if (_foreground) {
+      _receive();
+      _scheduleSnapshot();
+    }
+  }
+
+  Future<void> _receive() async {
+    if (_readingRoute) return;
+    _readingRoute = true;
+    try {
+      final route = await SystemBridge.takeRoute();
+      if (!mounted) return;
+      if (route != null) setState(() => _pending = route);
+      _dispatch();
+    } finally {
+      _readingRoute = false;
+    }
+  }
+
+  void _dispatch() {
+    if (!mounted || !_foreground || _routing || _pending == null ||
+        !c.ready.value || !c.permission.value.hasAccess ||
+        c.busy.value || c.deleting.value) return;
+    WidgetsBinding.instance.ensureVisualUpdate();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !_foreground || _routing || _pending == null ||
+          !c.ready.value || !c.permission.value.hasAccess || c.busy.value || c.deleting.value ||
+          ModalRoute.of(context)?.isCurrent != true) return;
+      final route = _pending;
+      setState(() { _pending = null; _routing = true; });
+      try {
+        switch (route) {
+          case 'today_review':
+            await Get.to(() => const RoutinePage());
+          case 'memory_today':
+            await Get.to(() => const RoutinePage(mode: 'memory'));
+          case 'quick_cleanup':
+            await Get.to(() => const RoutinePage(mode: 'quick'));
+          case 'share_review':
+            await Get.to(() => const SharedReviewPage());
+          case 'analyze':
+            await Get.to(() => const AnalysisPage());
+          case 'candidate_review':
+            await Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)), body: const SafeArea(child: TrashPage())));
+        }
+      } finally {
+        if (mounted) setState(() => _routing = false);
+      }
+    });
+  }
+
+  void _scheduleSnapshot() {
+    final generation = ++_snapshotGeneration;
+    _snapshotTimer?.cancel();
+    if (!c.ready.value || !c.permission.value.hasAccess) {
+      if (_snapshotSignature != 'unavailable') {
+        _snapshotSignature = 'unavailable';
+        unawaited(SystemBridge.snapshot({'available': false}));
+      }
+      return;
+    }
+    _snapshotTimer = Timer(const Duration(milliseconds: 500), () async {
+      try {
+        final now = DateTime.now();
+        final data = await routine.progress(now);
+        if (!mounted || generation != _snapshotGeneration ||
+            !c.ready.value || !c.permission.value.hasAccess) return;
+        final signature = '${RoutineRepository.dayKey(now)}:${data['today']}:${data['goal']}';
+        if (_snapshotSignature == signature && _lastSnapshot != null &&
+            now.difference(_lastSnapshot!) < const Duration(minutes: 30)) return;
+        _snapshotSignature = signature;
+        _lastSnapshot = now;
+        await SystemBridge.snapshot({
+          'available': true,
+          'today': data['today'], 'goal': data['goal'],
+          'day': RoutineRepository.dayKey(now),
+          'updatedAt': now.millisecondsSinceEpoch,
+        });
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    _snapshotTimer?.cancel();
+    _dayTimer?.cancel();
+    _progressTimer?.cancel();
+    unawaited(SystemBridge.analysisStatus(running: false));
+    for (final worker in _workers) { worker.dispose(); }
+    WidgetsBinding.instance.removeObserver(this);
+    SystemBridge.channel.setMethodCallHandler(null);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
@@ -53,6 +236,12 @@ class _ShellPageState extends State<ShellPage> {
       body: SafeArea(
         child: Column(
           children: [
+            if (_pending != null)
+              TextButton.icon(
+                onPressed: _dispatch,
+                icon: const Icon(Icons.open_in_new),
+                label: Text('routinePendingRoute'.tr),
+              ),
             Obx(
               () => c.busy.value
                   ? Column(
@@ -256,6 +445,68 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              CleanPanel(
+                onTap: () => Get.to(() => const RoutinePage()),
+                child: Row(children: [
+                  const CleanIcon(Icons.today_outlined, size: 52),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('routine_today'.tr, style: theme.textTheme.titleMedium),
+                    Text('routineTodayNotice'.tr, style: theme.textTheme.bodySmall),
+                    FutureBuilder<Map<String, int>>(
+                      future: RoutineRepository(c.repository).progress(DateTime.now()),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) return const SizedBox.shrink();
+                        final count = snapshot.data!['today']!;
+                        final goal = snapshot.data!['goal']!;
+                        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('$count / $goal', style: theme.textTheme.labelMedium),
+                          CleanProgress(value: count / goal),
+                        ]);
+                      },
+                    ),
+                  ])),
+                  const Icon(Icons.chevron_right),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: CleanPanel(
+                  onTap: () => Get.to(() => const RoutinePage(mode: 'memory')),
+                  child: Column(children: [
+                    const CleanIcon(Icons.calendar_month_outlined),
+                    const SizedBox(height: 6),
+                    Text('routine_memory'.tr, textAlign: TextAlign.center),
+                  ]),
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: CleanPanel(
+                  onTap: () => Get.to(() => const RoutinePage(mode: 'quick')),
+                  child: Column(children: [
+                    const CleanIcon(Icons.sd_storage_outlined),
+                    const SizedBox(height: 6),
+                    Text('routine_quick'.tr, textAlign: TextAlign.center),
+                  ]),
+                )),
+              ]),
+              if (Get.isRegistered<LocalAnalysisService>()) ...[
+                const SizedBox(height: 20),
+                CleanSectionTitle('analysis'.tr),
+                CleanPanel(
+                  onTap: () => Get.to(() => const AnalysisPage()),
+                  child: Row(children: [
+                    const CleanIcon(Icons.auto_awesome, size: 52),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('analysis'.tr, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),
+                    ])),
+                    const Icon(Icons.arrow_forward_rounded),
+                  ]),
+                ),
+              ],
+              const SizedBox(height: 20),
               CleanSectionTitle('libraryOverview'.tr),
               Row(children: [
                 Expanded(child: _HomeMetric(icon: Icons.photo_outlined, label: 'photos'.tr, value: count('photos'),
@@ -302,23 +553,7 @@ class HomePage extends StatelessWidget {
                   CleanProgress(value: (1 - free / capacity).toDouble(), height: 8),
                 ],
               ])),
-              if (Get.isRegistered<LocalAnalysisService>()) ...[
-                const SizedBox(height: 20),
-                CleanSectionTitle('analysis'.tr),
-                CleanPanel(
-                  onTap: () => Get.to(() => const AnalysisPage()),
-                  child: Row(children: [
-                    const CleanIcon(Icons.auto_awesome, size: 52),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('analysis'.tr, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 4),
-                      Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),
-                    ])),
-                    const Icon(Icons.arrow_forward_rounded),
-                  ]),
-                ),
-              ],
+
             ],
           );
         },
@@ -691,6 +926,8 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: 12),
         CleanSectionTitle('toolsSection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
+        const RoutineReminderTile(),
+        const RoutineProgressTile(),
         if (Get.isRegistered<LocalAnalysisService>())
           ListTile(
             leading: const CleanIcon(Icons.auto_awesome, size: 38),

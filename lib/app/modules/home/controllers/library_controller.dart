@@ -22,6 +22,9 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   final indexed = 0.obs;
   final storage = <String, dynamic>{}.obs;
   final albums = <AssetPathEntity>[].obs;
+  // 첫 동기화는 기준선으로만 사용하고, 이후 발견한 사진을 새 사진으로 분류한다.
+  int? discoverySince;
+  bool _discoveryLoaded = false;
   bool _resync = false;
   bool _requestOnResync = false;
   bool _albumLoading = false;
@@ -78,6 +81,13 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       if (permission.value != previous || permission.value == PermissionState.limited) {
         ready.value = false;
       }
+      final previousScan = int.tryParse(await repository.setting('lastDiscoverySync') ?? '');
+      if (!_discoveryLoaded) {
+        discoverySince = previousScan;
+        _discoveryLoaded = true;
+      }
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final scanTime = previousScan != null && previousScan >= now ? previousScan + 1 : now;
       await repository.db.execute(
         'CREATE TEMP TABLE IF NOT EXISTS scan_assets(id TEXT PRIMARY KEY,type INTEGER,created INTEGER,modified INTEGER,width INTEGER,height INTEGER,duration INTEGER)',
       );
@@ -151,7 +161,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         );
         // 구형 SQLite에서도 작동하도록 UPSERT 대신 INSERT OR IGNORE + UPDATE를 사용한다.
         await txn.execute(
-          'INSERT OR IGNORE INTO media_assets(id,type,created,modified,width,height,duration) SELECT id,type,created,modified,width,height,duration FROM scan_assets',
+          'INSERT OR IGNORE INTO media_assets(id,type,created,modified,width,height,duration,first_seen) SELECT id,type,created,modified,width,height,duration,? FROM scan_assets',
+          [previousScan == null ? 0 : scanTime],
         );
         final fields = ['type', 'created', 'modified', 'width', 'height', 'duration'];
         final assignments = fields.map((field) =>
@@ -164,9 +175,14 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         await txn.rawUpdate(
           "UPDATE media_assets SET visible=CASE WHEN id IN (SELECT id FROM scan_assets) AND state!='deleted' THEN 1 ELSE 0 END WHERE visible!=CASE WHEN id IN (SELECT id FROM scan_assets) AND state!='deleted' THEN 1 ELSE 0 END",
         );
+        await txn.rawInsert(
+          "INSERT OR REPLACE INTO app_settings(key,value) VALUES('lastDiscoverySync',?)",
+          [scanTime.toString()],
+        );
         return changedIds.isNotEmpty;
       });
       if (changed || permission.value != previous) ThumbnailCache.clear();
+      discoverySince ??= scanTime;
       ready.value = true;
       if (changed || permission.value != previous || revision.value == 0) {
         revision.value++;
@@ -255,9 +271,10 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     bool favoritesOnly = false,
     MediaOrder order = MediaOrder.newest,
     int limit = 60,
+    List<String>? ids,
   }) async {
     final args = <Object?>[];
-    final filter = MediaScope(month: month, type: type, albumId: albumId).where(args);
+    final filter = MediaScope(month: month, type: type, albumId: albumId, ids: ids).where(args);
     final conditions = <String>['visible=1', filter];
     if (state != null) {
       conditions.add('state=?');
@@ -328,10 +345,10 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<Map<String, Object?>> statsForType(
-    int type, {String? month, String? albumId}
+    int type, {String? month, String? albumId, List<String>? ids}
   ) async {
     final args = <Object?>[];
-    final filter = MediaScope(type: type, month: month, albumId: albumId).where(args);
+    final filter = MediaScope(type: type, month: month, albumId: albumId, ids: ids).where(args);
     return (await repository.db.rawQuery(
       "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining FROM media_assets WHERE $_reviewScope AND $filter",
       args,

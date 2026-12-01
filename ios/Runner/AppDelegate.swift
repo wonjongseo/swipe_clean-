@@ -2,6 +2,7 @@ import Flutter
 import UIKit
 import Photos
 import AVFoundation
+import UserNotifications
 
 // Photos의 원본 데이터 요청을 중단하고 불완전한 임시 사본을 정리한다.
 private final class AnalysisCopy {
@@ -47,6 +48,43 @@ private final class AnalysisCopy {
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
+  private let systemFeatures = SystemFeatures()
+
+  override func applicationDidBecomeActive(_ application: UIApplication) {
+    super.applicationDidBecomeActive(application)
+    systemFeatures.consumeShareMarker()
+  }
+
+  override func application(_ application: UIApplication, open url: URL,
+                            options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+    if let route = SwipeSystem.route(url: url) {
+      systemFeatures.enqueue(route)
+      return true
+    }
+    return super.application(application, open: url, options: options)
+  }
+
+  override func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem,
+                            completionHandler: @escaping (Bool) -> Void) {
+    if SwipeSystem.routes.contains(shortcutItem.type) {
+      systemFeatures.enqueue(shortcutItem.type)
+      completionHandler(true)
+    } else {
+      super.application(application, performActionFor: shortcutItem, completionHandler: completionHandler)
+    }
+  }
+
+  override func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                       didReceive response: UNNotificationResponse,
+                                       withCompletionHandler completionHandler: @escaping () -> Void) {
+    if response.notification.request.identifier == "swipeclean.daily" {
+      systemFeatures.enqueue("today_review")
+      completionHandler()
+      return
+    }
+    super.userNotificationCenter(center, didReceive: response, withCompletionHandler: completionHandler)
+  }
+
   private var cancelledThrough: Int64 = 0
   private var copies: [Int64: AnalysisCopy] = [:]
   private func cancelled(_ token: Int64?) -> Bool {
@@ -57,6 +95,7 @@ private final class AnalysisCopy {
   // 화면 유지 플래그는 백그라운드 진입 시에도 반드시 해제한다.
   override func applicationDidEnterBackground(_ application: UIApplication) {
     application.isIdleTimerDisabled = false
+    systemFeatures.analysisStatus(running: false)
     super.applicationDidEnterBackground(application)
   }
 
@@ -65,10 +104,21 @@ private final class AnalysisCopy {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
+    UNUserNotificationCenter.current().delegate = self
+    systemFeatures.installShortcuts()
+    // 이전 강제 종료에서 남아 있는 활동 표시를 정리한다.
+    systemFeatures.analysisStatus(running: false)
+    if let shortcut = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
+      systemFeatures.enqueue(shortcut.type)
+    }
+    if let url = launchOptions?[.url] as? URL, let route = SwipeSystem.route(url: url) {
+      systemFeatures.enqueue(route)
+    }
     // 이전 종료에서 남은 앱 전용 임시 분석 파일만 정리한다.
     let analysisDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("swipe-analysis", isDirectory: true)
     try? FileManager.default.removeItem(at: analysisDirectory)
     if let controller = window?.rootViewController as? FlutterViewController {
+      systemFeatures.register(controller.binaryMessenger)
       FlutterMethodChannel(name: "swipe_clean/device", binaryMessenger: controller.binaryMessenger)
         .setMethodCallHandler { call, result in
           if call.method == "setAnalysisAwake" {

@@ -91,6 +91,9 @@ class AnalysisQueries {
         args.add(blurThreshold);
       case 'screenshots':
         condition = 'm.type=1 AND a.screenshot=1';
+      case 'oldScreenshots':
+        condition = 'm.type=1 AND a.screenshot=1 AND m.created<?';
+        args.add(DateTime.now().subtract(const Duration(days: 90)).millisecondsSinceEpoch);
       case 'largeVideos':
         condition = 'm.type=2 AND COALESCE(m.bytes,a.bytes,0)>=100000000';
       case 'videos':

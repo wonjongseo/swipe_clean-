@@ -70,3 +70,11 @@ android {
 flutter {
     source = "../.."
 }
+
+
+// 사용자가 직접 시작한 기기 내 OCR. Firebase 또는 클라우드 모델을 사용하지 않는다.
+dependencies {
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+}

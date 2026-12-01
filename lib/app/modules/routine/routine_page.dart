@@ -1,0 +1,294 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:photo_manager/photo_manager.dart';
+
+import '../../core/services/platform/system_bridge.dart';
+import '../../data/repositories/routine_repository.dart';
+import '../../widgets/clean_ui.dart';
+import '../analysis/analysis_page.dart';
+import '../home/controllers/library_controller.dart';
+import '../statistics/statistics_page.dart';
+import '../swipe/views/swipe_page.dart';
+import 'smart_screenshot_page.dart';
+import 'share_review_page.dart';
+
+class RoutinePage extends StatefulWidget {
+  const RoutinePage({super.key, this.mode = 'today'});
+  final String mode;
+
+  @override
+  State<RoutinePage> createState() => _RoutinePageState();
+}
+
+class _RoutinePageState extends State<RoutinePage> {
+  final c = Get.find<LibraryController>();
+  late final routine = RoutineRepository(c.repository);
+  late Future<Map<String, int>> progress;
+  bool opening = false;
+  late Worker worker;
+
+  @override
+  void initState() {
+    super.initState();
+    progress = routine.progress(DateTime.now());
+    worker = ever(c.revision, (_) {
+      if (mounted) setState(() => progress = routine.progress(DateTime.now()));
+    });
+  }
+
+  @override
+  void dispose() {
+    worker.dispose();
+    super.dispose();
+  }
+
+  Future<void> start(String mode) async {
+    if (opening || c.busy.value || c.deleting.value ||
+        !c.permission.value.hasAccess || !c.ready.value) return;
+    setState(() => opening = true);
+    try {
+      final now = DateTime.now();
+      final ids = mode == 'today'
+          ? await routine.todaySession(now)
+          : await routine.photoBatch(mode, now, since: c.discoverySince);
+      if (!mounted) return;
+      if (!c.ready.value || !c.permission.value.hasAccess || c.busy.value) return;
+      if (ids.isEmpty) {
+        Get.snackbar('SwipeClean', 'routineNoItems'.tr);
+        return;
+      }
+      await Get.to(() => SwipePage(
+        ids: ids,
+        title: ('routine_$mode').tr,
+      ));
+    } catch (_) {
+      if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr);
+    } finally {
+      if (mounted) setState(() {
+        opening = false;
+        progress = routine.progress(DateTime.now());
+      });
+    }
+  }
+
+  Widget tile(String label, IconData icon, VoidCallback? action, {String? detail}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: CleanPanel(
+          onTap: action,
+          child: Row(children: [
+            CleanIcon(icon),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label.tr, style: Theme.of(context).textTheme.titleMedium),
+              if (detail != null) Text(detail.tr, style: Theme.of(context).textTheme.bodySmall),
+            ])),
+            const Icon(Icons.chevron_right),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(('routine_${widget.mode}').tr)),
+    body: Obx(() {
+      final allowed = c.ready.value && c.permission.value.hasAccess &&
+          !c.busy.value && !c.deleting.value;
+      if (!c.permission.value.hasAccess) {
+        return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
+      }
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (widget.mode == 'share') ...[
+            CleanPanel(child: Text('routineShareNotice'.tr)),
+            const SizedBox(height: 12),
+            tile('photos', Icons.photo_library_outlined,
+                allowed ? () => Get.to(() => const SwipePage()) : null),
+            tile('videos', Icons.video_library_outlined,
+                allowed ? () => Get.to(() => const SwipePage(type: 2)) : null),
+          ] else if (widget.mode == 'quick') ...[
+            Text('routineQuickNotice'.tr),
+            const SizedBox(height: 12),
+            for (final kind in ['largeVideos', 'oldScreenshots', 'duplicate', 'similar', 'blurry'])
+              tile(kind, Icons.auto_awesome_outlined,
+                allowed ? () => Get.to(() => AnalysisResultsPage(kind: kind)) : null),
+            tile('routine_share', Icons.share_outlined,
+                allowed ? () => Get.to(() => const SharedReviewPage()) : null),
+            tile('routineSmart', Icons.text_snippet_outlined,
+                allowed ? () => Get.to(() => const SmartScreenshotPage()) : null),
+            tile('analysis', Icons.analytics_outlined,
+                allowed ? () => Get.to(() => const AnalysisPage()) : null),
+          ] else ...[
+            if (widget.mode == 'today')
+              FutureBuilder<Map<String, int>>(
+                future: progress,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return Text('loadError'.tr);
+                  if (!snapshot.hasData) return const LinearProgressIndicator();
+                  final data = snapshot.data!;
+                  final goal = data['goal']!;
+                  final today = data['today']!;
+                  return CleanPanel(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('routineGoal'.tr),
+                      Text('$today / $goal', style: Theme.of(context).textTheme.headlineLarge),
+                      CleanProgress(value: today / goal),
+                      const SizedBox(height: 12),
+                      Wrap(spacing: 8, children: [
+                        for (final value in [10, 20, 50])
+                          ChoiceChip(
+                            label: Text('$value'),
+                            selected: goal == value,
+                            onSelected: opening ? null : (_) async {
+                              await routine.setGoal(value);
+                              c.revision.value++;
+                            },
+                          ),
+                      ]),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        onPressed: allowed && !opening && today < goal ? () => start('today') : null,
+                        icon: const Icon(Icons.swipe_rounded),
+                        label: Text((today >= goal ? 'routineGoalDone' : 'start').tr),
+                      ),
+                      if (today >= goal)
+                        TextButton(
+                          onPressed: allowed ? () => Get.to(() => const SwipePage()) : null,
+                          child: Text('routineContinue'.tr),
+                        ),
+                      const SizedBox(height: 8),
+                      Text('${'routineWeek'.tr}: ${data['week']}'),
+                      TextButton(onPressed: () => Get.to(() => const StatisticsPage()),
+                          child: Text('statistics'.tr)),
+                    ],
+                  ));
+                },
+              )
+            else ...[
+              CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text((widget.mode == 'memory' ? 'routineMemoryNotice' : 'routineNewNotice').tr),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: allowed && !opening ? () => start(widget.mode) : null,
+                  icon: const Icon(Icons.swipe_rounded),
+                  label: Text('start'.tr),
+                ),
+              ])),
+            ],
+            const SizedBox(height: 12),
+            if (widget.mode != 'memory')
+              tile('routine_memory', Icons.calendar_month_outlined,
+                allowed ? () => Get.to(() => const RoutinePage(mode: 'memory'), preventDuplicates: false) : null),
+            if (widget.mode != 'new')
+              tile('routine_new', Icons.new_releases_outlined,
+                allowed ? () => Get.to(() => const RoutinePage(mode: 'new'), preventDuplicates: false) : null),
+            tile('routine_quick', Icons.storage_outlined,
+                allowed ? () => Get.to(() => const RoutinePage(mode: 'quick'), preventDuplicates: false) : null),
+          ],
+        ],
+      );
+    }),
+  );
+}
+
+/// 알림은 사용자가 명시적으로 시간을 선택해 허용했을 때만 사용한다.
+class RoutineReminderTile extends StatefulWidget {
+  const RoutineReminderTile({super.key});
+  @override
+  State<RoutineReminderTile> createState() => _RoutineReminderTileState();
+}
+
+class _RoutineReminderTileState extends State<RoutineReminderTile> {
+  final repository = Get.find<LibraryController>().repository;
+  late Future<String?> setting;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    setting = repository.setting('routineReminder');
+  }
+
+  Future<void> change(bool enabled, String? old) async {
+    if (saving) return;
+    final parts = (old ?? '19:00').split(':');
+    final initial = TimeOfDay(
+      hour: (int.tryParse(parts.first) ?? 19).clamp(0, 23).toInt(),
+      minute: (int.tryParse(parts.last) ?? 0).clamp(0, 59).toInt(),
+    );
+    final time = enabled ? await showTimePicker(context: context, initialTime: initial) : initial;
+    if (time == null || !mounted) return;
+    setState(() => saving = true);
+    try {
+      final ok = await SystemBridge.reminder(enabled: enabled, hour: time.hour, minute: time.minute);
+      if (!ok) {
+        await repository.setSetting('routineReminder', '');
+        Get.snackbar('SwipeClean', 'routineReminderUnavailable'.tr);
+      } else {
+        await repository.setSetting('routineReminder',
+            enabled ? '${time.hour.toString().padLeft(2,'0')}:${time.minute.toString().padLeft(2,'0')}' : '');
+      }
+    } finally {
+      if (mounted) setState(() {
+        saving = false;
+        setting = repository.setting('routineReminder');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: setting,
+    builder: (context, snapshot) {
+      final time = snapshot.data;
+      final on = time != null && time.isNotEmpty;
+      return ListTile(
+        leading: const CleanIcon(Icons.notifications_none, size: 38),
+        title: Text('routineReminder'.tr),
+        subtitle: Text(on ? time : 'routineReminderOff'.tr),
+        onTap: saving || snapshot.connectionState != ConnectionState.done ? null : () => change(true, time),
+        trailing: Switch(
+          value: on,
+          onChanged: saving || snapshot.connectionState != ConnectionState.done ? null : (value) => change(value, time),
+        ),
+      );
+    },
+  );
+}
+
+
+class RoutineProgressTile extends StatefulWidget {
+  const RoutineProgressTile({super.key});
+  @override
+  State<RoutineProgressTile> createState() => _RoutineProgressTileState();
+}
+
+class _RoutineProgressTileState extends State<RoutineProgressTile> {
+  final c = Get.find<LibraryController>();
+  late Future<String?> enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    enabled = c.repository.setting('routineProgress');
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: enabled,
+    builder: (context, snapshot) => SwitchListTile(
+      secondary: const CleanIcon(Icons.timeline, size: 38),
+      title: Text('routineProgress'.tr),
+      subtitle: Text('routineProgressNotice'.tr),
+      value: snapshot.data == 'true',
+      onChanged: snapshot.connectionState != ConnectionState.done ? null : (value) async {
+        await c.repository.setSetting('routineProgress', value.toString());
+        c.revision.value++;
+        if (!value) await SystemBridge.analysisStatus(running: false);
+        if (mounted) setState(() => enabled = c.repository.setting('routineProgress'));
+      },
+    ),
+  );
+}

@@ -168,3 +168,14 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 한국어/일본어/영어 후원 UI와 스토어 지역 가격, 신규 기본 상품 ID를 적용한다.
 - 광고/사진 삭제/정리 DB는 변경하지 않고 모의 스토어 회귀 테스트와 등록·테스트 문서를 추가한다.
 - Flutter/Dart SDK 및 스토어 계정 부재로 dart format, flutter analyze/test, 플랫폼 빌드와 실제 결제 검증은 미실행이다.
+
+
+## 2026-12-01 — 네이티브 플랫폼 활용 및 재방문 기능 1차
+
+- 오늘의 1분 정리(10/20/50장), 과거의 오늘, 신규 발견 사진, 빠른 용량 추천, 주간 요약, 선택형 일일 알림.
+- SQLite v5: first_seen 및 집계 인덱스 추가, 기존 분류/이력 보존. 공유 및 정리 세션 범위 구분.
+- 홈 분석 카드 상단, 로드한 분석 목록의 좌우 미리보기, 넓은 화면의 결과/미리보기 동시 표시.
+- Runner의 OS 진입 MethodChannel, CleanupWidget/ReviewAction Target, App Intents/Quick Actions/지원 OS의 Control/Live Activity, Android 홈 위젯/TileService/Shortcut/Share Intent/알림.
+- 기기 내 Vision 및 ML Kit OCR: 선택형 30장 배치, 추정 분류, 원문 저장 없음. 외부 기능에서 삭제하지 않음.
+- App Group/Bundle ID/서명, 실제 SDK 버전 및 알림 권한 세부 안내: docs/NATIVE_SETUP.md. docs/PRODUCT_SPEC.md v1.2 갱신.
+- BGTaskScheduler/WorkManager 백그라운드 분석, 별도 Apple Watch/Wear OS, 별도 Spotlight 색인, 전체 적응형 UI는 후속 작업. 신규 Flutter/Native 컴파일 및 실기기 검증 미완료: 환경에 Dart/Flutter 및 플랫폼 SDK 없음. 정적/합성 SQL 검증만 수행하며 개인 사진 삭제는 하지 않음.

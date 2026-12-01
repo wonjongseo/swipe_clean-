@@ -7,7 +7,7 @@ class AppDatabase {
   static Future<AppDatabase> open({String? path}) async => AppDatabase(
     await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'swipe_clean.db'),
-      version: 4,
+      version: 5,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _addPagingIndexes(db);
         if (oldVersion < 3) await _addAnalysis(db);
@@ -18,6 +18,7 @@ class AppDatabase {
           await db.delete('analysis_groups');
           await db.delete('analysis_features');
         }
+        if (oldVersion < 5) await _addDiscovery(db);
       },
       onCreate: (db, version) async {
         await db.execute(
@@ -44,9 +45,20 @@ class AppDatabase {
         await _addPagingIndexes(db);
         await _addAnalysis(db);
         await _addAlbumMembership(db);
+        await _addDiscovery(db);
       },
     ),
   );
+  static Future<void> _addDiscovery(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(media_assets)');
+    if (!columns.any((column) => column['name'] == 'first_seen')) {
+      await db.execute('ALTER TABLE media_assets ADD COLUMN first_seen INTEGER NOT NULL DEFAULT 0');
+    }
+    await db.execute('CREATE INDEX IF NOT EXISTS media_discovered ON media_assets(visible, first_seen)');
+    await db.execute('CREATE INDEX IF NOT EXISTS cleanup_actions_created ON cleanup_actions(created, asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS cleanup_history_created ON cleanup_history(created, asset_id)');
+  }
+
   static Future<void> _addAlbumMembership(Database db) async {
     await db.execute(
       'CREATE TABLE IF NOT EXISTS album_members(album_id TEXT NOT NULL, asset_id TEXT NOT NULL, PRIMARY KEY(album_id,asset_id))',

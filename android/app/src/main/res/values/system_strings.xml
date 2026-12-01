@@ -1,0 +1,9 @@
+<resources>
+  <string name="widget_today">Today’s cleanup</string>
+  <string name="widget_memory">On this day</string>
+  <string name="widget_analysis">Photo analysis</string>
+  <string name="widget_progress">%1$d / %2$d reviewed</string>
+  <string name="widget_open">Open app to refresh</string>
+  <string name="reminder_channel">Cleanup reminders</string>
+  <string name="reminder_text">Take a moment to review your photos.</string>
+</resources>

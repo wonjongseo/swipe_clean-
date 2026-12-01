@@ -16,12 +16,14 @@ class ReviewPreviewPage extends StatefulWidget {
     required this.initialIndex,
     required this.scope,
     this.fromHistory = false,
+    this.readOnly = false,
   });
 
   final List<MediaRecord> records;
   final int initialIndex;
   final MediaScope scope;
   final bool fromHistory;
+  final bool readOnly;
 
   @override
   State<ReviewPreviewPage> createState() => _ReviewPreviewPageState();
@@ -33,6 +35,10 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   late Future<MediaRecord?> record;
   late Worker worker;
   bool saving = false;
+  final transform = TransformationController();
+  Offset? dragStart;
+  int? dragPointer;
+  bool multiTouch = false;
 
   @override
   void initState() {
@@ -53,6 +59,7 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   @override
   void dispose() {
     worker.dispose();
+    transform.dispose();
     super.dispose();
   }
 
@@ -60,13 +67,14 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
     final next = index + delta;
     if (saving || next < 0 || next >= widget.records.length) return;
     setState(() {
+      transform.value = Matrix4.identity();
       index = next;
       record = _read();
     });
   }
 
   bool _wasReviewed() {
-    if (widget.records.isEmpty || index < 0 || index >= widget.records.length) return false;
+    if (widget.readOnly || widget.records.isEmpty || index < 0 || index >= widget.records.length) return false;
     final state = widget.records[index].state;
     return state == ReviewState.kept || state == ReviewState.pendingDeletion;
   }
@@ -137,11 +145,39 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
                   borderRadius: BorderRadius.circular(16),
                   child: ColoredBox(
                     color: const Color(0xff17211e),
-                    child: InteractiveViewer(
-                      key: ValueKey('review-${item.id}:${item.data['modified']}'),
-                      minScale: 1, maxScale: 4,
-                      child: SizedBox.expand(
-                        child: MediaThumbnail(item.id, size: 1080, fit: BoxFit.contain),
+                    child: Listener(
+                      onPointerDown: (event) {
+                        if (dragPointer != null) {
+                          multiTouch = true;
+                          return;
+                        }
+                        dragPointer = event.pointer;
+                        dragStart = event.position;
+                        multiTouch = false;
+                      },
+                      onPointerCancel: (_) {
+                        dragPointer = null;
+                        dragStart = null;
+                      },
+                      onPointerUp: (event) {
+                        if (event.pointer != dragPointer) return;
+                        final start = dragStart;
+                        dragPointer = null;
+                        dragStart = null;
+                        if (disabled || multiTouch || start == null ||
+                            transform.value.getMaxScaleOnAxis() > 1.01) return;
+                        final delta = event.position - start;
+                        if (delta.dx.abs() > 50 && delta.dx.abs() > delta.dy.abs()) {
+                          _move(delta.dx < 0 ? 1 : -1);
+                        }
+                      },
+                      child: InteractiveViewer(
+                        key: ValueKey('review-${item.id}:${item.data['modified']}'),
+                        transformationController: transform,
+                        minScale: 1, maxScale: 4,
+                        child: SizedBox.expand(
+                          child: MediaThumbnail(item.id, size: 1080, fit: BoxFit.contain),
+                        ),
                       ),
                     ),
                   ),
@@ -203,7 +239,7 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
           ),
         ),
         TextButton(onPressed: saving ? null : () => Get.back(),
-          child: Text((widget.fromHistory ? 'reviewReturnList' : 'reviewReturn').tr)),
+          child: Text((widget.readOnly || widget.fromHistory ? 'reviewReturnList' : 'reviewReturn').tr)),
       ]);
     })),
   );

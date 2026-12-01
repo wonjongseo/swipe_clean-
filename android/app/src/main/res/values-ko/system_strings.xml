@@ -1,0 +1,9 @@
+<resources>
+  <string name="widget_today">오늘의 정리</string>
+  <string name="widget_memory">과거의 오늘</string>
+  <string name="widget_analysis">사진 분석</string>
+  <string name="widget_progress">%1$d / %2$d 검토</string>
+  <string name="widget_open">앱에서 확인</string>
+  <string name="reminder_channel">정리 알림</string>
+  <string name="reminder_text">잠깐 사진을 정리해 보세요.</string>
+</resources>

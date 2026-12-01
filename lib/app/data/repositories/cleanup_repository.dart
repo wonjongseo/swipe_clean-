@@ -194,6 +194,7 @@ class CleanupRepository {
     await txn.delete('cleanup_actions');
     await txn.delete('cleanup_history');
     await txn.delete('review_events');
+    await txn.delete('app_settings', where: 'key=?', whereArgs: ['routineSession']);
   });
   Future<String?> setting(String key) async {
     final rows = await db.query(

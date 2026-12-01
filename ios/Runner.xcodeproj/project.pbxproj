@@ -19,6 +19,16 @@
 		AB0000000000000000000001 /* ja.lproj in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* ja.lproj */; };
 		AB0000000000000000000002 /* en.lproj in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* en.lproj */; };
 		B592F29F658E556D75F86939 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F66DD2EEC67EBCE794186FB3 /* Pods_Runner.framework */; };
+		51176FA94045EE30C44E95D5 /* runner-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
+		50D8D325E85816137FA9F825 /* runner-shared-intents */ = { isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2;  };
+		022ECD862A7E862CDCE7E34F /* runner-system-features */ = { isa = PBXBuildFile; fileRef = FFD5D850EBD1BF216E792908;  };
+		1751F26FE1F33B98FED29B1E /* widget-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
+		CF6B8D6A0248DD98D6C0D0CD /* widget-shared-intents */ = { isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2;  };
+		8D78919C9BEAB0A634B7B9AD /* widget-widget-swift */ = { isa = PBXBuildFile; fileRef = FD97A9F49164DFB00B809B20;  };
+		BE6868A88CC8CAC3A629B360 /* widget-embed */ = { isa = PBXBuildFile; fileRef = 7666A8878E971BF6D0B164F0; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F930C8E71CEF33D2A9F167FF /* review-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
+		4B6BC269CEF3FFAAD1B85798 /* review-action-swift */ = { isa = PBXBuildFile; fileRef = 8933BB221A32C3D8AD57B861;  };
+		57B5C4D3798DF474AD41527C /* review-embed */ = { isa = PBXBuildFile; fileRef = 3BC5B3A43F585190BDAE46A6; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,6 +39,8 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		99F2F49E271F2FB7F148EEE5 /* widget-proxy */ = { isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = 8C458F64CEC3E1E501E65672; remoteInfo = CleanupWidget; };
+		E1467F02F2B40DBD3BF7355F /* review-proxy */ = { isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = C69B52A8333272228B97AFC4; remoteInfo = ReviewAction; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -42,6 +54,7 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		24D72B73893F133E4AE1C0FF /* embed-extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (BE6868A88CC8CAC3A629B360, 57B5C4D3798DF474AD41527C,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -71,6 +84,15 @@
 		DEB8E386E669A970E956DA49 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		F66DD2EEC67EBCE794186FB3 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCB9D14E414058C7EBD7EDBA /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		7563BD9C72AE36BE9B511F97 /* shared-route */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/SystemRoute.swift"; sourceTree = SOURCE_ROOT; };
+		06D4CBEFE202FA65610337D2 /* shared-intents */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/SystemIntents.swift"; sourceTree = SOURCE_ROOT; };
+		FFD5D850EBD1BF216E792908 /* system-features */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Runner/SystemFeatures.swift"; sourceTree = SOURCE_ROOT; };
+		FD97A9F49164DFB00B809B20 /* widget-swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CleanupWidget/CleanupWidget.swift"; sourceTree = SOURCE_ROOT; };
+		81935D74587CAC2847104505 /* widget-plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CleanupWidget/Info.plist"; sourceTree = SOURCE_ROOT; };
+		8933BB221A32C3D8AD57B861 /* action-swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewAction/ReviewActionController.swift"; sourceTree = SOURCE_ROOT; };
+		59E30F6E7B0B2DD0DE146EBA /* action-plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ReviewAction/Info.plist"; sourceTree = SOURCE_ROOT; };
+		7666A8878E971BF6D0B164F0 /* widget-product */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CleanupWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3BC5B3A43F585190BDAE46A6 /* review-product */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReviewAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +112,8 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8AA4C5C1DA2A8500946C2AE8 /* widget-frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D3D10050B131F7CE48F84B06 /* review-frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -116,6 +140,13 @@
 			isa = PBXGroup;
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
+				7563BD9C72AE36BE9B511F97 /* shared-route */,
+				06D4CBEFE202FA65610337D2 /* shared-intents */,
+				FFD5D850EBD1BF216E792908 /* system-features */,
+				FD97A9F49164DFB00B809B20 /* widget-swift */,
+				81935D74587CAC2847104505 /* widget-plist */,
+				8933BB221A32C3D8AD57B861 /* action-swift */,
+				59E30F6E7B0B2DD0DE146EBA /* action-plist */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
@@ -128,6 +159,8 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				3BC5B3A43F585190BDAE46A6 /* ReviewAction.appex */,
+				7666A8878E971BF6D0B164F0 /* CleanupWidget.appex */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -201,6 +234,7 @@
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
 				69B1FB2A8A4368D89DC3830D /* [CP] Check Pods Manifest.lock */,
+				24D72B73893F133E4AE1C0FF /* Embed App Extensions */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
@@ -213,12 +247,16 @@
 			buildRules = (
 			);
 			dependencies = (
+				E610968F80101C60FD73B4CE,
+				309F8529DFFF4609205531D3,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
+		8C458F64CEC3E1E501E65672 /* CleanupWidget */ = { isa = PBXNativeTarget; buildConfigurationList = D544FBF3531C403D5D4553FE; buildPhases = (26D9E70CD601AE70BDD790B4, 8AA4C5C1DA2A8500946C2AE8, D404EECCA81A331A2EE06BF3,); buildRules = (); dependencies = (); name = CleanupWidget; productName = CleanupWidget; productReference = 7666A8878E971BF6D0B164F0; productType = "com.apple.product-type.app-extension"; };
+		C69B52A8333272228B97AFC4 /* ReviewAction */ = { isa = PBXNativeTarget; buildConfigurationList = A71ED164017A0AB04ED77080; buildPhases = (8F7F0644145944EF3FDB33DE, D3D10050B131F7CE48F84B06, 4222247CA953EBD4C69889C5,); buildRules = (); dependencies = (); name = ReviewAction; productName = ReviewAction; productReference = 3BC5B3A43F585190BDAE46A6; productType = "com.apple.product-type.app-extension"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -254,6 +292,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				8C458F64CEC3E1E501E65672 /* CleanupWidget */,
+				C69B52A8333272228B97AFC4 /* ReviewAction */,
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 			);
@@ -282,6 +322,8 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D404EECCA81A331A2EE06BF3 /* widget-resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4222247CA953EBD4C69889C5 /* review-resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -410,10 +452,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				51176FA94045EE30C44E95D5 /* shared-route */,
+				50D8D325E85816137FA9F825 /* shared-intents */,
+				022ECD862A7E862CDCE7E34F /* system-features */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		26D9E70CD601AE70BDD790B4 /* widget-sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (1751F26FE1F33B98FED29B1E, CF6B8D6A0248DD98D6C0D0CD, 8D78919C9BEAB0A634B7B9AD,); runOnlyForDeploymentPostprocessing = 0; };
+		8F7F0644145944EF3FDB33DE /* review-sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F930C8E71CEF33D2A9F167FF, 4B6BC269CEF3FFAAD1B85798,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -422,6 +469,8 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
+		E610968F80101C60FD73B4CE /* widget-dep */ = { isa = PBXTargetDependency; target = 8C458F64CEC3E1E501E65672; targetProxy = 99F2F49E271F2FB7F148EEE5; };
+		309F8529DFFF4609205531D3 /* review-dep */ = { isa = PBXTargetDependency; target = C69B52A8333272228B97AFC4; targetProxy = E1467F02F2B40DBD3BF7355F; };
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -488,6 +537,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SWIPECLEAN_BUNDLE_ID = com.example.swipeClean;
+				SWIPECLEAN_APP_GROUP = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -510,7 +561,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.swipeClean;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -618,6 +669,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SWIPECLEAN_BUNDLE_ID = com.example.swipeClean;
+				SWIPECLEAN_APP_GROUP = "";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -669,6 +722,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SWIPECLEAN_BUNDLE_ID = com.example.swipeClean;
+				SWIPECLEAN_APP_GROUP = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -693,7 +748,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.swipeClean;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -716,7 +771,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.swipeClean;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -724,6 +779,108 @@
 			};
 			name = Release;
 		};
+		EE3006C215462D618C1F332F /* widget-Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = CleanupWidget/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Debug; };
+		56D4E5400F0602B7D252029C /* widget-Profile */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = CleanupWidget/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Profile; };
+		F408FCE7EB472BDF72ED9310 /* widget-Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = CleanupWidget/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Release; };
+		8344DBA596E684220DA4AEEB /* review-Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = ReviewAction/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Debug; };
+		D1BA732A8556CAF0D322F307 /* review-Profile */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = ReviewAction/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Profile; };
+		2E63CF767F704A36762F77C8 /* review-Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            DEVELOPMENT_TEAM = 6B7JBM5DS9;
+            GENERATE_INFOPLIST_FILE = NO;
+            INFOPLIST_FILE = ReviewAction/Info.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
+            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+            ENABLE_USER_SCRIPT_SANDBOXING = NO;
+        }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -757,6 +914,8 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D544FBF3531C403D5D4553FE /* widget-configlist */ = { isa = XCConfigurationList; buildConfigurations = (EE3006C215462D618C1F332F, F408FCE7EB472BDF72ED9310, 56D4E5400F0602B7D252029C,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A71ED164017A0AB04ED77080 /* review-configlist */ = { isa = XCConfigurationList; buildConfigurations = (8344DBA596E684220DA4AEEB, 2E63CF767F704A36762F77C8, D1BA732A8556CAF0D322F307,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
