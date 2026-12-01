@@ -185,3 +185,10 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - `CleanupWidget.swift`에서 iOS 16 이상 전용 `View.fontWeight` 대신 기존 iOS 15에서도 사용할 수 있는 `Font.weight`를 적용한다. 제목/진행 수치/하단 라벨의 크기와 굵기는 동일하게 유지한다.
 - Runner 및 위젯의 iOS 15.0 최소 지원 버전과 기존 OS별 기능 분기는 변경하지 않는다. 사양서 v1.4 및 네이티브 QA 항목 갱신.
 - 사용자 Xcode 오류에 대해 관련 Swift 소스와 Deployment Target을 정적 검토했다. Xcode/Flutter/Dart SDK 부재로 실제 컴파일·Flutter 분석/테스트·실기기 확인은 미실행이다.
+
+## 2026-12-01 — 스와이프 사진 표시 영역 확대
+
+- 진행률/메타데이터/필름스트립/분류 버튼/안내 문구의 배치, 조작 크기 및 가로 여백을 유지한 채 현재·다음 사진만 안전 영역 전체 가로폭과 남은 높이를 사용한다. 상하 간격 축소, 사진 모서리 둥근 잘림 제거 및 스와이프 중 조작 영역 침범 방지.
+- 기존 사진 비율(BoxFit.contain), 로컬 썸네일 크기와 캐시, 화면 중앙선 스와이프 판정 및 삭제 확인을 유지한다.
+- `test/swipe_review_layout_test.dart` 추가: 작은 화면/필름스트립 확장/메타데이터 유무/사진 크기 및 조작 위치 확인. 사양서 v1.5 갱신.
+- 정적 소스 검토 완료. Flutter/Dart 및 iOS/Android SDK 미설치로 dart format/analyze/test 및 실기기·플랫폼 빌드는 미실행이다.

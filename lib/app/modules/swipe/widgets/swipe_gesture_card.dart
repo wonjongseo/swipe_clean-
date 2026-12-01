@@ -169,103 +169,101 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
       final height = constraints.maxHeight;
       final screenWidth = MediaQuery.sizeOf(context).width;
       final next = widget.nextCard;
-      return Stack(
-        fit: StackFit.expand,
-        clipBehavior: Clip.hardEdge,
-        children: [
-          if (next != null)
-            IgnorePointer(
-              child: ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
+      // 회전/이동 중 사진이 위아래 조작 영역을 가리지 않도록
+      // 고정된 사진 영역 전체에서 자른다. 정지 상태의 모서리는 잘리지 않는다.
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.hardEdge,
+          children: [
+            if (next != null)
+              IgnorePointer(
+                child: ExcludeSemantics(
                   child: RepaintBoundary(child: next),
                 ),
               ),
-            ),
-          // 이동하는 이미지가 아닌 카드의 고정 영역이 터치 입력을 받는다.
-          MediaQuery(
-            // 이 카드에서만 터치 슬롭을 낮춰 짧은 움직임도 빨리 인식한다.
-            data: MediaQuery.of(context).copyWith(
-              gestureSettings: const DeviceGestureSettings(touchSlop: 4.0),
-            ),
-            child: GestureDetector(
-              key: const ValueKey('swipe-gesture-surface'),
-              behavior: HitTestBehavior.opaque,
-              dragStartBehavior: DragStartBehavior.down,
-              onPanStart: widget.enabled ? _start : null,
-              onPanUpdate: widget.enabled ? _update : null,
-              onPanEnd: widget.enabled
-                  ? (details) {
-                      if (!_dragging || _settling) return;
-                      // 드래그 종료 이벤트의 실제 화면 위치를 사용한다.
-                      _lastGlobalX = details.globalPosition.dx;
-                      _travel = details.globalPosition - _startGlobal;
-                      unawaited(_finish(
-                        SwipeMotion.resolve(
-                          _travel,
-                          _lastGlobalX,
-                          screenWidth,
-                        ),
-                        width,
-                        height,
-                      ));
-                    }
-                  : null,
-              onPanCancel: widget.enabled
-                  ? () => unawaited(_finish(null, width, height))
-                  : null,
-              onTap: widget.enabled
-                  ? () {
-                      if (!_settling && !_dragging) widget.onTap();
-                    }
-                  : null,
-              child: ValueListenableBuilder<Offset>(
-                valueListenable: _offset,
-                // 이 이미지와 FutureBuilder는 매 프레임 다시 빌드하지 않는다.
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
+            // 이동하는 이미지가 아닌 카드의 고정 영역이 터치 입력을 받는다.
+            MediaQuery(
+              // 이 카드에서만 터치 슬롭을 낮춰 짧은 움직임도 빨리 인식한다.
+              data: MediaQuery.of(context).copyWith(
+                gestureSettings: const DeviceGestureSettings(touchSlop: 4.0),
+              ),
+              child: GestureDetector(
+                key: const ValueKey('swipe-gesture-surface'),
+                behavior: HitTestBehavior.opaque,
+                dragStartBehavior: DragStartBehavior.down,
+                onPanStart: widget.enabled ? _start : null,
+                onPanUpdate: widget.enabled ? _update : null,
+                onPanEnd: widget.enabled
+                    ? (details) {
+                        if (!_dragging || _settling) return;
+                        // 드래그 종료 이벤트의 실제 화면 위치를 사용한다.
+                        _lastGlobalX = details.globalPosition.dx;
+                        _travel = details.globalPosition - _startGlobal;
+                        unawaited(_finish(
+                          SwipeMotion.resolve(
+                            _travel,
+                            _lastGlobalX,
+                            screenWidth,
+                          ),
+                          width,
+                          height,
+                        ));
+                      }
+                    : null,
+                onPanCancel: widget.enabled
+                    ? () => unawaited(_finish(null, width, height))
+                    : null,
+                onTap: widget.enabled
+                    ? () {
+                        if (!_settling && !_dragging) widget.onTap();
+                      }
+                    : null,
+                child: ValueListenableBuilder<Offset>(
+                  valueListenable: _offset,
+                  // 이 이미지와 FutureBuilder는 매 프레임 다시 빌드하지 않는다.
                   child: RepaintBoundary(child: widget.child),
-                ),
-                builder: (context, offset, photo) {
-                  // 미리보기와 확정 판정은 동일한 화면 중심선 기준을 사용한다.
-                  final action = _settling
-                      ? _settlingAction
-                      : SwipeMotion.resolve(
-                          _travel,
-                          _lastGlobalX,
-                          screenWidth,
-                        );
-                  final rotation = (offset.dx / 2200)
-                      .clamp(-0.12, 0.12)
-                      .toDouble();
-                  return Transform.translate(
-                    offset: offset,
-                    transformHitTests: false,
-                    child: Transform.rotate(
-                      angle: rotation,
+                  builder: (context, offset, photo) {
+                    // 미리보기와 확정 판정은 동일한 화면 중심선 기준을 사용한다.
+                    final action = _settling
+                        ? _settlingAction
+                        : SwipeMotion.resolve(
+                            _travel,
+                            _lastGlobalX,
+                            screenWidth,
+                          );
+                    final rotation = (offset.dx / 2200)
+                        .clamp(-0.12, 0.12)
+                        .toDouble();
+                    return Transform.translate(
+                      offset: offset,
                       transformHitTests: false,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          photo!,
-                          if (action != null)
-                            Positioned(
-                              top: 16,
-                              left: 12,
-                              right: 12,
-                              child: Center(
-                                child: _SwipeLabel(action: action),
+                      child: Transform.rotate(
+                        angle: rotation,
+                        transformHitTests: false,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            photo!,
+                            if (action != null)
+                              Positioned(
+                                top: 16,
+                                left: 12,
+                                right: 12,
+                                child: Center(
+                                  child: _SwipeLabel(action: action),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     },
   );

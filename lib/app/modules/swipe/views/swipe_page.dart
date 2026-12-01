@@ -14,6 +14,7 @@ import 'review_history_page.dart';
 import 'review_preview_page.dart';
 import '../widgets/review_filmstrip.dart';
 import '../widgets/swipe_gesture_card.dart';
+import '../widgets/swipe_review_layout.dart';
 
 class SwipePage extends StatefulWidget {
   const SwipePage({super.key, this.month, this.albumId, this.title, this.type = 1, this.ids});
@@ -327,146 +328,140 @@ class _SwipePageState extends State<SwipePage> {
                 item.bytes == null ? 'unknown'.tr : formatBytes(item.bytes),
                 if (item.type == 2) '${item.data['duration']}s',
               ].join(' · ');
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: Column(
+              return SwipeReviewLayout(
+                header: Row(
                   children: [
-                    // 사진 영역을 넓게 유지하면서 진행률과 보조 조작을 한 줄에 배치한다.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Row(
-                        children: [
-                          Expanded(child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('${'reviewed'.tr}  ${total - remaining} / $total',
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall),
-                              const SizedBox(height: 6),
-                              CleanProgress(value: progress),
-                              const SizedBox(height: 4),
-                              Text('${'remaining'.tr}: $remaining',
-                                style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            ],
-                          )),
-                          const SizedBox(width: 10),
-                          IconButton.filledTonal(
-                            tooltip: 'undo'.tr,
-                            onPressed: !canAct ? null : () async {
-                              setState(() => saving = true);
-                              try {
-                                await c.undo(scope: scope);
-                                await reload();
-                              } finally {
-                                if (mounted) setState(() => saving = false);
-                              }
-                            },
-                            icon: const Icon(Icons.undo_rounded),
-                          ),
-                          IconButton.filledTonal(
-                            tooltip: 'favorite'.tr,
-                            onPressed: !ready ? null : () => decide(ReviewState.kept, favorite: true),
-                            icon: Icon(Icons.star_outline_rounded, color: ready ? theme.colorScheme.primary : null),
-                          ),
-                        ],
-                      ),
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${'reviewed'.tr}  ${total - remaining} / $total',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 3),
+                        CleanProgress(value: progress),
+                        const SizedBox(height: 2),
+                        Text('${'remaining'.tr}: $remaining',
+                          style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ],
+                    )),
+                    const SizedBox(width: 10),
+                    IconButton.filledTonal(
+                      tooltip: 'undo'.tr,
+                      onPressed: !canAct ? null : () async {
+                        setState(() => saving = true);
+                        try {
+                          await c.undo(scope: scope);
+                          await reload();
+                        } finally {
+                          if (mounted) setState(() => saving = false);
+                        }
+                      },
+                      icon: const Icon(Icons.undo_rounded),
                     ),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: item == null
-                          ? CleanEmptyState(icon: Icons.check_circle_outline_rounded, title: 'done'.tr,
-                              subtitle: 'doneSubtitle'.tr)
-                          : SwipeGestureCard(
-                              key: ValueKey("${item.id}:${item.data['modified']}"),
-                              enabled: _canReview && !measuring,
-                              onInteractionChanged: _onInteractionChanged,
-                              onDecision: _onGestureDecision,
-                              onTap: () => Get.to(() => PreviewPage(item.id)),
-                              child: ColoredBox(
-                                color: const Color(0xff17211e),
-                                child: MediaThumbnail(item.id, size: 1080, fit: BoxFit.contain),
-                              ),
-                              nextCard: items.length > 1
-                                  ? ColoredBox(
-                                      color: const Color(0xff17211e),
-                                      child: MediaThumbnail(items[1].id, size: 1080, fit: BoxFit.contain),
-                                    )
-                                  : null,
-                            ),
+                    IconButton.filledTonal(
+                      tooltip: 'favorite'.tr,
+                      onPressed: !ready ? null : () => decide(ReviewState.kept, favorite: true),
+                      icon: Icon(Icons.star_outline_rounded, color: ready ? theme.colorScheme.primary : null),
                     ),
-                    if (item != null) ...[
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Row(children: [
-                          Icon(item.type == 2 ? Icons.videocam_outlined : Icons.photo_outlined,
-                            size: 20, color: theme.colorScheme.onSurfaceVariant),
-                          const SizedBox(width: 9),
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(item.created.toLocal().toString().split(' ').first,
-                              style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(metadata,
-                              style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          ])),
-                          if (item.bytes == null)
-                            IconButton(
-                              tooltip: 'measureSize'.tr,
-                              onPressed: !canAct ? null : () async {
-                                final target = item;
-                                setState(() => measuring = true);
-                                try {
-                                  await c.measureSize(target);
-                                  if (mounted && items.isNotEmpty && items.first.id == target.id) {
-                                    await reload();
-                                  }
-                                } finally {
-                                  if (mounted) setState(() => measuring = false);
-                                }
-                              },
-                              icon: measuring
-                                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                  : const Icon(Icons.data_usage_outlined),
-                            ),
-                          IconButton(
-                            tooltip: 'preview'.tr,
-                            onPressed: !canAct ? null : () => Get.to(() => PreviewPage(item.id)),
-                            icon: const Icon(Icons.open_in_full_rounded, size: 20),
-                          ),
-                        ]),
-                      ),
-                    ],
-                    ReviewFilmstrip(
-                      expanded: _filmstripOpen,
-                      enabled: canAct,
-                      loading: _recentLoading,
-                      failed: _recentFailed,
-                      records: _filmstripRecords,
-                      currentId: item?.id,
-                      onToggle: _toggleFilmstrip,
-                      onShowAll: () => _openBrowser(() => ReviewHistoryPage(scope: scope)),
-                      onPreview: _previewFromStrip,
-                    ),
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      Expanded(child: CleanDecisionButton(
-                        label: 'pending'.tr,
-                        icon: Icons.delete_outline_rounded,
-                        danger: true,
-                        onPressed: !ready ? null : () => decide(ReviewState.pendingDeletion),
-                      )),
-                      const SizedBox(width: 10),
-                      Expanded(child: CleanDecisionButton(
-                        label: 'keep'.tr,
-                        icon: Icons.check_rounded,
-                        onPressed: !ready ? null : () => decide(ReviewState.kept),
-                      )),
-                    ]),
-                    const SizedBox(height: 6),
-                    Text('swipeSideHint'.tr,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
                   ],
                 ),
+                photo: item == null
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: CleanEmptyState(
+                          icon: Icons.check_circle_outline_rounded,
+                          title: 'done'.tr,
+                          subtitle: 'doneSubtitle'.tr,
+                        ),
+                      )
+                    : SwipeGestureCard(
+                        key: ValueKey("${item.id}:${item.data['modified']}"),
+                        enabled: _canReview && !measuring,
+                        onInteractionChanged: _onInteractionChanged,
+                        onDecision: _onGestureDecision,
+                        onTap: () => Get.to(() => PreviewPage(item.id)),
+                        nextCard: items.length > 1
+                            ? ColoredBox(
+                                color: const Color(0xff17211e),
+                                child: MediaThumbnail(
+                                  items[1].id,
+                                  size: 1080,
+                                  fit: BoxFit.contain,
+                                ),
+                              )
+                            : null,
+                        child: ColoredBox(
+                          color: const Color(0xff17211e),
+                          child: MediaThumbnail(
+                            item.id,
+                            size: 1080,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                details: item == null ? null : Row(children: [
+                  Icon(item.type == 2 ? Icons.videocam_outlined : Icons.photo_outlined,
+                    size: 20, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 9),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(item.created.toLocal().toString().split(' ').first,
+                      style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(metadata,
+                      style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ])),
+                  if (item.bytes == null)
+                    IconButton(
+                      tooltip: 'measureSize'.tr,
+                      onPressed: !canAct ? null : () async {
+                        final target = item;
+                        setState(() => measuring = true);
+                        try {
+                          await c.measureSize(target);
+                          if (mounted && items.isNotEmpty && items.first.id == target.id) {
+                            await reload();
+                          }
+                        } finally {
+                          if (mounted) setState(() => measuring = false);
+                        }
+                      },
+                      icon: measuring
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.data_usage_outlined),
+                    ),
+                  IconButton(
+                    tooltip: 'preview'.tr,
+                    onPressed: !canAct ? null : () => Get.to(() => PreviewPage(item.id)),
+                    icon: const Icon(Icons.open_in_full_rounded, size: 20),
+                  ),
+                ]),
+                filmstrip: ReviewFilmstrip(
+                  expanded: _filmstripOpen,
+                  enabled: canAct,
+                  loading: _recentLoading,
+                  failed: _recentFailed,
+                  records: _filmstripRecords,
+                  currentId: item?.id,
+                  onToggle: _toggleFilmstrip,
+                  onShowAll: () => _openBrowser(() => ReviewHistoryPage(scope: scope)),
+                  onPreview: _previewFromStrip,
+                ),
+                decisions: Row(children: [
+                  Expanded(child: CleanDecisionButton(
+                    label: 'pending'.tr,
+                    icon: Icons.delete_outline_rounded,
+                    danger: true,
+                    onPressed: !ready ? null : () => decide(ReviewState.pendingDeletion),
+                  )),
+                  const SizedBox(width: 10),
+                  Expanded(child: CleanDecisionButton(
+                    label: 'keep'.tr,
+                    icon: Icons.check_rounded,
+                    onPressed: !ready ? null : () => decide(ReviewState.kept),
+                  )),
+                ]),
+                hint: Text('swipeSideHint'.tr,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
               );
             }),
     ),

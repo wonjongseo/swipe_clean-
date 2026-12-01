@@ -47,6 +47,8 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 
 iOS 15.0 최소 지원 버전에서 CleanupWidget의 `Label.fontWeight` 컴파일 오류를 수정했습니다. 글꼴 굵기는 `Font.weight`로 지정하며 OS별 위젯 기능 분기와 기존 UI는 유지합니다. Xcode가 없는 환경에서 소스만 확인했으며 실제 재빌드는 아직 검증하지 않았습니다.
 
+스와이프 정리 화면은 기존 진행률·촬영 정보·필름스트립·삭제 후보/보존 버튼 배치를 유지하며 사진만 안전 영역 전체 가로폭과 남은 높이를 사용하도록 개선했습니다. 사진 비율과 로컬 썸네일 방식 및 화면 절반 기준 스와이프 판정은 유지합니다. 레이아웃 회귀 테스트를 추가했으나 Flutter SDK가 없는 환경이므로 실행 및 실기기 확인은 미완료입니다.
+
 ## 검증 및 남은 출시 작업
 
 이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.
