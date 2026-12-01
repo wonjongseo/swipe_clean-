@@ -17,9 +17,9 @@ flutter run
 flutter run \
   --dart-define=ADMOB_BANNER_ANDROID=your_android_banner_unit \
   --dart-define=ADMOB_BANNER_IOS=your_ios_banner_unit \
-  --dart-define=DONATION_SMALL_ID=com.example.swipeclean.support.small \
-  --dart-define=DONATION_MEDIUM_ID=com.example.swipeclean.support.medium \
-  --dart-define=DONATION_LARGE_ID=com.example.swipeclean.support.large
+  --dart-define=DONATION_SMALL_ID=swipeclean.support.small \
+  --dart-define=DONATION_MEDIUM_ID=swipeclean.support.medium \
+  --dart-define=DONATION_LARGE_ID=swipeclean.support.large
 ```
 
 Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob.xcconfig`의 `ADMOB_APP_ID`에 설정합니다. 실제 출시 빌드에는 플랫폼별 실제 앱 ID와 배너 광고 단위 ID가 필요합니다.
@@ -33,7 +33,7 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 - 스크린샷, 동영상, 대용량 동영상, 미정리 분류와 추천 사진
 - 분석 진행률·일시 중단·증분 분석·민감도 설정
 - 사용량 제한 없는 정리
-- 선택형 일회성 후원 인앱 상품과 구매 복원 (기능 잠금 해제 없음)
+- 반복 가능한 선택형 소모성 후원 인앱 상품 (자동 갱신·기능 잠금 해제·광고 제거 없음)
 - 하단 배너 광고와 UMP 동의 절차, 언어 ko/ja/en, 시스템/라이트/다크 테마
 - 일·주·월 정리/삭제 통계, 썸네일 지연 로딩과 제한 캐시
 
@@ -43,7 +43,7 @@ Android 앱 ID는 Gradle `ADMOB_APP_ID` 속성, iOS 앱 ID는 `ios/Flutter/AdMob
 
 이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.
 
-App Store Connect와 Play Console에 후원 상품을 각각 비소모성(non-consumable) 상품으로 등록하고 ID를 맞춰야 합니다. 상품 가격은 스토어에서 관리합니다. 실제 광고 ID 설정, 기기별 미디어 권한과 삭제 확인, 지역 광고 동의, 정식 개인정보 정책/이용약관, Release 서명 및 스토어 심사도 필요합니다.
+App Store Connect에는 소모성(Consumable) 인앱 구입, Play Console에는 구매 후 소비하는 일회성 상품을 등록하고 ID를 맞춰야 합니다. 상품 가격은 스토어에서 관리합니다. 실제 광고 ID 설정, 기기별 미디어 권한과 삭제 확인, 지역 광고 동의, 정식 개인정보 정책/이용약관, Release 서명 및 스토어 심사도 필요합니다.
 # swipe_clean-
 
 ## Phase 1~4 보완 이후 출시
@@ -156,3 +156,12 @@ Android 스크린샷 검사는 파일명/경로 휴리스틱으로 완전하지 
 - UMP 동의 후 광고를 미리 로드하며, 준비되지 않거나 화면이 바뀌거나 앱이 백그라운드인 경우 그대로 넘어간다. 표시 실패/중단에도 예약 시각을 보수적으로 유지해 지나치게 자주 나타나지 않도록 한다. 실제 삭제 권한/성공 처리와 광고는 독립적이다.
 - 출시 예시 및 존재하는 로컬 설정의 전면 광고 ID만 추가한다. 실제 광고는 등록/게재 상태, 네트워크 및 동의 여부에 따라 달라진다. 테스트에는 별도 샘플 사진과 테스트 광고/기기를 사용한다.
 - Python 패치 적용·재적용·충돌 방지·설정 보존, 합성 SQLite 간격 검증을 수행했다. Flutter/Dart SDK와 플랫폼 빌드 환경이 없어 dart format, flutter analyze/test, iOS/Android 빌드 및 실기기 광고 노출은 미실행이다.
+
+## 반복 가능한 개발자 후원
+
+기본 상품 ID는 `swipeclean.support.small`, `swipeclean.support.medium`,
+`swipeclean.support.large`이다. 스토어 등록, 가격 예시, StoreKit/Play
+테스트 절차는 [docs/DONATION_SETUP.md](docs/DONATION_SETUP.md)를 참고한다.
+같은 상품을 다시 구매할 수 있고, 구독이나 광고 제거 및 기능 제한 변경은 없다.
+Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치 적용 및 정적
+검토만 했으며 dart format, flutter analyze/test, 플랫폼 빌드, 실결제 테스트는 미실행이다.

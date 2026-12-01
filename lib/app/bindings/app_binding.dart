@@ -15,7 +15,7 @@ class AppBinding extends Bindings {
     Get.put(repository);
     final ads = Get.put(BannerAdService());
     Get.put(DeletionInterstitialService(ads, DeletionAdCooldown(repository)));
-    Get.put(DonationService(repository));
+    Get.put(DonationService());
     Get.put(LocalAnalysisService(repository));
     Get.lazyPut(
       () => LibraryController(
