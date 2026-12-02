@@ -192,3 +192,10 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 기존 사진 비율(BoxFit.contain), 로컬 썸네일 크기와 캐시, 화면 중앙선 스와이프 판정 및 삭제 확인을 유지한다.
 - `test/swipe_review_layout_test.dart` 추가: 작은 화면/필름스트립 확장/메타데이터 유무/사진 크기 및 조작 위치 확인. 사양서 v1.5 갱신.
 - 정적 소스 검토 완료. Flutter/Dart 및 iOS/Android SDK 미설치로 dart format/analyze/test 및 실기기·플랫폼 빌드는 미실행이다.
+
+## 2026-12-02 — 다국어 5개 및 Android/iOS 공통 지원
+
+- 기존 사진 최대화 브랜치를 포함하고 Android/iOS 동일 Flutter 화면을 유지한다.
+- 기존 한·일·영 UI에 중국어 간체·스페인어 전체 번역 및 OS 언어 안내를 추가(언어별 227개). 기기 지역 변형 정규화, 저장된 언어 복원, 미지원 영어 폴백. OCR 인식/분류 범위는 별도로 안내하며 추가 모델·서버를 도입하지 않는다.
+- Android 리소스와 기존 위젯/빠른 설정 타일의 OS 언어 갱신, iOS 권한/위젯/공유/단축어 현지화 및 타깃별 리소스 빌드 연결.
+- 번역 키·리소스·PBX 참조 정적 검증, Flutter 언어 회귀 테스트 추가, 사양서 v1.6 갱신. Flutter/Dart/Android SDK/Xcode 부재로 format/analyze/test, APK·iOS 빌드 및 실기기 검증은 미실행이다.

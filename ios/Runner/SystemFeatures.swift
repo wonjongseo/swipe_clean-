@@ -100,11 +100,11 @@ final class SystemFeatures {
 
     func installShortcuts() {
         UIApplication.shared.shortcutItems = [
-            UIApplicationShortcutItem(type: "today_review", localizedTitle: SwipeSystem.localized("Today's cleanup", "오늘의 정리", "今日の整理"),
+            UIApplicationShortcutItem(type: "today_review", localizedTitle: SwipeSystem.localized("Today's cleanup"),
                 localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "photo.stack"), userInfo: nil),
-            UIApplicationShortcutItem(type: "memory_today", localizedTitle: SwipeSystem.localized("On this day", "과거의 오늘", "思い出の今日"),
+            UIApplicationShortcutItem(type: "memory_today", localizedTitle: SwipeSystem.localized("On this day"),
                 localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "calendar"), userInfo: nil),
-            UIApplicationShortcutItem(type: "analyze", localizedTitle: SwipeSystem.localized("Photo analysis", "사진 분석", "写真分析"),
+            UIApplicationShortcutItem(type: "analyze", localizedTitle: SwipeSystem.localized("Photo analysis"),
                 localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "sparkles"), userInfo: nil)
         ]
     }
@@ -126,7 +126,7 @@ final class SystemFeatures {
             }
             let content = UNMutableNotificationContent()
             content.title = "SwipeClean"
-            content.body = SwipeSystem.localized("Take a moment to review your photos.", "잠깐 사진을 정리해 보세요.", "少しだけ写真を整理しませんか。")
+            content.body = SwipeSystem.localized("Take a moment to review your photos.")
             content.userInfo = ["swipeRoute": "today_review"]
             let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute), repeats: true)
             center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in

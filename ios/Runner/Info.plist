@@ -19,6 +19,8 @@
 		<string>en</string>
 		<string>ko</string>
 		<string>ja</string>
+		<string>zh-Hans</string>
+		<string>es</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>swipe_clean</string>

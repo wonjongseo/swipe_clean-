@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:swipe_clean/app/core/translations/app_languages.dart';
 import 'package:swipe_clean/app/core/services/media/media_service.dart';
 import 'package:swipe_clean/app/core/translations/app_translations.dart';
 import 'package:swipe_clean/app/data/models/media_record.dart';
@@ -43,9 +45,33 @@ void main() {
     expect(media.favorite, isTrue);
     expect(media.state, ReviewState.pendingDeletion);
   });
-  test('세 언어의 번역 키가 동일하다', () {
+  test('지원하는 다섯 언어의 번역 키가 동일하고 비어 있지 않다', () {
     final maps = AppTranslations().keys;
-    expect(maps['ko']!.keys.toSet(), maps['en']!.keys.toSet());
-    expect(maps['ja']!.keys.toSet(), maps['en']!.keys.toSet());
+    expect(maps.keys.toSet(), AppLanguages.locales.map((l) => l.toString()).toSet());
+    final expected = maps['en']!.keys.toSet();
+    for (final locale in AppLanguages.locales) {
+      final map = maps[locale.toString()]!;
+      expect(map.keys.toSet(), expected, reason: locale.toString());
+      expect(map.values.every((value) => value.trim().isNotEmpty), isTrue);
+    }
+  });
+
+  test('앱 언어 저장 및 지역 변형은 지원 Locale로 정규화한다', () {
+    expect(AppLanguages.resolve(saved: 'ja', device: const Locale('es', 'MX')),
+        const Locale('ja'));
+    expect(AppLanguages.resolve(device: const Locale('es', 'MX')),
+        const Locale('es'));
+    expect(AppLanguages.resolve(saved: 'zh'), const Locale('zh', 'CN'));
+    expect(AppLanguages.resolve(device: const Locale('zh', 'SG')),
+        const Locale('zh', 'CN'));
+    expect(AppLanguages.resolve(
+        device: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')),
+        const Locale('en'));
+    expect(AppLanguages.resolve(device: const Locale('zh', 'TW')),
+        const Locale('en'));
+    expect(AppLanguages.resolve(saved: 'invalid', device: const Locale('fr')),
+        const Locale('en'));
+    expect(AppLanguages.resolve(saved: 'en', device: const Locale('ko')),
+        const Locale('en'));
   });
 }

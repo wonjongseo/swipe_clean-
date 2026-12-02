@@ -17,11 +17,9 @@ enum SwipeSystem {
     static func url(_ route: String) -> URL {
         URL(string: "swipeclean://open/\(route)")!
     }
-    static func localized(_ en: String, _ ko: String, _ ja: String) -> String {
-        let lang = Locale.preferredLanguages.first ?? "en"
-        if lang.hasPrefix("ko") { return ko }
-        if lang.hasPrefix("ja") { return ja }
-        return en
+    // Runner와 각 Extension에 포함된 OS 현지화 자원을 사용한다.
+    static func localized(_ key: String) -> String {
+        Bundle.main.localizedString(forKey: key, value: key, table: nil)
     }
     // 실제 App Group 설정이 없더라도 위젯의 바로가기 기능은 동작한다.
     static var container: URL? {

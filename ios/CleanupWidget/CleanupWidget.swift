@@ -34,14 +34,14 @@ struct CleanupWidgetView: View {
                 Text("\(value.today) / \(value.goal)").font(.title2.weight(.bold))
                 ProgressView(value: min(1, Double(value.today) / Double(value.goal)))
             } else {
-                Text(SwipeSystem.localized("Open app to refresh", "앱에서 확인", "アプリで確認"))
+                Text(SwipeSystem.localized("Open app to refresh"))
                     .font(.caption)
             }
-            Text(SwipeSystem.localized("Today's cleanup", "오늘의 정리", "今日の整理"))
+            Text(SwipeSystem.localized("Today's cleanup"))
                 .font(.caption.weight(.semibold))
             if family == .systemMedium {
                 Link(destination: SwipeSystem.url("memory_today")) {
-                    Label(SwipeSystem.localized("On this day", "과거의 오늘", "思い出の今日"), systemImage: "calendar")
+                    Label(SwipeSystem.localized("On this day"), systemImage: "calendar")
                         .font(.caption)
                 }
             }
@@ -72,7 +72,7 @@ struct CleanupHomeWidget: Widget {
             CleanupWidgetView(entry: entry)
         }
         .configurationDisplayName("SwipeClean")
-        .description(SwipeSystem.localized("Review photos at your pace.", "부담 없이 사진을 정리하세요.", "気軽に写真を整理。"))
+        .description(SwipeSystem.localized("Review photos at your pace."))
         .supportedFamilies(families)
     }
 }

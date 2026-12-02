@@ -18,7 +18,16 @@ App Group의 `cleanup-summary.json`은 날짜, 최근 갱신 시각, 오늘 확�
 - 공유된 URI가 표준 MediaStore external 이미지/영상 URI로 검증된 경우에만 앱 DB의 현재 가시성 및 상태와 대조한다. 부분 일치, 클라우드, FileProvider URI, 다른 볼륨은 재선택한다. 공유 진입 시 직접 삭제/분류하지 않는다.
 - 스마트 스크린샷 기능은 묶음 내 기기 인식 모델(단독 ML Kit Latin/Korean/Japanese)을 사용한다. 모델 크기 증가와 SDK 데이터 공개 항목을 출시 전 확인한다. OCR은 사용자 실행 시 로컬 썸네일만 처리, 원문은 저장하지 않고 현재 화면에 분류 후보만 유지한다.
 
+## 현지화 (2026-12-02)
+
+- Flutter 설정은 한·일·영·중국어 간체·스페인어를 수동 선택/저장한다. OS 위젯/알림/바로가기/권한 팝업은 OS 언어에 따르며 이미 예약한 알림은 설정을 다시 저장한 후 새 언어를 확인한다. 스토어 구매 설명 및 광고 동의 UI는 각각 스토어/SDK 설정에 따른다.
+- Android `values`, `values-ko`, `values-ja`, `values-b+zh+Hans`, `values-es`에 동일한 시스템 문자열 키를 유지한다. 위젯은 시스템 언어 변경 시 다시 갱신하고, 타일은 표시 시 이름을 갱신한다.
+- iOS `Runner/`, `Shared/`, `CleanupWidget/`, `ReviewAction/`의 각 `.lproj`는 PBXVariantGroup을 통해 해당 대상의 Resources로 복사한다. `Shared/Localizable.strings`의 현지화는 세 Target 모두에 포함, `Runner/AppShortcuts.strings`는 Runner에만 포함한다. App Shortcuts 언어 및 Siri 지원 여부는 기기 및 운영체제에 따르므로 실제 발화 시험 필요.
+- UI 지원과 OCR 모델 언어는 구분한다. 추가 OCR 모델을 도입하지 않고 기존 한·일·영 중심 분류를 유지하며 새 언어에서의 정확도 제한을 다섯 언어로 안내한다.
+
 ## 검증 시나리오
+
+- [ ] Android/iOS 5개 기기 언어에서 Flutter 초기 언어·설정 변경·재실행, 위젯/타일/단축어/알림/권한 문구 및 확장 표시 이름, 좁은 화면과 긴 스페인어 문구 확인. 미지원 언어의 영어 폴백 및 중국어 간체와 번체 구분. 각 Target Resources 및 실제 장치 언어 설정 확인.
 
 - [ ] Flutter SDK 환경에서 `dart format lib test`, `flutter analyze`, `flutter test`, `flutter build apk --debug`, macOS `flutter build ios --simulator`.
 - [ ] 실기기/샘플 사진: v4 DB에서 v5 업그레이드, 2만 장, 10/20/50 목표, 중단/재개/되돌리기, 달력 날짜 변경, 최초 방문/새 사진/권한 제한.

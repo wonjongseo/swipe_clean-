@@ -49,6 +49,12 @@ iOS 15.0 최소 지원 버전에서 CleanupWidget의 `Label.fontWeight` 컴파�
 
 스와이프 정리 화면은 기존 진행률·촬영 정보·필름스트립·삭제 후보/보존 버튼 배치를 유지하며 사진만 안전 영역 전체 가로폭과 남은 높이를 사용하도록 개선했습니다. 사진 비율과 로컬 썸네일 방식 및 화면 절반 기준 스와이프 판정은 유지합니다. 레이아웃 회귀 테스트를 추가했으나 Flutter SDK가 없는 환경이므로 실행 및 실기기 확인은 미완료입니다.
 
+## 다국어 및 Android (2026-12-02)
+
+한국어·일본어·영어·중국어 간체·스페인어의 전체 앱 UI 번역(각 227개 키)을 제공하며 설정에서 선택한 언어는 재시작 후에도 유지합니다. 시스템 위젯/알림/바로가기/권한 안내는 OS 언어를 따릅니다. iOS Runner/Widget/ReviewAction 자원과 Android strings.xml 현지화를 추가했습니다. OCR 인식·분류는 기존 한·일·영 중심 범위를 유지하며 중국어/스페인어 UI와 OCR 지원은 별개입니다. 서버 및 추가 OCR 모델 의존성은 도입하지 않았습니다.
+
+Android는 Flutter 공통 사진 최대화 및 정리 UI를 그대로 사용합니다. 현지화 리소스·키 및 빌드 참조 정적 검증(`python3 tool/check_localizations.py`)을 수행하고 번역/Locale 테스트를 추가했습니다. Flutter/Dart/Android SDK/Xcode 부재로 format/analyze/test, APK·iOS 빌드 및 실기기 검증은 미실행이며 실제 Android 동작 보장은 별도 테스트 후 가능합니다.
+
 ## 검증 및 남은 출시 작업
 
 이전 커밋에서 `flutter analyze`, `flutter test`, Android debug APK 및 iOS simulator build 통과가 기록되어 있습니다. Phase 1~4 보완 패치는 Flutter SDK가 없는 검토 환경에서 적용 및 합성 SQL 검증만 완료했으며, 실제 도구 검증은 재실행해야 합니다. 합성 데이터 성능 테스트는 실기기 사진 라이브러리 성능을 대표하지 않습니다.

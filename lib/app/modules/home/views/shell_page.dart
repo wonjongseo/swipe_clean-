@@ -7,6 +7,7 @@ import '../../routine/share_review_page.dart';
 import 'package:flutter/material.dart';
 import '../../../widgets/clean_ui.dart';
 import '../../../core/theme/swipe_theme.dart';
+import '../../../core/translations/app_languages.dart';
 import '../../analysis/analysis_page.dart';
 import '../../statistics/statistics_page.dart';
 import '../../donation/donation_page.dart';
@@ -875,20 +876,29 @@ class SettingsPage extends StatelessWidget {
           leading: const CleanIcon(Icons.language_rounded, size: 38),
           title: Text('language'.tr),
           trailing: DropdownButton<String>(
-            value: ['ko', 'ja', 'en'].contains(Get.locale?.languageCode)
-                ? Get.locale!.languageCode
-                : 'en',
-            items: const [
-              DropdownMenuItem(value: 'ko', child: Text('한국어')),
-              DropdownMenuItem(value: 'ja', child: Text('日本語')),
-              DropdownMenuItem(value: 'en', child: Text('English')),
-            ],
+            value: AppLanguages.resolve(
+              saved: Get.locale?.languageCode,
+              device: Get.deviceLocale,
+            ).languageCode,
+            items: AppLanguages.names.entries
+                .map((entry) => DropdownMenuItem(
+                      value: entry.key,
+                      child: Text(entry.value),
+                    ))
+                .toList(),
             onChanged: (v) async {
-              if (v != null) {
-                await c.repository.setSetting('language', v);
-                Get.updateLocale(Locale(v));
-              }
+              final locale = AppLanguages.forCode(v);
+              if (locale == null) return;
+              await c.repository.setSetting('language', locale.languageCode);
+              await Get.updateLocale(locale);
             },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Text(
+            'nativeLanguageNotice'.tr,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         ListTile(

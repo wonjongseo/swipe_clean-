@@ -105,6 +105,8 @@ internal object SystemFeatures {
         val goal = prefs.getInt("goal", 20)
         for (id in ids) {
             val views = RemoteViews(context.packageName, R.layout.cleanup_widget)
+            views.setTextViewText(R.id.widget_today, context.getString(R.string.widget_today))
+            views.setTextViewText(R.id.widget_memory, context.getString(R.string.widget_memory))
             views.setTextViewText(R.id.widget_progress,
                 if (fresh) context.getString(R.string.widget_progress, today, goal) else context.getString(R.string.widget_open))
             views.setOnClickPendingIntent(R.id.widget_today, pending(context, "today_review", 3101))
@@ -185,12 +187,30 @@ internal object SystemFeatures {
 }
 
 class CleanupWidget : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        // 기기 언어 변경 시 기존 RemoteViews도 새 문구로 갱신한다.
+        if (intent.action == Intent.ACTION_LOCALE_CHANGED) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, CleanupWidget::class.java))
+            SystemFeatures.updateWidgets(context, manager, ids)
+        }
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         SystemFeatures.updateWidgets(context, manager, ids)
     }
 }
 
 class CleanupTile : TileService() {
+    override fun onStartListening() {
+        super.onStartListening()
+        qsTile?.let { tile ->
+            tile.label = getString(R.string.widget_today)
+            tile.updateTile()
+        }
+    }
+
     override fun onClick() {
         super.onClick()
         // API 34부터 PendingIntent 방식으로만 타일에서 화면을 연다.

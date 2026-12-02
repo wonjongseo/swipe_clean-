@@ -1,9 +1,12 @@
 import 'package:get/get.dart';
 
+import 'extra_translations.dart';
+
 class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en': {
+      'nativeLanguageNotice': "Widgets, shortcuts, and system permission dialogs use the system language.",
       'routineShareVerify': "Review the matched library items and explicitly select the intended photos. Nothing was copied or deleted.",
       'routineProgress': "System analysis progress",
       'routineProgressNotice': "Optional. Live Activity or notification on supported devices. Stops when the app pauses; Android needs notification permission.",
@@ -28,7 +31,7 @@ class AppTranslations extends Translations {
       'routineReminderOff': "Off · choose a time to enable",
       'routineReminderUnavailable': "Notification permission or scheduling unavailable.",
       'routineSmart': "Smart screenshot review",
-      'routineOcrNotice': "On-device text recognition of analyzed screenshots, 30 at a time. Categories are approximate; review originals yourself. Text is not saved.",
+      'routineOcrNotice': "On-device text recognition of analyzed screenshots, 30 at a time. Categories are approximate; review originals yourself. Text is not saved. Text recognition and categories focus on Korean, Japanese and English; other languages may be inaccurate.",
       'routineOcrBatch': "Analyze next 30 screenshots",
       'ocr_receipt': "Possible receipts",
       'ocr_coupon': "Possible coupons",
@@ -244,6 +247,7 @@ class AppTranslations extends Translations {
       'play': 'Play / pause',
     },
     'ko': {
+      'nativeLanguageNotice': "위젯, 바로가기, 시스템 권한 안내는 기기의 시스템 언어를 따릅니다.",
       'routineShareVerify': "일치하는 라이브러리 항목을 확인하고 원하는 사진을 직접 선택하세요. 복사하거나 삭제하지 않았습니다.",
       'routineProgress': "시스템 분석 진행률",
       'routineProgressNotice': "선택 사항. 지원 기기에서 진행률을 표시합니다. 백그라운드 중단 시 종료하며 Android는 알림 권한이 필요해요.",
@@ -268,7 +272,7 @@ class AppTranslations extends Translations {
       'routineReminderOff': "꺼짐 · 시간을 선택해 활성화",
       'routineReminderUnavailable': "알림 권한 또는 예약 기능을 사용할 수 없어요.",
       'routineSmart': "스마트 스크린샷 검토",
-      'routineOcrNotice': "분석된 스크린샷을 30장씩 기기 내 글자 인식으로 분류합니다. 추정 결과이므로 직접 확인하세요. 인식 원문은 저장하지 않습니다.",
+      'routineOcrNotice': "분석된 스크린샷을 30장씩 기기 내 글자 인식으로 분류합니다. 추정 결과이므로 직접 확인하세요. 인식 원문은 저장하지 않습니다. 문자 인식 및 분류는 한국어·일본어·영어에 맞춰져 있으며 다른 언어는 정확도가 떨어질 수 있습니다.",
       'routineOcrBatch': "스크린샷 30장 분석",
       'ocr_receipt': "영수증 추정",
       'ocr_coupon': "쿠폰 추정",
@@ -480,6 +484,7 @@ class AppTranslations extends Translations {
       'play': '재생 / 일시 정지',
     },
     'ja': {
+      'nativeLanguageNotice': "ウィジェット、ショートカット、システムの権限画面は端末の言語に従います。",
       'routineShareVerify': "一致したライブラリ項目を確認し、対象を自分で選択してください。コピーや削除は行っていません。",
       'routineProgress': "システムの分析進捗",
       'routineProgressNotice': "任意。対応端末で進捗を表示。アプリ停止時に終了します。Androidでは通知権限が必要です。",
@@ -504,7 +509,7 @@ class AppTranslations extends Translations {
       'routineReminderOff': "オフ・時刻を選択して有効化",
       'routineReminderUnavailable': "通知権限または予約機能を利用できません。",
       'routineSmart': "スマートスクリーンショット確認",
-      'routineOcrNotice': "分析済みスクリーンショットを30枚ずつ端末内で文字認識します。推定分類なのでご自身で確認してください。認識テキストは保存しません。",
+      'routineOcrNotice': "分析済みスクリーンショットを30枚ずつ端末内で文字認識します。推定分類なのでご自身で確認してください。認識テキストは保存しません。 文字認識と分類は韓国語・日本語・英語を中心に対応しており、他の言語では精度が低くなる場合があります。",
       'routineOcrBatch': "次の30枚を分析",
       'ocr_receipt': "レシート・領収書候補",
       'ocr_coupon': "クーポン候補",
@@ -712,5 +717,7 @@ class AppTranslations extends Translations {
       'saved': '保存しました',
       'play': '再生 / 一時停止',
     },
+    'zh_CN': zhCnTranslations,
+    'es': esTranslations,
   };
 }

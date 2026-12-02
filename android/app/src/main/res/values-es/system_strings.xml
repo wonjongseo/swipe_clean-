@@ -1,0 +1,9 @@
+<resources>
+  <string name="widget_today">Limpieza de hoy</string>
+  <string name="widget_memory">Un día como hoy</string>
+  <string name="widget_analysis">Análisis de fotos</string>
+  <string name="widget_progress">%1$d de %2$d revisados</string>
+  <string name="widget_open">Abre la app para actualizar</string>
+  <string name="reminder_channel">Recordatorios de limpieza</string>
+  <string name="reminder_text">Dedica un momento a revisar tus fotos.</string>
+</resources>

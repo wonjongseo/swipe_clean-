@@ -1,0 +1,9 @@
+<resources>
+  <string name="widget_today">今日整理</string>
+  <string name="widget_memory">往年今日</string>
+  <string name="widget_analysis">照片分析</string>
+  <string name="widget_progress">已整理 %1$d / %2$d</string>
+  <string name="widget_open">打开应用以刷新</string>
+  <string name="reminder_channel">整理提醒</string>
+  <string name="reminder_text">花一点时间整理你的照片吧。</string>
+</resources>

@@ -7,6 +7,7 @@ import 'app/bindings/app_binding.dart';
 import 'app/core/services/ads/reward_service.dart';
 import 'app/data/database/app_database.dart';
 import 'app/data/repositories/cleanup_repository.dart';
+import 'app/core/translations/app_languages.dart';
 import 'app/core/translations/app_translations.dart';
 import 'app/modules/home/views/shell_page.dart';
 
@@ -31,7 +32,10 @@ Future<void> main() async {
   runApp(
     SwipeCleanApp(
       repository: repository,
-      locale: language == null ? null : Locale(language),
+      locale: AppLanguages.resolve(
+        saved: language,
+        device: WidgetsBinding.instance.platformDispatcher.locale,
+      ),
       mode: mode,
     ),
   );
@@ -52,9 +56,9 @@ class SwipeCleanApp extends StatelessWidget {
     title: 'SwipeClean',
     debugShowCheckedModeBanner: false,
     translations: AppTranslations(),
-    locale: locale ?? Get.deviceLocale,
+    locale: locale ?? AppLanguages.resolve(device: Get.deviceLocale),
     fallbackLocale: const Locale('en'),
-    supportedLocales: const [Locale('ko'), Locale('ja'), Locale('en')],
+    supportedLocales: AppLanguages.locales,
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     themeMode: mode,
     theme: SwipeTheme.build(Brightness.light),
