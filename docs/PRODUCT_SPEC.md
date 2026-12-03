@@ -760,3 +760,5 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 연습 화면: 샘플 스와이프 결정/undo, 용량 목표, 모의 삭제 확인. 실제 권한/DB/광고 없음. 큰 화면 NavigationRail 및 시작 방향 제한 제거로 폴더블 회전 지원 범위 확대. 힌지 전용 배치·전체 화면 최적화는 미완료.
 - JPEG 출력 APP/COM 메타데이터 검사, 공유 전 재검사, 저장 ID 획득 후 크기/형식/로컬 접근 확인 및 재저장 차단. 지원 JPEG 인코더 구조만 허용하며 사진에 보이는 정보는 제거하지 않는다. HEIC/비디오 코덱 확장, 선택적 메타데이터 보존은 미완료.
 - 최신 main 26548af CI analyze/test 실패 확인(로그는 조회 시 미제공), 직전 f743ad1 Android CI 통과. 후속 CI 및 네이티브 검증 필요. Watch/Wear, 백그라운드, 추가 iOS Extension 등 기존 미구현 항목은 완료로 표시하지 않는다.
+
+- main 26548af CI 상세 확인: 정적 분석 실패 원인은 문자열 연결 lint 2개였다. 동일 문제를 이번 브랜치에서 보완했다. 이전 커밋의 Android debug/AAB/ELF 및 iOS unsigned release/확장 리소스는 통과했다. 신규 변경은 재검증한다.

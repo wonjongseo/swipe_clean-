@@ -306,9 +306,9 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
               label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
             if (!goal) ...[
               Wrap(spacing:6,children:[
-                for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_'+value).tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
+                for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_$value').tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
               ]),
-              DropdownButton<String>(isExpanded:true,value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_'+v).tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
+              DropdownButton<String>(isExpanded:true,value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const CaptureSessionsPage()):null,icon:const Icon(Icons.event_outlined),label:Text('captureSessions'.tr)),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const SpecialMediaPage()):null,icon:const Icon(Icons.burst_mode_outlined),label:Text('specialMedia'.tr)),
               Wrap(spacing:8,children:[

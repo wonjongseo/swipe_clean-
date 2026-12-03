@@ -119,7 +119,7 @@ class _SpecialMediaPageState extends State<SpecialMediaPage> with WidgetsBinding
         Text("${'reviewed'.tr}: $offset"),
         if(running) const LinearProgressIndicator(),
         for(final kind in ['live','raw','burst'])
-          if(groups[kind]?.isNotEmpty==true) section(('special_'+kind).tr,groups[kind]!),
+          if(groups[kind]?.isNotEmpty==true) section(('special_$kind').tr,groups[kind]!),
         for(final group in bursts.values.where((items)=>items.length>1))
           section('special_burst'.tr,group),
         if(!more && groups.isEmpty) Center(child:Text('empty'.tr)),
