@@ -224,3 +224,5 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 
 - 이미지 그룹 알고리즘의 잘린 정규식 및 중복 소스 제거, 보호 undo SQL 문자열 따옴표 충돌 수정. 기존 기능 유지.
 - Flutter SDK 미설치 환경에서 소스 수정. 실제 analyze/test/build 재실행 필요.
+
+- 보고된 lint 정리: 불필요 import 제거, 제어문 중괄호 및 null-aware collection 적용. 실제 analyzer 미실행.

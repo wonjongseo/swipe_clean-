@@ -4,8 +4,8 @@
 | --- | --- |
 | 문서 버전 | 1.10 |
 | 기준일 | 2026-12-03 (JST) |
-| 구현 확인 기준 | `main`의 `b52cdda` + `feature/remaining-work-stabilization`의 1차 구현 |
-| 문서 갱신 기준 | `main`의 `b52cdda` |
+| 구현 확인 기준 | `main`의 `a5535ff` + `fix/compile-regressions` |
+| 문서 갱신 기준 | `fix/compile-regressions` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어·중국어 간체·스페인어 |
@@ -570,6 +570,7 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 | 1.7 | 2026-12-03 | iOS/Android 공통 풀블리드 앱 아이콘 확정 | 20개 RGB PNG의 해상도 및 ZIP 무결성 로컬 확인. 원격 PNG 20개 반영은 main 8682caa에서 확인. 기기 빌드는 별도 확인 |
 | 1.8 | 2026-12-03 | 설정에 버그 제보 및 일반 문의, 메일 앱 연동, 실패 시 주소/초안 복사, 5개 언어 지원 | 정적 소스 검사 및 테스트 코드 추가. 실제 빌드/메일 앱 동작 미검증 |
 | 1.9 | 2026-12-03 | 잔여 개발 승인, 보호·용량 목표·검색·주간 목표·샘플 체험·증분 개선 1차 | 소스 및 테스트 추가. SDK/실기기 미실행, §19 잔여 사항 유지 |
+| 1.10 | 2026-12-03 | 컴파일 오류 및 보고된 lint 수정 | 원격 소스 재검토, SDK 분석·테스트·빌드 미실행 |
 
 
 ## 15. 일괄 확장 1차 구현 — 사용자 승인 및 현재 상태 (2026-12-01)
@@ -700,4 +701,4 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 
 - 사용자 `flutter analyze` 보고에서 image_algorithms.dart의 정규식 문자열 절단과 중복 소스, cleanup_repository.dart의 SQL 문자열 따옴표 충돌을 확인하여 수정했다.
 - 기존 유사 그룹 최근접 거리 비교·보호 우선 추천·보호 사진 undo 차단은 유지한다.
-- 수정 소스의 원격 재조회 및 구조 점검을 수행한다. Flutter SDK가 현재 환경에 없어 실제 analyze/test/build 실행 결과는 확인하지 못했다. 보고된 info 수준 lint는 오류와 구분한다.
+- 수정 소스의 원격 재조회 및 구조 점검을 수행한다. Flutter SDK가 현재 환경에 없어 실제 analyze/test/build 실행 결과는 확인하지 못했다. 보고된 불필요한 import, 제어문 중괄호, null-aware collection lint도 수정했다. 연쇄 오류 및 lint 해소 여부는 실제 analyze 재실행으로 확인해야 한다.
