@@ -1,5 +1,17 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'supportTitle': '联系我们与反馈',
+  'supportSubtitle': '报告问题或提交咨询',
+  'supportBug': '报告问题',
+  'supportInquiry': '一般咨询',
+  'supportPrivacy': '仅预填应用版本、构建号和系统版本，不附加照片、日志或设备标识符。请检查邮件内容并自行发送。',
+  'supportCopyAddress': '复制邮箱地址',
+  'supportCopied': '已复制',
+  'supportOpenFailed': '无法打开邮件应用。请复制地址或邮件草稿，使用其他邮件服务。',
+  'supportCopyDraft': '复制邮件草稿',
+  'supportBugTemplate': '发生了什么问题？\n\n复现步骤：\n\n预期结果：\n\n实际结果：\n',
+  'supportInquiryTemplate': '请描述您的问题：\n\n',
+  'supportCopyFailed': '复制失败，请手动选择邮箱地址。',
   'routineShareVerify': "请核对已匹配的图库项目，并明确选择要处理的照片。不会复制或删除任何内容。",
   'routineProgress': "系统分析进度",
   'routineProgressNotice': "可选。在支持的设备上显示实时活动或通知。应用暂停时停止；Android 需要通知权限。",
@@ -230,6 +242,18 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'supportTitle': 'Contacto y comentarios',
+  'supportSubtitle': 'Informa de un error o haz una consulta',
+  'supportBug': 'Informar de un error',
+  'supportInquiry': 'Consulta general',
+  'supportPrivacy': 'Solo se rellenan la versión, la compilación y la versión del sistema. No se adjuntan fotos, registros ni identificadores del dispositivo. Revisa y envía el correo tú mismo.',
+  'supportCopyAddress': 'Copiar dirección de correo',
+  'supportCopied': 'Copiado',
+  'supportOpenFailed': 'No se pudo abrir una aplicación de correo. Copia la dirección o el borrador para usar otro servicio.',
+  'supportCopyDraft': 'Copiar borrador',
+  'supportBugTemplate': '¿Qué ocurrió?\n\nPasos para reproducirlo:\n\nResultado esperado:\n\nResultado real:\n',
+  'supportInquiryTemplate': '¿En qué podemos ayudarte?\n\n',
+  'supportCopyFailed': 'No se pudo copiar. Selecciona la dirección manualmente.',
   'routineShareVerify': "Revisa los elementos encontrados en tu biblioteca y selecciona expresamente las fotos deseadas. No se ha copiado ni eliminado nada.",
   'routineProgress': "Progreso del análisis en el sistema",
   'routineProgressNotice': "Opcional. Actividad en directo o notificación en dispositivos compatibles. Se detiene al pausar la app; Android requiere permiso de notificaciones.",

@@ -121,6 +121,30 @@ private final class AnalysisCopy {
       systemFeatures.register(controller.binaryMessenger)
       FlutterMethodChannel(name: "swipe_clean/device", binaryMessenger: controller.binaryMessenger)
         .setMethodCallHandler { call, result in
+          if call.method == "supportInfo" {
+            result([
+              "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+              "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+              "os": "iOS " + UIDevice.current.systemVersion
+            ])
+            return
+          }
+          if call.method == "openSupportMail" {
+            guard let args = call.arguments as? [String: Any],
+                  let subject = args["subject"] as? String, subject.count <= 200,
+                  let body = args["body"] as? String, body.count <= 4000 else {
+              result(false); return
+            }
+            // RFC 3986 unreserved 문자만 그대로 두어 메일 제목과 본문을 안전하게 인코딩한다.
+            let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+            guard let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: allowed),
+                  let encodedBody = body.addingPercentEncoding(withAllowedCharacters: allowed),
+                  let url = URL(string: "mailto:visionwill3322@gmail.com?subject=" + encodedSubject + "&body=" + encodedBody) else {
+              result(false); return
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
+            return
+          }
           if call.method == "setAnalysisAwake" {
             let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
             UIApplication.shared.isIdleTimerDisabled = enabled && UIApplication.shared.applicationState != .background

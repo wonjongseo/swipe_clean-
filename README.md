@@ -194,4 +194,8 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 
 - 공통 원본은 `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`이다. 새 디자인은 네 모서리까지 채운 RGB PNG를 사용한다. 기존 15개 iOS AppIcon PNG와 5개 Android mipmap PNG를 함께 교체해야 한다.
 - `swift tool/generate_icon.swift <출력 PNG> [원본 PNG]`는 기존 기하 도형 대신 지정한 1024px 원본을 복사한다. 각 해상도 리소스는 원본에서 별도로 리사이즈한다.
-- 작업 브랜치의 초기 커밋은 문서/도구 준비 단계이며 이미지 ZIP의 리소스가 추가로 커밋되어야 한다. Flutter 빌드 및 홈 화면 실기기 검증은 미실행이다.
+- `main`의 `8682caa`에서 실제 20개 PNG 변경 커밋을 확인했다. Flutter 빌드 및 홈 화면 실기기 검증은 미실행이다.
+
+## 문의 및 의견 보내기
+
+설정에서 버그 제보와 일반 문의를 선택할 수 있다. 수신자는 `visionwill3322@gmail.com`이며 OS 메일 앱에서 사용자가 직접 전송한다. 자동 포함 정보는 앱 버전·빌드·OS 버전뿐이고 사진·로그는 첨부하지 않는다. 메일 앱을 열 수 없으면 주소/초안을 복사한다. 5개 언어 지원, 추가 서버/의존성 없음. 실제 Flutter 빌드와 메일 앱 연동은 미검증 상태이다.

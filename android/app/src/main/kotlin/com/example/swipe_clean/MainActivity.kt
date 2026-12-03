@@ -2,6 +2,7 @@ package com.example.swipe_clean
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import com.google.mlkit.vision.common.InputImage
@@ -154,6 +155,33 @@ class MainActivity : FlutterActivity() {
             File(cacheDir, "swipe-analysis").listFiles()?.forEach { it.delete() }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "swipe_clean/device").setMethodCallHandler { call, result ->
+            if (call.method == "supportInfo") {
+                try {
+                    @Suppress("DEPRECATION")
+                    val info = packageManager.getPackageInfo(packageName, 0)
+                    @Suppress("DEPRECATION")
+                    val build = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode.toString()
+                        else info.versionCode.toString()
+                    result.success(mapOf("version" to info.versionName.orEmpty(),
+                        "build" to build, "os" to "Android ${Build.VERSION.RELEASE}"))
+                } catch (_: Exception) { result.success(null) }
+                return@setMethodCallHandler
+            }
+            if (call.method == "openSupportMail") {
+                val subject = call.argument<String>("subject")
+                val body = call.argument<String>("body")
+                if (subject == null || body == null || subject.length > 200 || body.length > 4000) {
+                    result.success(false)
+                } else {
+                    try {
+                        val uri = Uri.parse("mailto:visionwill3322@gmail.com?subject=" +
+                            Uri.encode(subject) + "&body=" + Uri.encode(body))
+                        startActivity(Intent(Intent.ACTION_SENDTO, uri))
+                        result.success(true)
+                    } catch (_: Exception) { result.success(false) }
+                }
+                return@setMethodCallHandler
+            }
             if (call.method == "setAnalysisAwake") {
                 if (call.argument<Boolean>("enabled") == true) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

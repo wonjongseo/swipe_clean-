@@ -16,6 +16,7 @@ import '../../../core/services/ads/reward_service.dart';
 import '../../../core/services/ads/ad_test_mode.dart';
 import '../../../core/services/ads/deletion_interstitial_service.dart';
 import 'ad_test_page.dart';
+import 'support_page.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../controllers/library_controller.dart';
@@ -956,6 +957,18 @@ class SettingsPage extends StatelessWidget {
           onTap: () => Get.to(() => const DonationPage()),
         ),
         ])),
+        const SizedBox(height: 12),
+        CleanSectionTitle('supportTitle'.tr),
+        CleanPanel(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: const CleanIcon(Icons.mail_outline, size: 38),
+            title: Text('supportTitle'.tr),
+            subtitle: Text('supportSubtitle'.tr),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Get.to(() => const SupportPage()),
+          ),
+        ),
         const SizedBox(height: 12),
         CleanSectionTitle('privacy'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
