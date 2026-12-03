@@ -52,7 +52,9 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
 
   Future<MediaRecord?> _read() async {
     if (widget.records.isEmpty || index < 0 || index >= widget.records.length ||
-        !c.ready.value || !c.permission.value.hasAccess) return null;
+        !c.ready.value || !c.permission.value.hasAccess) {
+      return null;
+    }
     return c.repository.reviewableRecord(widget.records[index].id, scope: widget.scope);
   }
 
@@ -81,7 +83,9 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
 
   Future<void> _change(MediaRecord item, ReviewState state) async {
     if (saving || !_wasReviewed() || item.state == state ||
-        (item.state != ReviewState.kept && item.state != ReviewState.pendingDeletion)) return;
+        (item.state != ReviewState.kept && item.state != ReviewState.pendingDeletion)) {
+      return;
+    }
     if (c.busy.value || c.deleting.value || !c.ready.value || !c.permission.value.hasAccess) return;
     setState(() => saving = true);
     try {
@@ -90,10 +94,12 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
     } catch (_) {
       if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
     } finally {
-      if (mounted) setState(() {
-        saving = false;
-        record = _read();
-      });
+      if (mounted) {
+        setState(() {
+          saving = false;
+          record = _read();
+        });
+      }
     }
   }
 
@@ -165,7 +171,9 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
                         dragPointer = null;
                         dragStart = null;
                         if (disabled || multiTouch || start == null ||
-                            transform.value.getMaxScaleOnAxis() > 1.01) return;
+                            transform.value.getMaxScaleOnAxis() > 1.01) {
+                          return;
+                        }
                         final delta = event.position - start;
                         if (delta.dx.abs() > 50 && delta.dx.abs() > delta.dy.abs()) {
                           _move(delta.dx < 0 ? 1 : -1);

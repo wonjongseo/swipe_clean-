@@ -41,7 +41,7 @@ class CleanSectionTitle extends StatelessWidget {
     child: Row(
       children: [
         Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     ),
   );

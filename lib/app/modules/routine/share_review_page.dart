@@ -67,10 +67,12 @@ class _SharedReviewPageState extends State<SharedReviewPage> {
         type: type, state: 'unreviewed', offset: append ? items.length : 0,
         ids: onlyShared ? verified : null,
       );
-      if (mounted && token == generation) setState(() {
-        items = append ? [...items, ...result] : result;
-        more = result.length == 60;
-      });
+      if (mounted && token == generation) {
+        setState(() {
+          items = append ? [...items, ...result] : result;
+          more = result.length == 60;
+        });
+      }
     } catch (_) {
       if (mounted && token == generation) Get.snackbar('SwipeClean', 'loadError'.tr);
     } finally {
@@ -87,7 +89,9 @@ class _SharedReviewPageState extends State<SharedReviewPage> {
 
   Future<void> start() async {
     if (loading || selected.isEmpty || !c.ready.value || c.busy.value ||
-        !c.permission.value.hasAccess) return;
+        !c.permission.value.hasAccess) {
+      return;
+    }
     final ids = selected.toList(growable: false);
     await Get.to(() => SwipePage(ids: ids, type: type, title: 'routine_share'.tr));
   }

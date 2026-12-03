@@ -44,7 +44,9 @@ class _RoutinePageState extends State<RoutinePage> {
 
   Future<void> start(String mode) async {
     if (opening || c.busy.value || c.deleting.value ||
-        !c.permission.value.hasAccess || !c.ready.value) return;
+        !c.permission.value.hasAccess || !c.ready.value) {
+      return;
+    }
     setState(() => opening = true);
     try {
       final now = DateTime.now();
@@ -64,10 +66,12 @@ class _RoutinePageState extends State<RoutinePage> {
     } catch (_) {
       if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr);
     } finally {
-      if (mounted) setState(() {
-        opening = false;
-        progress = routine.progress(DateTime.now());
-      });
+      if (mounted) {
+        setState(() {
+          opening = false;
+          progress = routine.progress(DateTime.now());
+        });
+      }
     }
   }
 
@@ -243,10 +247,12 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
             enabled ? '${time.hour.toString().padLeft(2,'0')}:${time.minute.toString().padLeft(2,'0')}' : '');
       }
     } finally {
-      if (mounted) setState(() {
-        saving = false;
-        setting = repository.setting('routineReminder');
-      });
+      if (mounted) {
+        setState(() {
+          saving = false;
+          setting = repository.setting('routineReminder');
+        });
+      }
     }
   }
 

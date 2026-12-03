@@ -171,7 +171,9 @@ class _SwipePageState extends State<SwipePage> {
 
   Future<void> _openBrowser(Widget Function() page) async {
     if (!_canReview || _gestureActive || measuring ||
-        !c.ready.value || !c.permission.value.hasAccess) return;
+        !c.ready.value || !c.permission.value.hasAccess) {
+      return;
+    }
     setState(() => _browsing = true);
     try {
       await Get.to(page);

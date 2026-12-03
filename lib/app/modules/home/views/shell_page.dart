@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/services.dart';
 import '../../../core/services/platform/system_bridge.dart';
 import '../../../data/repositories/routine_repository.dart';
 import '../../routine/routine_page.dart';
@@ -80,7 +79,9 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
     if (_progressTimer?.isActive == true) return;
     _progressTimer = Timer(const Duration(seconds: 2), () {
       if (!mounted || !_foreground || !_progressEnabled || !analysis.running.value ||
-          analysis.stopping.value || !c.ready.value || !c.permission.value.hasAccess) return;
+          analysis.stopping.value || !c.ready.value || !c.permission.value.hasAccess) {
+        return;
+      }
       _systemProgressActive = true;
       unawaited(SystemBridge.analysisStatus(
         running: true, processed: analysis.processed.value, total: analysis.total.value));
@@ -140,12 +141,16 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
   void _dispatch() {
     if (!mounted || !_foreground || _routing || _pending == null ||
         !c.ready.value || !c.permission.value.hasAccess ||
-        c.busy.value || c.deleting.value) return;
+        c.busy.value || c.deleting.value) {
+      return;
+    }
     WidgetsBinding.instance.ensureVisualUpdate();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || !_foreground || _routing || _pending == null ||
           !c.ready.value || !c.permission.value.hasAccess || c.busy.value || c.deleting.value ||
-          ModalRoute.of(context)?.isCurrent != true) return;
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
       final route = _pending;
       setState(() { _pending = null; _routing = true; });
       try {
@@ -184,10 +189,14 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
         final now = DateTime.now();
         final data = await routine.progress(now);
         if (!mounted || generation != _snapshotGeneration ||
-            !c.ready.value || !c.permission.value.hasAccess) return;
+            !c.ready.value || !c.permission.value.hasAccess) {
+          return;
+        }
         final signature = '${RoutineRepository.dayKey(now)}:${data['today']}:${data['goal']}';
         if (_snapshotSignature == signature && _lastSnapshot != null &&
-            now.difference(_lastSnapshot!) < const Duration(minutes: 30)) return;
+            now.difference(_lastSnapshot!) < const Duration(minutes: 30)) {
+          return;
+        }
         _snapshotSignature = signature;
         _lastSnapshot = now;
         await SystemBridge.snapshot({

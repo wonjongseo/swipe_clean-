@@ -61,10 +61,12 @@ class _ReviewHistoryPageState extends State<ReviewHistoryPage> {
     } catch (_) {
       if (mounted && token == generation) setState(() => failed = true);
     } finally {
-      if (mounted && token == generation) setState(() {
-        loading = false;
-        fetching = false;
-      });
+      if (mounted && token == generation) {
+        setState(() {
+          loading = false;
+          fetching = false;
+        });
+      }
     }
   }
 

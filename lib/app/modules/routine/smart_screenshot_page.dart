@@ -44,13 +44,15 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
     WidgetsBinding.instance.addObserver(this);
     worker = ever(c.revision, (_) {
       stop();
-      if (mounted) setState(() {
-        groups.clear();
-        offset = 0;
-        processed = 0;
-        unavailable = 0;
-        exhausted = false;
-      });
+      if (mounted) {
+        setState(() {
+          groups.clear();
+          offset = 0;
+          processed = 0;
+          unavailable = 0;
+          exhausted = false;
+        });
+      }
     });
   }
 
@@ -75,7 +77,9 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
   Future<void> scan() async {
     if (running || inflight || exhausted || c.busy.value ||
         Get.find<LocalAnalysisService>().running.value || !c.ready.value ||
-        !c.permission.value.hasAccess) return;
+        !c.permission.value.hasAccess) {
+      return;
+    }
     final token = ++generation;
     final revision = c.revision.value;
     setState(() { running = true; inflight = true; });
@@ -89,7 +93,9 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
       if (!mounted || generation != token) return;
       for (final row in rows) {
         if (!mounted || generation != token || revision != c.revision.value ||
-            !c.ready.value || !c.permission.value.hasAccess) break;
+            !c.ready.value || !c.permission.value.hasAccess) {
+          break;
+        }
         final item = MediaRecord(row);
         String? category;
         try {
@@ -115,14 +121,18 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         });
       }
       if (mounted && generation == token && revision == c.revision.value &&
-          rows.length < 30) setState(() => exhausted = true);
+          rows.length < 30) {
+        setState(() => exhausted = true);
+      }
     } catch (_) {
       if (mounted && generation == token) Get.snackbar('SwipeClean', 'loadError'.tr);
     } finally {
-      if (mounted) setState(() {
-        inflight = false;
-        if (generation == token) running = false;
-      });
+      if (mounted) {
+        setState(() {
+          inflight = false;
+          if (generation == token) running = false;
+        });
+      }
     }
   }
 

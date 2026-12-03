@@ -33,7 +33,9 @@ class _PracticePageState extends State<PracticePage> {
               onPanUpdate: (d) => end = d.localPosition,
               onPanEnd: (_) {
                 if ((end.dx - start.dx).abs() >= 10 &&
-                    (end.dx - constraints.maxWidth / 2).abs() >= 1) advance();
+                    (end.dx - constraints.maxWidth / 2).abs() >= 1) {
+                  advance();
+                }
               },
               child: Container(width: double.infinity,
                 decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer,

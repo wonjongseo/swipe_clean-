@@ -197,8 +197,10 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
           SliverToBoxAdapter(child: Center(child: Text('empty'.tr)))
         else SliverList(delegate: SliverChildBuilderDelegate(
             (context, i) {
-              if (i == items.length) return TextButton(
-                onPressed: enabled ? () => _load() : null, child: Text('more'.tr));
+              if (i == items.length) {
+                return TextButton(
+                  onPressed: enabled ? () => _load() : null, child: Text('more'.tr));
+              }
               final item = items[i];
               final protected = item.data['protected'] == 1;
               return ListTile(
