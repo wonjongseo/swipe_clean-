@@ -30,8 +30,23 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).route</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>swipeclean</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -40,8 +55,12 @@
 	<string>Save changes only with your confirmation.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Organize photos and videos on your device. Deletion requires confirmation.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
+	<key>SwipeCleanAppGroup</key>
+	<string>$(SWIPECLEAN_APP_GROUP)</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -59,24 +78,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>$(PRODUCT_BUNDLE_IDENTIFIER).route</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>swipeclean</string>
-			</array>
-		</dict>
-	</array>
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
-	<key>SwipeCleanAppGroup</key>
-	<string>$(SWIPECLEAN_APP_GROUP)</string>
 </dict>
 </plist>

@@ -7,33 +7,33 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F20D00000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F20D00000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		022ECD862A7E862CDCE7E34F /* Runner/SystemFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFD5D850EBD1BF216E792908 /* Runner/SystemFeatures.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		1751F26FE1F33B98FED29B1E /* Shared/SystemRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97 /* Shared/SystemRoute.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		4B6BC269CEF3FFAAD1B85798 /* ReviewAction/ReviewActionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8933BB221A32C3D8AD57B861 /* ReviewAction/ReviewActionController.swift */; };
+		50D8D325E85816137FA9F825 /* Shared/SystemIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2 /* Shared/SystemIntents.swift */; };
+		51176FA94045EE30C44E95D5 /* Shared/SystemRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97 /* Shared/SystemRoute.swift */; };
+		57B5C4D3798DF474AD41527C /* ReviewAction.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 3BC5B3A43F585190BDAE46A6 /* ReviewAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		8A7AC61B7F8FACE3B864D981 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7B7485D167D8B1BBA2175D2E /* Pods_RunnerTests.framework */; };
+		8D78919C9BEAB0A634B7B9AD /* CleanupWidget/CleanupWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD97A9F49164DFB00B809B20 /* CleanupWidget/CleanupWidget.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		B592F29F658E556D75F86939 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F66DD2EEC67EBCE794186FB3 /* Pods_Runner.framework */; };
-		51176FA94045EE30C44E95D5 /* runner-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
-		50D8D325E85816137FA9F825 /* runner-shared-intents */ = { isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2;  };
-		022ECD862A7E862CDCE7E34F /* runner-system-features */ = { isa = PBXBuildFile; fileRef = FFD5D850EBD1BF216E792908;  };
-		1751F26FE1F33B98FED29B1E /* widget-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
-		CF6B8D6A0248DD98D6C0D0CD /* widget-shared-intents */ = { isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2;  };
-		8D78919C9BEAB0A634B7B9AD /* widget-widget-swift */ = { isa = PBXBuildFile; fileRef = FD97A9F49164DFB00B809B20;  };
-		BE6868A88CC8CAC3A629B360 /* widget-embed */ = { isa = PBXBuildFile; fileRef = 7666A8878E971BF6D0B164F0; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		F930C8E71CEF33D2A9F167FF /* review-shared-route */ = { isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97;  };
-		4B6BC269CEF3FFAAD1B85798 /* review-action-swift */ = { isa = PBXBuildFile; fileRef = 8933BB221A32C3D8AD57B861;  };
-		57B5C4D3798DF474AD41527C /* review-embed */ = { isa = PBXBuildFile; fileRef = 3BC5B3A43F585190BDAE46A6; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		F10C00000000000000000007 /* Runner/InfoPlist.strings in Runner Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000001 /* Runner/InfoPlist.strings */; };
-		F10C0000000000000000000E /* Shared/Localizable.strings in Runner Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Shared/Localizable.strings */; };
-		F10C0000000000000000000F /* Shared/Localizable.strings in CleanupWidget Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Shared/Localizable.strings */; };
-		F10C00000000000000000010 /* Shared/Localizable.strings in ReviewAction Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Shared/Localizable.strings */; };
-		F10C00000000000000000017 /* Runner/AppShortcuts.strings in Runner Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000011 /* Runner/AppShortcuts.strings */; };
-		F10C0000000000000000001E /* ReviewAction/InfoPlist.strings in ReviewAction Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000018 /* ReviewAction/InfoPlist.strings */; };
-		F10C00000000000000000025 /* CleanupWidget/InfoPlist.strings in CleanupWidget Resources */ = {isa = PBXBuildFile; fileRef = F10C0000000000000000001F /* CleanupWidget/InfoPlist.strings */; };
+		BE6868A88CC8CAC3A629B360 /* CleanupWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 7666A8878E971BF6D0B164F0 /* CleanupWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CF6B8D6A0248DD98D6C0D0CD /* Shared/SystemIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D4CBEFE202FA65610337D2 /* Shared/SystemIntents.swift */; };
+		F10C00000000000000000007 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000001 /* InfoPlist.strings */; };
+		F10C0000000000000000000E /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Localizable.strings */; };
+		F10C0000000000000000000F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Localizable.strings */; };
+		F10C00000000000000000010 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000008 /* Localizable.strings */; };
+		F10C00000000000000000017 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000011 /* AppShortcuts.strings */; };
+		F10C0000000000000000001E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C00000000000000000018 /* InfoPlist.strings */; };
+		F10C00000000000000000025 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F10C0000000000000000001F /* InfoPlist.strings */; };
+		F20D00000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F20D00000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		F930C8E71CEF33D2A9F167FF /* Shared/SystemRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7563BD9C72AE36BE9B511F97 /* Shared/SystemRoute.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,11 +44,35 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
-		99F2F49E271F2FB7F148EEE5 /* widget-proxy */ = { isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = 8C458F64CEC3E1E501E65672; remoteInfo = CleanupWidget; };
-		E1467F02F2B40DBD3BF7355F /* review-proxy */ = { isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = C69B52A8333272228B97AFC4; remoteInfo = ReviewAction; };
+		99F2F49E271F2FB7F148EEE5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8C458F64CEC3E1E501E65672;
+			remoteInfo = CleanupWidget;
+		};
+		E1467F02F2B40DBD3BF7355F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C69B52A8333272228B97AFC4;
+			remoteInfo = ReviewAction;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		24D72B73893F133E4AE1C0FF /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BE6868A88CC8CAC3A629B360 /* CleanupWidget.appex in Embed App Extensions */,
+				57B5C4D3798DF474AD41527C /* ReviewAction.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -59,21 +83,26 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		24D72B73893F133E4AE1C0FF /* embed-extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (BE6868A88CC8CAC3A629B360, 57B5C4D3798DF474AD41527C,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		F20D00000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		06D4CBEFE202FA65610337D2 /* Shared/SystemIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/SystemIntents.swift; sourceTree = SOURCE_ROOT; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3BC5B3A43F585190BDAE46A6 /* ReviewAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReviewAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		59E30F6E7B0B2DD0DE146EBA /* ReviewAction/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ReviewAction/Info.plist; sourceTree = SOURCE_ROOT; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		7563BD9C72AE36BE9B511F97 /* Shared/SystemRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/SystemRoute.swift; sourceTree = SOURCE_ROOT; };
+		7666A8878E971BF6D0B164F0 /* CleanupWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CleanupWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7B7485D167D8B1BBA2175D2E /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		81935D74587CAC2847104505 /* CleanupWidget/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = CleanupWidget/Info.plist; sourceTree = SOURCE_ROOT; };
 		877453D5CF0D1479C1B8885F /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		8933BB221A32C3D8AD57B861 /* ReviewAction/ReviewActionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewAction/ReviewActionController.swift; sourceTree = SOURCE_ROOT; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -85,42 +114,36 @@
 		BC5B0E249169633AFA91A11C /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		DBA089D8F397FFCF6E416EC0 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		DEB8E386E669A970E956DA49 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		F10C00000000000000000002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Runner/en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000003 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = Runner/ko.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000004 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = Runner/ja.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000005 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Runner/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000006 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Runner/es.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000009 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Shared/en.lproj/Localizable.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000000A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = Shared/ko.lproj/Localizable.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000000B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = Shared/ja.lproj/Localizable.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000000C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Shared/zh-Hans.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000000D /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Shared/es.lproj/Localizable.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000012 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Runner/en.lproj/AppShortcuts.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000013 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = Runner/ko.lproj/AppShortcuts.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000014 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = Runner/ja.lproj/AppShortcuts.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000015 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Runner/zh-Hans.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000016 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Runner/es.lproj/AppShortcuts.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000019 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = ReviewAction/en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000001A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ReviewAction/ko.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000001B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ReviewAction/ja.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000001C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "ReviewAction/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		F10C0000000000000000001D /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = ReviewAction/es.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000020 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = CleanupWidget/en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000021 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = CleanupWidget/ko.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000022 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = CleanupWidget/ja.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000023 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "CleanupWidget/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		F10C00000000000000000024 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = CleanupWidget/es.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		F20D00000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F66DD2EEC67EBCE794186FB3 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCB9D14E414058C7EBD7EDBA /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
-		7563BD9C72AE36BE9B511F97 /* shared-route */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/SystemRoute.swift"; sourceTree = SOURCE_ROOT; };
-		06D4CBEFE202FA65610337D2 /* shared-intents */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/SystemIntents.swift"; sourceTree = SOURCE_ROOT; };
-		FFD5D850EBD1BF216E792908 /* system-features */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Runner/SystemFeatures.swift"; sourceTree = SOURCE_ROOT; };
-		FD97A9F49164DFB00B809B20 /* widget-swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CleanupWidget/CleanupWidget.swift"; sourceTree = SOURCE_ROOT; };
-		81935D74587CAC2847104505 /* widget-plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CleanupWidget/Info.plist"; sourceTree = SOURCE_ROOT; };
-		8933BB221A32C3D8AD57B861 /* action-swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewAction/ReviewActionController.swift"; sourceTree = SOURCE_ROOT; };
-		59E30F6E7B0B2DD0DE146EBA /* action-plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ReviewAction/Info.plist"; sourceTree = SOURCE_ROOT; };
-		7666A8878E971BF6D0B164F0 /* widget-product */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CleanupWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		3BC5B3A43F585190BDAE46A6 /* review-product */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReviewAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		F10C00000000000000000002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "Runner/en.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000003 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "Runner/ko.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000004 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "Runner/ja.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000005 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Runner/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000006 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "Runner/es.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000009 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "Shared/en.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000000A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "Shared/ko.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000000B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "Shared/ja.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000000C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Shared/zh-Hans.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000000D /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "Shared/es.lproj/Localizable.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000012 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "Runner/en.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000013 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "Runner/ko.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000014 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "Runner/ja.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000015 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Runner/zh-Hans.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000016 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "Runner/es.lproj/AppShortcuts.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000019 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "ReviewAction/en.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000001A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ReviewAction/ko.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000001B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ReviewAction/ja.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000001C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "ReviewAction/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C0000000000000000001D /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "ReviewAction/es.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000020 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "CleanupWidget/en.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000021 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "CleanupWidget/ko.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000022 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "CleanupWidget/ja.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000023 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "CleanupWidget/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
-		F10C00000000000000000024 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "CleanupWidget/es.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		FD97A9F49164DFB00B809B20 /* CleanupWidget/CleanupWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupWidget/CleanupWidget.swift; sourceTree = SOURCE_ROOT; };
+		FFD5D850EBD1BF216E792908 /* Runner/SystemFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Runner/SystemFeatures.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +155,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8AA4C5C1DA2A8500946C2AE8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -140,8 +170,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8AA4C5C1DA2A8500946C2AE8 /* widget-frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		D3D10050B131F7CE48F84B06 /* review-frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D3D10050B131F7CE48F84B06 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -168,18 +203,18 @@
 			isa = PBXGroup;
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
-				F10C00000000000000000001 /* Runner/InfoPlist.strings */,
-				F10C00000000000000000008 /* Shared/Localizable.strings */,
-				F10C00000000000000000011 /* Runner/AppShortcuts.strings */,
-				F10C00000000000000000018 /* ReviewAction/InfoPlist.strings */,
-				F10C0000000000000000001F /* CleanupWidget/InfoPlist.strings */,
-				7563BD9C72AE36BE9B511F97 /* shared-route */,
-				06D4CBEFE202FA65610337D2 /* shared-intents */,
-				FFD5D850EBD1BF216E792908 /* system-features */,
-				FD97A9F49164DFB00B809B20 /* widget-swift */,
-				81935D74587CAC2847104505 /* widget-plist */,
-				8933BB221A32C3D8AD57B861 /* action-swift */,
-				59E30F6E7B0B2DD0DE146EBA /* action-plist */,
+				F10C00000000000000000001 /* InfoPlist.strings */,
+				F10C00000000000000000008 /* Localizable.strings */,
+				F10C00000000000000000011 /* AppShortcuts.strings */,
+				F10C00000000000000000018 /* InfoPlist.strings */,
+				F10C0000000000000000001F /* InfoPlist.strings */,
+				7563BD9C72AE36BE9B511F97 /* Shared/SystemRoute.swift */,
+				06D4CBEFE202FA65610337D2 /* Shared/SystemIntents.swift */,
+				FFD5D850EBD1BF216E792908 /* Runner/SystemFeatures.swift */,
+				FD97A9F49164DFB00B809B20 /* CleanupWidget/CleanupWidget.swift */,
+				81935D74587CAC2847104505 /* CleanupWidget/Info.plist */,
+				8933BB221A32C3D8AD57B861 /* ReviewAction/ReviewActionController.swift */,
+				59E30F6E7B0B2DD0DE146EBA /* ReviewAction/Info.plist */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
@@ -225,7 +260,6 @@
 				877453D5CF0D1479C1B8885F /* Pods-RunnerTests.release.xcconfig */,
 				FCB9D14E414058C7EBD7EDBA /* Pods-RunnerTests.profile.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -260,6 +294,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		8C458F64CEC3E1E501E65672 /* CleanupWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D544FBF3531C403D5D4553FE /* Build configuration list for PBXNativeTarget "CleanupWidget" */;
+			buildPhases = (
+				26D9E70CD601AE70BDD790B4 /* Sources */,
+				8AA4C5C1DA2A8500946C2AE8 /* Frameworks */,
+				D404EECCA81A331A2EE06BF3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CleanupWidget;
+			productName = CleanupWidget;
+			productReference = 7666A8878E971BF6D0B164F0 /* CleanupWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -278,16 +329,31 @@
 			buildRules = (
 			);
 			dependencies = (
-				E610968F80101C60FD73B4CE,
-				309F8529DFFF4609205531D3,
+				E610968F80101C60FD73B4CE /* PBXTargetDependency */,
+				309F8529DFFF4609205531D3 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
-		8C458F64CEC3E1E501E65672 /* CleanupWidget */ = { isa = PBXNativeTarget; buildConfigurationList = D544FBF3531C403D5D4553FE; buildPhases = (26D9E70CD601AE70BDD790B4, 8AA4C5C1DA2A8500946C2AE8, D404EECCA81A331A2EE06BF3,); buildRules = (); dependencies = (); name = CleanupWidget; productName = CleanupWidget; productReference = 7666A8878E971BF6D0B164F0; productType = "com.apple.product-type.app-extension"; };
-		C69B52A8333272228B97AFC4 /* ReviewAction */ = { isa = PBXNativeTarget; buildConfigurationList = A71ED164017A0AB04ED77080; buildPhases = (8F7F0644145944EF3FDB33DE, D3D10050B131F7CE48F84B06, 4222247CA953EBD4C69889C5,); buildRules = (); dependencies = (); name = ReviewAction; productName = ReviewAction; productReference = 3BC5B3A43F585190BDAE46A6; productType = "com.apple.product-type.app-extension"; };
+		C69B52A8333272228B97AFC4 /* ReviewAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A71ED164017A0AB04ED77080 /* Build configuration list for PBXNativeTarget "ReviewAction" */;
+			buildPhases = (
+				8F7F0644145944EF3FDB33DE /* Sources */,
+				D3D10050B131F7CE48F84B06 /* Frameworks */,
+				4222247CA953EBD4C69889C5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReviewAction;
+			productName = ReviewAction;
+			productReference = 3BC5B3A43F585190BDAE46A6 /* ReviewAction.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -341,6 +407,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4222247CA953EBD4C69889C5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10C00000000000000000010 /* Localizable.strings in Resources */,
+				F10C0000000000000000001E /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EC1CF9000F007C117D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -349,28 +424,19 @@
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
-				F10C00000000000000000007 /* Runner/InfoPlist.strings in Runner Resources */,
-				F10C0000000000000000000E /* Shared/Localizable.strings in Runner Resources */,
-				F10C00000000000000000017 /* Runner/AppShortcuts.strings in Runner Resources */,
+				F10C00000000000000000007 /* InfoPlist.strings in Resources */,
+				F10C0000000000000000000E /* Localizable.strings in Resources */,
+				F10C00000000000000000017 /* AppShortcuts.strings in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D404EECCA81A331A2EE06BF3 /* widget-resources */ = {
+		D404EECCA81A331A2EE06BF3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F10C0000000000000000000F /* Shared/Localizable.strings in CleanupWidget Resources */,
-				F10C00000000000000000025 /* CleanupWidget/InfoPlist.strings in CleanupWidget Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4222247CA953EBD4C69889C5 /* review-resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				F10C00000000000000000010 /* Shared/Localizable.strings in ReviewAction Resources */,
-				F10C0000000000000000001E /* ReviewAction/InfoPlist.strings in ReviewAction Resources */,
+				F10C0000000000000000000F /* Localizable.strings in Resources */,
+				F10C00000000000000000025 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -423,9 +489,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -462,9 +532,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -489,6 +563,16 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		26D9E70CD601AE70BDD790B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1751F26FE1F33B98FED29B1E /* Shared/SystemRoute.swift in Sources */,
+				CF6B8D6A0248DD98D6C0D0CD /* Shared/SystemIntents.swift in Sources */,
+				8D78919C9BEAB0A634B7B9AD /* CleanupWidget/CleanupWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807D294A63A400263BE5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -497,30 +581,45 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8F7F0644145944EF3FDB33DE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F930C8E71CEF33D2A9F167FF /* Shared/SystemRoute.swift in Sources */,
+				4B6BC269CEF3FFAAD1B85798 /* ReviewAction/ReviewActionController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
-				51176FA94045EE30C44E95D5 /* shared-route */,
-				50D8D325E85816137FA9F825 /* shared-intents */,
-				022ECD862A7E862CDCE7E34F /* system-features */,
+				51176FA94045EE30C44E95D5 /* Shared/SystemRoute.swift in Sources */,
+				50D8D325E85816137FA9F825 /* Shared/SystemIntents.swift in Sources */,
+				022ECD862A7E862CDCE7E34F /* Runner/SystemFeatures.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		26D9E70CD601AE70BDD790B4 /* widget-sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (1751F26FE1F33B98FED29B1E, CF6B8D6A0248DD98D6C0D0CD, 8D78919C9BEAB0A634B7B9AD,); runOnlyForDeploymentPostprocessing = 0; };
-		8F7F0644145944EF3FDB33DE /* review-sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F930C8E71CEF33D2A9F167FF, 4B6BC269CEF3FFAAD1B85798,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		309F8529DFFF4609205531D3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C69B52A8333272228B97AFC4 /* ReviewAction */;
+			targetProxy = E1467F02F2B40DBD3BF7355F /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
-		E610968F80101C60FD73B4CE /* widget-dep */ = { isa = PBXTargetDependency; target = 8C458F64CEC3E1E501E65672; targetProxy = 99F2F49E271F2FB7F148EEE5; };
-		309F8529DFFF4609205531D3 /* review-dep */ = { isa = PBXTargetDependency; target = C69B52A8333272228B97AFC4; targetProxy = E1467F02F2B40DBD3BF7355F; };
+		E610968F80101C60FD73B4CE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8C458F64CEC3E1E501E65672 /* CleanupWidget */;
+			targetProxy = 99F2F49E271F2FB7F148EEE5 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -540,7 +639,7 @@
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
 		};
-		F10C00000000000000000001 /* Runner/InfoPlist.strings */ = {
+		F10C00000000000000000001 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				F10C00000000000000000002 /* en */,
@@ -549,10 +648,10 @@
 				F10C00000000000000000005 /* zh-Hans */,
 				F10C00000000000000000006 /* es */,
 			);
-			name = "InfoPlist.strings";
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
-		F10C00000000000000000008 /* Shared/Localizable.strings */ = {
+		F10C00000000000000000008 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				F10C00000000000000000009 /* en */,
@@ -561,10 +660,10 @@
 				F10C0000000000000000000C /* zh-Hans */,
 				F10C0000000000000000000D /* es */,
 			);
-			name = "Localizable.strings";
+			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
-		F10C00000000000000000011 /* Runner/AppShortcuts.strings */ = {
+		F10C00000000000000000011 /* AppShortcuts.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				F10C00000000000000000012 /* en */,
@@ -573,10 +672,10 @@
 				F10C00000000000000000015 /* zh-Hans */,
 				F10C00000000000000000016 /* es */,
 			);
-			name = "AppShortcuts.strings";
+			name = AppShortcuts.strings;
 			sourceTree = "<group>";
 		};
-		F10C00000000000000000018 /* ReviewAction/InfoPlist.strings */ = {
+		F10C00000000000000000018 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				F10C00000000000000000019 /* en */,
@@ -585,10 +684,10 @@
 				F10C0000000000000000001C /* zh-Hans */,
 				F10C0000000000000000001D /* es */,
 			);
-			name = "InfoPlist.strings";
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
-		F10C0000000000000000001F /* CleanupWidget/InfoPlist.strings */ = {
+		F10C0000000000000000001F /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				F10C00000000000000000020 /* en */,
@@ -597,7 +696,7 @@
 				F10C00000000000000000023 /* zh-Hans */,
 				F10C00000000000000000024 /* es */,
 			);
-			name = "InfoPlist.strings";
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -647,11 +746,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
-				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
+				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
+				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
@@ -663,22 +762,51 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				ENABLE_BITCODE = NO;
-				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Profile;
+		};
+		2E63CF767F704A36762F77C8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ReviewAction/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.ReviewAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		331C8088294A63A400263BE5 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -687,9 +815,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.visionwill.swipeclean.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wonjongseo.swipeclean.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -705,9 +834,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.visionwill.swipeclean.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wonjongseo.swipeclean.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -721,14 +851,71 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.visionwill.swipeclean.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wonjongseo.swipeclean.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		56D4E5400F0602B7D252029C /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CleanupWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.CleanupWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
+		8344DBA596E684220DA4AEEB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ReviewAction/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.ReviewAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -780,11 +967,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
-				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
+				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -833,13 +1020,13 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
-				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIPECLEAN_APP_GROUP = group.com.visionwill.swipeclean;
+				SWIPECLEAN_BUNDLE_ID = com.visionwill.swipeclean;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
@@ -851,16 +1038,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				ENABLE_BITCODE = NO;
-				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -875,16 +1063,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6B7JBM5DS9;
 				ENABLE_BITCODE = NO;
-				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -892,114 +1081,90 @@
 			};
 			name = Release;
 		};
-		EE3006C215462D618C1F332F /* widget-Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = CleanupWidget/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Debug; };
-		56D4E5400F0602B7D252029C /* widget-Profile */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = CleanupWidget/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Profile; };
-		F408FCE7EB472BDF72ED9310 /* widget-Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = CleanupWidget/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Release; };
-		8344DBA596E684220DA4AEEB /* review-Debug */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = ReviewAction/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Debug; };
-		D1BA732A8556CAF0D322F307 /* review-Profile */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = ReviewAction/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Profile; };
-		2E63CF767F704A36762F77C8 /* review-Release */ = { isa = XCBuildConfiguration; baseConfigurationReference = 9740EEB31CF90195004384FC; buildSettings = {
-            APPLICATION_EXTENSION_API_ONLY = YES;
-            CODE_SIGN_STYLE = Automatic;
-            DEVELOPMENT_TEAM = 6B7JBM5DS9;
-            GENERATE_INFOPLIST_FILE = NO;
-            CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
-            INFOPLIST_FILE = ReviewAction/Info.plist;
-            IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-            LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",);
-            PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
-            PRODUCT_NAME = "$(TARGET_NAME)";
-            CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-            MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-            SKIP_INSTALL = YES;
-            SWIFT_VERSION = 5.0;
-            TARGETED_DEVICE_FAMILY = "1,2";
-            ENABLE_USER_SCRIPT_SANDBOXING = NO;
-        }; name = Release; };
+		D1BA732A8556CAF0D322F307 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ReviewAction/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).ReviewAction";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.ReviewAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
+		EE3006C215462D618C1F332F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CleanupWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.CleanupWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F408FCE7EB472BDF72ED9310 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 6B7JBM5DS9;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CleanupWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).CleanupWidget";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = com.wonjongseo.swipeclean.CleanupWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1033,8 +1198,26 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D544FBF3531C403D5D4553FE /* widget-configlist */ = { isa = XCConfigurationList; buildConfigurations = (EE3006C215462D618C1F332F, F408FCE7EB472BDF72ED9310, 56D4E5400F0602B7D252029C,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		A71ED164017A0AB04ED77080 /* review-configlist */ = { isa = XCConfigurationList; buildConfigurations = (8344DBA596E684220DA4AEEB, 2E63CF767F704A36762F77C8, D1BA732A8556CAF0D322F307,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A71ED164017A0AB04ED77080 /* Build configuration list for PBXNativeTarget "ReviewAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8344DBA596E684220DA4AEEB /* Debug */,
+				2E63CF767F704A36762F77C8 /* Release */,
+				D1BA732A8556CAF0D322F307 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D544FBF3531C403D5D4553FE /* Build configuration list for PBXNativeTarget "CleanupWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE3006C215462D618C1F332F /* Debug */,
+				F408FCE7EB472BDF72ED9310 /* Release */,
+				56D4E5400F0602B7D252029C /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;

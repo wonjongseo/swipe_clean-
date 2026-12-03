@@ -28,14 +28,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>SwipeCleanAppGroup</key>
-	<string>$(SWIPECLEAN_APP_GROUP)</string>
 	<key>NSExtension</key>
 	<dict>
-		<key>NSExtensionPointIdentifier</key>
-		<string>com.apple.ui-services</string>
-		<key>NSExtensionPrincipalClass</key>
-		<string>$(PRODUCT_MODULE_NAME).ReviewActionController</string>
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>NSExtensionActivationRule</key>
@@ -48,6 +42,12 @@
 			<key>NSExtensionServiceAllowsFinderPreviewItem</key>
 			<false/>
 		</dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.ui-services</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).ReviewActionController</string>
 	</dict>
+	<key>SwipeCleanAppGroup</key>
+	<string>$(SWIPECLEAN_APP_GROUP)</string>
 </dict>
 </plist>
