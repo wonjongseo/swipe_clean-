@@ -3,8 +3,8 @@
 ## iOS
 
 1. `flutter pub get` 후 `ios/Runner.xcworkspace`를 Xcode에서 연다.
-2. Runner.xcodeproj의 프로젝트 Build Settings에서 공통 `SWIPECLEAN_BUNDLE_ID`를 실제 앱 ID로 지정한다. 기본값은 기존 개발용 ID와 같다. Runner, CleanupWidget, ReviewAction의 Bundle Identifier가 각각 접두사, 접두사.CleanupWidget, 접두사.ReviewAction인지 확인한다. 세 대상의 Team 및 자동/수동 서명을 확인한다.
-3. 위젯의 실제 목표/검토 수와 화면 간 공유 요청을 연결하려면 세 Target에 동일한 **App Groups** capability를 추가하고 실제 등록된 그룹 ID를 프로젝트 Build Settings의 `SWIPECLEAN_APP_GROUP`에 설정한다. 기본값은 비어 있으며 그룹 없이도 위젯/단축어의 화면 진입은 사용할 수 있다. 자동으로 미등록 entitlement를 강제하지 않는다. 그룹 추가 시 Xcode가 생성한 entitlement와 프로비저닝을 확인한다.
+2. Runner.xcodeproj의 프로젝트 Build Settings에서 공통 `SWIPECLEAN_BUNDLE_ID`를 실제 앱 ID로 지정한다. 기본값은 `com.visionwill.swipeclean`이다. 기존 스토어 등록 ID가 있다면 그 값이 우선한다. Runner, CleanupWidget, ReviewAction의 Bundle Identifier가 각각 접두사, 접두사.CleanupWidget, 접두사.ReviewAction인지 확인한다. 세 대상의 Team 및 자동/수동 서명을 확인한다.
+3. 위젯의 실제 목표/검토 수와 화면 간 공유 요청을 연결하려면 세 Target에 동일한 **App Groups** capability를 추가하고 실제 등록된 그룹 ID를 프로젝트 Build Settings의 `SWIPECLEAN_APP_GROUP`에 설정한다. 기본값은 `group.com.visionwill.swipeclean`이며 세 Target의 공통 entitlement가 연결되어 있다. Apple Developer 계정에서 그룹을 생성하고 세 App ID에 연결한 뒤 프로비저닝을 확인한다.
 4. iOS 15에서는 홈 위젯과 아이콘 바로가기, iOS 16+에서는 단축어 및 잠금 화면 위젯, iOS 16.1+에서는 선택형 Live Activity, Xcode 16+/iOS 18+에서는 제어센터 Control을 시험한다. 기기와 시스템 설정에 따라 기능이 보이지 않을 수 있다. 최신 SDK로 빌드하는 것이 권장된다.
 5. 공유 메뉴의 ReviewAction은 사용자가 요청한 검토 화면의 짧은 수명 마커만 작성한다. 사진 앱이 원본 PhotoKit ID를 보장하지 않아 원본을 복사/전송하지 않고 앱에서 직접 선택하게 한다. 그룹 설정이 없으면 빠른 정리 > 공유한 미디어 검토에서 직접 선택한다.
 

@@ -451,7 +451,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
     );
   }
 
-  Widget _photoTile(Map<String, Object?> row, bool canSelect) {
+  Widget _photoTile(Map<String, Object?> row, bool canSelect, bool wide) {
     final id = row['id'] as String;
     final checked = selected.contains(id);
     final colors = Theme.of(context).colorScheme;
@@ -474,7 +474,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                 InkWell(
                   key: ValueKey('analysis-preview-$id'),
                   onTap: saving ? null : () {
-                    if (MediaQuery.sizeOf(context).width >= 760) {
+                    if (wide) {
                       setState(() => widePreviewId = id);
                     } else {
                       _openPreview(id);
@@ -544,18 +544,19 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   }
 
   Widget _mediaGrid(bool canSelect) {
-    final grid = GridView.builder(
-      controller: scroll,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 180,
-        childAspectRatio: .8,
-      ),
-      itemCount: rows.length,
-      itemBuilder: (_, i) => _photoTile(rows[i], canSelect),
-    );
     return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < 760 || rows.isEmpty) return grid;
+      final wide = constraints.maxWidth >= 760;
+      final grid = GridView.builder(
+        controller: scroll,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 180,
+          childAspectRatio: .8,
+        ),
+        itemCount: rows.length,
+        itemBuilder: (_, i) => _photoTile(rows[i], canSelect, wide),
+      );
+      if (!wide || rows.isEmpty) return grid;
       final found = rows.indexWhere((row) => row['id'] == widePreviewId);
       final index = found < 0 ? 0 : found;
       final id = rows[index]['id'] as String;

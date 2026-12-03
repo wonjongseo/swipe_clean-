@@ -122,8 +122,10 @@ void main() {
       expect(ModalRoute.of(tester.element(currentGroup))?.isCurrent, isTrue);
       expect(tester.widget<AnalysisResultsPage>(currentGroup).kind, 'duplicate');
       // 체크박스가 아닌 사진 중앙을 누르면 미리보기로만 이동한다.
+      await tester.ensureVisible(photo);
       await tester.tap(photo);
       await tester.pump();
+      await _waitFor(tester, find.byType(ReviewPreviewPage));
       await _waitFor(tester, find.byKey(const ValueKey('review-b:1')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(ReviewPreviewPage), findsOneWidget);

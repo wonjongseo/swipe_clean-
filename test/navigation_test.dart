@@ -20,6 +20,22 @@ class TestController extends LibraryController {
   void onClose() {}
 }
 
+// UI navigation tests use immediate settings responses; SQLite persistence is
+// covered separately by repository tests. No real FFI work enters FakeAsync.
+class NavigationRepository extends CleanupRepository {
+  NavigationRepository(AppDatabase database) : super(database);
+
+  final settings = <String, String>{};
+
+  @override
+  Future<String?> setting(String key) async => settings[key];
+
+  @override
+  Future<void> setSetting(String key, String value) async {
+    settings[key] = value;
+  }
+}
+
 class FakeMedia implements MediaRepository {
   @override
   Future<List<String>> delete(List<String> ids) async => [];
@@ -35,7 +51,7 @@ void main() {
     Get.testMode = true;
     Get.put(ThemePreferences(ThemeMode.system));
     final c = TestController(
-      CleanupRepository(db),
+      NavigationRepository(db),
       DeletionService(FakeMedia()),
     );
     c.permission.value = PermissionState.denied;

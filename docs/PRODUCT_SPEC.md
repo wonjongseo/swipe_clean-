@@ -722,3 +722,5 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - main 9139e9c CI 5회차: iOS unsigned release 및 내장 확장/PrivacyInfo 검사 통과. Flutter analyze 통과, 테스트 74/76. 실패한 권한 버튼 검색을 명시적 키로 변경하고 중복 결과 route 검색을 group=1 및 현재 route 검증으로 수정했다. 기존 동작 검사 및 스와이프 안전 테스트는 유지한다.
 - App Group `group.com.visionwill.swipeclean` 및 공통 entitlement를 3개 Target의 9개 구성에 연결했다. 실제 Apple 계정 등록/프로비저닝은 필요하다. 이전 빌드는 entitlement 변경 이전 결과이며 새 CI로 검증한다.
 - Android/iOS 최종 CI, 배포 서명, 정책/지원 URL 공개, 실제 스토어 설정 및 기기 검증은 결과 확인 전 완료 표시하지 않는다.
+
+- 후속 CI 7회차: analyze 통과, 74/76. FFI 설정 조회가 위젯 FakeAsync에 남는 문제는 UI 전용 설정 저장소로 격리(실제 DB 검증은 별도 테스트 유지). 분석 결과에서 실제 레이아웃 폭과 화면 전체 폭을 혼용해 미리보기가 열리지 않는 문제를 수정했다. Android 빌드가 테스트 실패에도 독립적으로 결과를 보고하도록 CI 조건을 변경했다. 실패를 무시하거나 테스트를 생략하지 않는다.

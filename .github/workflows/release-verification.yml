@@ -28,6 +28,7 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Source checks and dependencies
+        id: source
         run: |
           flutter --version
           python3 tool/check_localizations.py
@@ -38,18 +39,25 @@ jobs:
           flutter analyze
           flutter test
       - uses: actions/setup-java@v5
+        id: java
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         with:
           distribution: temurin
           java-version: '17'
       - name: Set up Android command-line tools
+        id: android_sdk
+        if: ${{ !cancelled() && steps.java.outcome == 'success' }}
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Build Android debug and unsigned release
+        id: android_build
+        if: ${{ !cancelled() && steps.android_sdk.outcome == 'success' }}
         run: |
           flutter build apk --debug
           flutter build appbundle --release --dart-define=ADMOB_TEST_MODE=true
       - name: Check release AAB native ELF alignment
+        if: ${{ !cancelled() && steps.android_build.outcome == 'success' }}
         run: python3 tool/check_android_elf.py build/app/outputs/bundle/release/app-release.aab
   ios:
     runs-on: macos-26
