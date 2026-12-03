@@ -231,3 +231,5 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 
 - 신규 등록용 앱 ID 후보 통일, Android API 36 하한, iOS Runner privacy manifest, App Group 설정 참고 파일.
 - 지원/정책 HTML 초안, ML Kit 공개 사항, 스토어 심사 문안, CI 및 16KB ELF 검사. 실제 SDK 실행/계정/실기기 검증 결과는 별도 확인.
+
+- CI에서 실제 Flutter analyze 통과, 76개 테스트 중 3개 실패 확인 후 테스트 선택자/비동기 대기 및 실제 시스템 취소 제스처 대응. 후속 CI 재검증 필요. 앱 내 5개 언어 개인정보/이용 안내 보완.

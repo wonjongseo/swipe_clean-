@@ -96,6 +96,12 @@ void main() {
     await short.cancel();
     await tester.pumpAndSettle();
     expect(actions, isEmpty);
+    final tiny = await tester.startGesture(tester.getCenter(card));
+    await tiny.moveBy(const Offset(-9, 0));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tiny.up();
+    await tester.pumpAndSettle();
+    expect(actions, isEmpty);
     final left = await tester.startGesture(tester.getCenter(card));
     for (var i = 0; i < 5; i++) {
       await left.moveBy(const Offset(-10, 0));

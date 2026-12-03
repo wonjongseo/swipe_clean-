@@ -710,3 +710,8 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - Android API 36 하한, iOS 15 최소 지원 유지 및 Xcode 26/iOS SDK 26 이상 제출 요건. App Group은 계정 등록 전까지 빈 상태 유지, 참고 entitlement 제공. 광고 ID/후원 상품/버전 및 기존 사용자 기능 유지.
 - 앱 자체 디스크 용량 표시 및 공유 마커 timestamp의 required-reason privacy manifest를 Runner Resources에 포함한다. SDK별 선언과 archive report는 별도 확인한다.
 - 정책/지원 HTML 초안, ML Kit 데이터 공개 보완, 사진 권한 심사 문안, 소스 검사 및 GitHub Actions 자동 빌드/테스트·ELF 16KB 정렬 검사 추가. 외부 공개, 실제 CI 통과 및 서명/콘솔 검증은 완료로 간주하지 않는다. [스토어 제출 안내](STORE_SUBMISSION.md).
+
+### 21.1 자동 검증 중 발견한 회귀 대응
+
+- CI 3회차에서 Flutter analyze 통과, 76개 테스트 중 73개 통과/3개 실패를 확인했다. 권한 안내 제목/버튼 텍스트 중복에 대한 테스트 선택자 수정, 시스템 PointerCancel에서 승인된 pan의 분류 방지, 실제 DB/썸네일 로딩을 기다리는 분석 화면 테스트 수정. 3개 재검증 및 플랫폼 빌드는 후속 CI 결과를 확인한다.
+- 앱 내 개인정보·이용 안내 5개 언어에 실제 광고 및 ML Kit 진단 공개, 문의 주소, 후원 안내를 반영한다. 공개 정책 확정은 별도다.

@@ -203,7 +203,7 @@ class AppTranslations extends Translations {
           "Photos and analysis results stay on the device and are not sent to external AI or servers. Google advertising may process device and network information according to consent settings. Photos, location and EXIF are not supplied for advertising.",
       "terms": "Terms",
       "termsText":
-          "Analysis is advisory; you decide what to delete. OS trash policies may delay reclaimed space. Operator and support details must be added to the published terms before release.",
+          "Analysis is advisory; you decide what to delete. Review important items before confirming. OS trash policies may delay reclaimed space. Optional tips are not subscriptions. Support: visionwill3322@gmail.com.",
       'measureSize': 'Calculate size (may take time)',
       'home': 'Home',
       'clean': 'Clean',
@@ -250,7 +250,7 @@ class AppTranslations extends Translations {
       'cache': 'Clear analysis cache',
       'privacy': 'Privacy',
       'privacyText':
-          'Photos and videos are processed on this device. This version has banner ads but no account or photo-processing server. Deletion requires your confirmation.',
+          "Photos, videos and analysis results are processed on the device; no developer-operated photo upload server is used. Google Mobile Ads and consent services may process identifiers, IP addresses, interactions and diagnostics. Android ML Kit may send SDK usage and performance metrics, not recognition inputs or results. Deletion requires confirmation. For privacy requests: visionwill3322@gmail.com.",
       'version': 'Version',
       'preview': 'Preview',
       'unavailable': 'Media unavailable or stored in iCloud',
@@ -472,7 +472,7 @@ class AppTranslations extends Translations {
           "사진과 분석 결과는 기기 내부에 저장되며 외부 AI나 서버로 전송하지 않습니다. 앱 화면 하단에 배너 광고가 표시되며, Google 광고 SDK가 동의 설정에 따라 네트워크와 기기 정보를 처리할 수 있습니다. 광고에 사진·위치·EXIF를 제공하지 않습니다. 앱 삭제 시 로컬 기록이 제거됩니다.",
       "terms": "이용 안내",
       "termsText":
-          "분석은 참고 정보이며 사진 삭제 결정은 사용자가 합니다. OS 휴지통 정책에 따라 즉시 공간이 확보되지 않을 수 있습니다. 출시 전 운영자 정보와 고객지원 연락처가 포함된 정식 약관을 제공할 예정입니다.",
+          "분석은 참고 정보이며 삭제 여부는 사용자가 결정합니다. 삭제 확인 전 중요한 항목을 검토하세요. OS 휴지통 정책에 따라 즉시 공간이 확보되지 않을 수 있습니다. 후원은 선택적 일회성 결제입니다. 문의: visionwill3322@gmail.com.",
       'measureSize': '용량 계산 (시간이 걸릴 수 있음)',
       'home': '홈',
       'clean': '정리',
@@ -517,7 +517,7 @@ class AppTranslations extends Translations {
       'cache': '분석 캐시 삭제',
       'privacy': '개인정보 처리 안내',
       'privacyText':
-          '사진과 동영상은 기기 내부에서 처리합니다. 하단 광고가 표시되며 계정이나 사진 분석 서버는 사용하지 않습니다. 사진 삭제에는 사용자 확인이 필요합니다.',
+          "사진·동영상과 분석 결과는 기기에서 처리하며 개발자 사진 업로드 서버를 사용하지 않습니다. Google 광고·동의 SDK는 식별자, IP, 광고 상호작용 및 진단 정보를 처리할 수 있습니다. Android ML Kit는 인식 입력·결과가 아닌 SDK 사용량 및 성능 지표를 전송할 수 있습니다. 삭제에는 확인이 필요합니다. 개인정보 문의: visionwill3322@gmail.com.",
       'version': '버전',
       'preview': '미리보기',
       'unavailable': '사진에 접근할 수 없거나 iCloud에 저장되어 있습니다',
@@ -736,7 +736,7 @@ class AppTranslations extends Translations {
           "写真と分析結果は端末内に保存され、外部AIやサーバーに送信しません。画面下部にバナー広告を表示します。Google広告SDKは同意設定に従ってネットワークや端末情報を処理する場合があります。写真・位置・EXIFは広告に提供しません。アプリ削除でローカル履歴が消去されます。",
       "terms": "利用案内",
       "termsText":
-          "分析は参考情報です。削除は利用者が決めます。OSのゴミ箱により空き容量がすぐ増えない場合があります。公開前に運営者・連絡先を含む正式な規約を提供します。",
+          "分析は参考情報です。削除前に大切な項目をご確認ください。OSのゴミ箱により空き容量がすぐ増えない場合があります。応援購入は任意の都度払いです。お問い合わせ：visionwill3322@gmail.com。",
       'measureSize': '容量を計算（時間がかかる場合があります）',
       'home': 'ホーム',
       'clean': '整理',
@@ -780,7 +780,7 @@ class AppTranslations extends Translations {
       'cache': '分析キャッシュを削除',
       'privacy': 'プライバシー',
       'privacyText':
-          '写真と動画は端末内で処理します。バナー広告を表示しますが、アカウントや写真分析サーバーは使用しません。削除には確認が必要です。',
+          "写真・動画と分析結果は端末内で処理し、開発者の写真アップロードサーバーは使用しません。Google広告・同意SDKは識別子、IP、広告の操作情報や診断情報を処理する場合があります。AndroidのML Kitは認識の入力・結果ではなくSDKの利用・性能指標を送信する場合があります。削除には確認が必要です。プライバシーのお問い合わせ：visionwill3322@gmail.com。",
       'version': 'バージョン',
       'preview': 'プレビュー',
       'unavailable': 'アクセスできないかiCloudに保存されています',

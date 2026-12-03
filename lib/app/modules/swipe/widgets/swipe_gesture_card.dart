@@ -187,7 +187,15 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
               data: MediaQuery.of(context).copyWith(
                 gestureSettings: const DeviceGestureSettings(touchSlop: 4.0),
               ),
-              child: GestureDetector(
+              child: Listener(
+                onPointerCancel: (_) {
+                  // 시스템 취소는 손을 뗀 동작이 아니다. 승인된 pan이
+                  // onPanEnd를 호출하더라도 먼저 취소하여 분류하지 않는다.
+                  if (_dragging && !_settling) {
+                    unawaited(_finish(null, width, height));
+                  }
+                },
+                child: GestureDetector(
                 key: const ValueKey('swipe-gesture-surface'),
                 behavior: HitTestBehavior.opaque,
                 dragStartBehavior: DragStartBehavior.down,
@@ -258,6 +266,7 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
                       ),
                     );
                   },
+                ),
                 ),
               ),
             ),
