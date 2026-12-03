@@ -1003,6 +1003,13 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        ListTile(
+          leading:const CleanIcon(Icons.star_outline, size:38),
+          title:Text('storeReview'.tr),
+          onTap:() async {
+            if (!await SystemBridge.requestStoreReview()) Get.snackbar('SwipeClean','error'.tr);
+          },
+        ),
         CleanSectionTitle('privacy'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         if (AdTestMode.available &&

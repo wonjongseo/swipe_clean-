@@ -23,7 +23,7 @@ class TestController extends LibraryController {
 // UI navigation tests use immediate settings responses; SQLite persistence is
 // covered separately by repository tests. No real FFI work enters FakeAsync.
 class NavigationRepository extends CleanupRepository {
-  NavigationRepository(AppDatabase database) : super(database);
+  NavigationRepository(super.database);
 
   final settings = <String, String>{};
 

@@ -1,5 +1,13 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'customGoal': "自定义目标 (MB)",
+  'eventRange': "拍摄日期范围",
+  'saveSmartAlbum': "保存智能相册",
+  'tagsTitle': "标签",
+  'tagAdd': "添加标签",
+  'tagRemove': "删除标签",
+  'shareProgress': "分享整理进度",
+  'storeReview': "评价应用",
   'smartToolsTitle': '智能整理工具',
   'protectOnly': '仅受保护项目',
   'protectAdd': '保护照片',
@@ -53,7 +61,7 @@ const Map<String, String> zhCnTranslations = {
   'routineReminderOff': "已关闭 · 选择时间即可启用",
   'routineReminderUnavailable': "无通知权限或无法安排提醒。",
   'routineSmart': "智能截图整理",
-  'routineOcrNotice': "在设备上识别已分析截图的文字，每批30张。分类仅供参考，请自行核对原图。不会保存文字。文字识别和分类主要针对韩语、日语及英语；其他语言的结果可能不准确。",
+  'routineOcrNotice': "在设备上每批识别30张已分析的截图。在系统支持范围内识别韩语、日语、英语、简体中文及西班牙语。分类仅供参考，不保存文字。",
   'routineOcrBatch': "分析接下来的30张截图",
   'ocr_receipt': "可能是收据",
   'ocr_coupon': "可能是优惠券",
@@ -259,6 +267,14 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'customGoal': "Objetivo personalizado (MB)",
+  'eventRange': "Intervalo de captura",
+  'saveSmartAlbum': "Guardar álbum inteligente",
+  'tagsTitle': "Etiquetas",
+  'tagAdd': "Añadir etiqueta",
+  'tagRemove': "Quitar etiqueta",
+  'shareProgress': "Compartir progreso",
+  'storeReview': "Valorar la aplicación",
   'smartToolsTitle': 'Herramientas de limpieza inteligente',
   'protectOnly': 'Solo protegidos',
   'protectAdd': 'Proteger foto',
@@ -312,7 +328,7 @@ const Map<String, String> esTranslations = {
   'routineReminderOff': "Desactivado · elige una hora para activar",
   'routineReminderUnavailable': "No hay permiso de notificaciones o no se puede programar.",
   'routineSmart': "Revisión inteligente de capturas",
-  'routineOcrNotice': "Reconocimiento de texto en el dispositivo, en lotes de 30 capturas analizadas. Las categorías son orientativas; revisa los originales. No se guarda el texto. La clasificación se centra en coreano, japonés e inglés; otros idiomas pueden dar resultados imprecisos.",
+  'routineOcrNotice': "Reconocimiento local de 30 capturas analizadas por lote. Admite coreano, japonés, inglés, chino simplificado y español según el sistema; la clasificación es orientativa. No guarda el texto.",
   'routineOcrBatch': "Analizar las siguientes 30 capturas",
   'ocr_receipt': "Posibles recibos",
   'ocr_coupon': "Posibles cupones",

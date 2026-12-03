@@ -3,6 +3,7 @@ import UIKit
 import Photos
 import AVFoundation
 import UserNotifications
+import StoreKit
 
 // Photos의 원본 데이터 요청을 중단하고 불완전한 임시 사본을 정리한다.
 private final class AnalysisCopy {
@@ -121,6 +122,27 @@ private final class AnalysisCopy {
       systemFeatures.register(controller.binaryMessenger)
       FlutterMethodChannel(name: "swipe_clean/device", binaryMessenger: controller.binaryMessenger)
         .setMethodCallHandler { call, result in
+          if call.method == "requestStoreReview" {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { result(false); return }
+            SKStoreReviewController.requestReview(in: scene)
+            result(true)
+            return
+          }
+          if call.method == "shareSummary" {
+            guard let args = call.arguments as? [String: Any], let text = args["text"] as? String,
+                  !text.isEmpty, text.count <= 500 else { result(false); return }
+            var presenter: UIViewController = controller
+            while let next = presenter.presentedViewController { presenter = next }
+            let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            if let popover = activity.popoverPresentationController {
+              popover.sourceView = presenter.view
+              popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1)
+              popover.permittedArrowDirections = []
+            }
+            presenter.present(activity, animated: true)
+            result(true)
+            return
+          }
           if call.method == "supportInfo" {
             result([
               "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",

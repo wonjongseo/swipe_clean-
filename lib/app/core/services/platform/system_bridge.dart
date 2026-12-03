@@ -35,6 +35,18 @@ class SystemBridge {
     }
   }
 
+  static const _device = MethodChannel('swipe_clean/device');
+
+  static Future<bool> requestStoreReview() async {
+    try { return await _device.invokeMethod<bool>('requestStoreReview') ?? false; }
+    catch (_) { return false; }
+  }
+
+  static Future<bool> shareSummary(String text) async {
+    try { return await _device.invokeMethod<bool>('shareSummary', {'text':text}) ?? false; }
+    catch (_) { return false; }
+  }
+
   static Future<void> analysisStatus({required bool running, int processed = 0, int total = 0}) async {
     try {
       await channel.invokeMethod<void>('analysisStatus', {

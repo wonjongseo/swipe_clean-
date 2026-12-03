@@ -240,3 +240,7 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 이전 main iOS unsigned release 성공, Flutter analyze 통과 및 테스트 74/76. 후속 CI 결과 확인 필요.
 
 - CI 7회차의 설정 조회 타이머 및 분석 결과 레이아웃 폭 불일치 원인을 수정. 테스트 실패와 Android 빌드 결과를 독립적으로 확인하도록 CI 개선.
+
+## 2026-12-03 — 확장 기능 추가 구현
+
+- 저장 필터, 태그, 직접 용량, 기간 필터, OCR 중국어/스페인어, 통계 공유, 사용자 요청 리뷰, adaptive icon. 이전 CI lint 수정. 전체 확장 완료 아님, 후속 CI 필요.

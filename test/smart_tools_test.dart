@@ -52,6 +52,18 @@ void main() {
     expect(await tools.search(goalMode: true), isEmpty);
   });
 
+  test('스마트 앨범과 태그는 로컬에서 저장하고 필터링한다', () async {
+    await tools.saveFilter('Album', {'type':1,'minimumMb':1});
+    expect((await tools.savedFilters())['Album']?['type'],1);
+    await tools.setTag('a','trip',true);
+    expect(await tools.tags(assetId:'a'),['trip']);
+    expect((await tools.search(tag:'trip')).map((i)=>i.id),['a']);
+    await tools.setTag('a','trip',false);
+    expect(await tools.search(tag:'trip'),isEmpty);
+    await tools.saveFilter('Album',null);
+    expect(await tools.savedFilters(),isEmpty);
+  });
+
   test('주간 목표는 일일 목표와 독립적으로 저장된다', () async {
     final routine = RoutineRepository(repository);
     expect(await routine.weeklyGoal(), 140);

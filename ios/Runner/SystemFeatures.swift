@@ -152,8 +152,8 @@ final class SystemFeatures {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             let supported = (try? request.supportedRecognitionLanguages()) ?? ["en-US"]
-            let preferred = language == "ko" ? "ko-KR" : language == "ja" ? "ja-JP" : "en-US"
-            let languages = Array(Set([preferred, "en-US"]).intersection(supported))
+            let preferred = ["ko": "ko-KR", "ja": "ja-JP", "zh": "zh-Hans", "es": "es-ES"][language] ?? "en-US"
+            let languages = [preferred, "en-US"].filter { supported.contains($0) }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
             if !languages.isEmpty { request.recognitionLanguages = languages }
             do {
                 try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])

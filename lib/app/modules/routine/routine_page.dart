@@ -176,6 +176,14 @@ class _RoutinePageState extends State<RoutinePage> {
                             },
                           ),
                       ]),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final text = "SwipeClean · ${'routineGoal'.tr}: $today / $goal · ${'routineWeek'.tr}: ${data['week']}";
+                          if (!await SystemBridge.shareSummary(text) && mounted) {
+                            Get.snackbar('SwipeClean','error'.tr);
+                          }
+                        },
+                        icon:const Icon(Icons.share_outlined),label:Text('shareProgress'.tr)),
                       TextButton(onPressed: () => Get.to(() => const StatisticsPage()),
                           child: Text('statistics'.tr)),
                     ],

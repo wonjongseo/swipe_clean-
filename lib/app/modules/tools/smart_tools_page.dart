@@ -24,7 +24,10 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
   final selected = <String, MediaRecord>{};
   int? type;
   String? state;
-  DateTime? day;
+  DateTime? day, endDay;
+  String? tag;
+  List<String> tags = [];
+  Map<String, Map<String, dynamic>> filters = {};
   int minimumMb = 0;
   int targetMb = 1000;
   bool protectedOnly = false, goal = false, loading = false, more = true, failed = false;
@@ -43,6 +46,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       if (mounted && !busy && items.isEmpty) _load(reset: true);
     });
     _load(reset: true);
+    _loadFilters();
   }
 
   @override
@@ -67,7 +71,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     try {
       if (!allowed) return;
       final rows = await tools.search(type: type, state: goal ? null : state,
-        day: day, minimumBytes: minimumMb * 1000000,
+        day: day, endDay: endDay, tag: goal ? null : tag, minimumBytes: minimumMb * 1000000,
         protectedOnly: !goal && protectedOnly, goalMode: goal, offset: items.length);
       if (!mounted || token != generation || !allowed) return;
       setState(() {
@@ -90,7 +94,81 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     final now = DateTime.now();
     final picked = await showDatePicker(context: context,
       initialDate: day ?? now, firstDate: DateTime(1900), lastDate: now);
-    if (mounted && picked != null) _filter(() => day = picked);
+    if (mounted && picked != null) _filter(() { day = picked; endDay = null; });
+  }
+
+  Future<void> _loadFilters() async {
+    try {
+      final saved = await tools.savedFilters();
+      final names = await tools.tags();
+      if (mounted) setState(() { filters = saved; tags = names; });
+    } catch (_) { if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr); }
+  }
+
+  Future<String?> _text(String title, {bool numeric = false}) async {
+    var value = '';
+    return showDialog<String>(context: context, builder: (context) => AlertDialog(
+      title: Text(title),
+      content: TextField(autofocus: true, maxLength: numeric ? 7 : 40,
+        keyboardType: numeric ? TextInputType.number : TextInputType.text,
+        onChanged: (v) => value = v.trim()),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text('cancel'.tr)),
+        TextButton(onPressed: () => Navigator.pop(context,value), child: Text('confirm'.tr)),
+      ],
+    ));
+  }
+
+  Future<void> _customGoal() async {
+    final value = int.tryParse(await _text('customGoal'.tr,numeric:true) ?? '');
+    if (mounted && value != null && value >= 1 && value <= 1000000) {
+      setState(() => targetMb = value);
+    }
+  }
+
+  Future<void> _range() async {
+    final now = DateTime.now();
+    final range = await showDateRangePicker(context: context,
+      firstDate: DateTime(1900), lastDate: now);
+    if (mounted && range != null) _filter(() { day = range.start; endDay = range.end; });
+  }
+
+  Future<void> _saveFilter() async {
+    final name = await _text('saveSmartAlbum'.tr);
+    if (!mounted || name == null || name.isEmpty) return;
+    await tools.saveFilter(name, {'type':type,'state':state,'day':day?.millisecondsSinceEpoch,
+      'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag});
+    await _loadFilters();
+  }
+
+  void _restore(Map<String,dynamic> f) {
+    _filter(() {
+      goal = false;
+      type = f['type'] as int?;
+      state = f['state'] as String?;
+      day = f['day'] == null ? null : DateTime.fromMillisecondsSinceEpoch(f['day'] as int);
+      endDay = f['endDay'] == null ? null : DateTime.fromMillisecondsSinceEpoch(f['endDay'] as int);
+      minimumMb = f['minimumMb'] as int? ?? 0;
+      protectedOnly = f['protectedOnly'] == true;
+      tag = tags.contains(f['tag']) ? f['tag'] as String : null;
+    });
+  }
+
+  Future<void> _editTags(MediaRecord item) async {
+    final current = await tools.tags(assetId:item.id);
+    if (!mounted || !allowed) return;
+    final choice = await showDialog<String>(context: context,builder:(context)=>SimpleDialog(
+      title:Text('tagsTitle'.tr),children:[
+        SimpleDialogOption(onPressed:()=>Navigator.pop(context,''),child:Text('tagAdd'.tr)),
+        for(final name in current) SimpleDialogOption(onPressed:()=>Navigator.pop(context,name),
+          child:Text("${'tagRemove'.tr}: $name")),
+      ]));
+    if (!mounted || choice == null || !allowed) return;
+    final name = choice.isEmpty ? await _text('tagAdd'.tr) : choice;
+    if (!mounted || name == null || name.isEmpty || !allowed) return;
+    await tools.setTag(item.id,name,choice.isEmpty);
+    await _loadFilters();
+    if (mounted) await _load(reset:true);
   }
 
   Future<void> _protect(MediaRecord item) async {
@@ -174,14 +252,30 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
               Expanded(child: TextButton.icon(onPressed: enabled ? _pickDay : null,
                 icon: const Icon(Icons.calendar_today),
                 label: Text(day == null ? 'eventDay'.tr : MaterialLocalizations.of(context).formatCompactDate(day!)))),
-              if (day != null) IconButton(onPressed: enabled ? () => _filter(() => day = null) : null,
+              if (day != null) IconButton(onPressed: enabled ? () => _filter(() { day = null; endDay = null; }) : null,
                 icon: const Icon(Icons.close), tooltip: 'clear'.tr),
             ]),
+            TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
+              label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
+            if (!goal) ...[
+              Wrap(spacing:8,children:[
+                ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
+                for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,
+                  onSelected:enabled?(_)=>_filter(()=>tag=name):null),
+              ]),
+              TextButton.icon(onPressed:enabled?_saveFilter:null,icon:const Icon(Icons.bookmark_add_outlined),
+                label:Text('saveSmartAlbum'.tr)),
+              for(final entry in filters.entries) ListTile(
+                dense:true,title:Text(entry.key),onTap:enabled?()=>_restore(entry.value):null,
+                trailing:IconButton(icon:const Icon(Icons.delete_outline),tooltip:'clear'.tr,
+                  onPressed:enabled?() async {await tools.saveFilter(entry.key,null);await _loadFilters();}:null)),
+            ],
             if (goal) ...[
               Text('goalNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
               Wrap(spacing: 8, children: [
                 for (final mb in [500,1000,5000]) ChoiceChip(label: Text('$mb MB'),
                   selected: targetMb == mb, onSelected: enabled ? (_) => setState(() => targetMb = mb) : null),
+                ActionChip(label:Text('customGoal'.tr),onPressed:enabled?_customGoal:null),
               ]),
               Text("${'goalSelected'.tr}: ${(bytes / 1000000).toStringAsFixed(1)} / $targetMb MB"),
               LinearProgressIndicator(value: (bytes / (targetMb * 1000000)).clamp(0,1).toDouble()),
@@ -208,6 +302,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
                 title: Text(MaterialLocalizations.of(context).formatCompactDate(item.created)),
                 subtitle: Text(item.bytes == null ? 'unknown'.tr : formatBytes(item.bytes)),
                 onTap: enabled ? () => Get.to(() => PreviewPage(item.id)) : null,
+                onLongPress: enabled && !goal ? () => _editTags(item) : null,
                 trailing: goal ? Checkbox(value: selected.containsKey(item.id),
                   onChanged: enabled ? (v) => setState(() {
                     if (v == true && selected.length < 500) selected[item.id] = item;

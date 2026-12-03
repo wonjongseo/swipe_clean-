@@ -10,6 +10,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import android.content.ContentUris
 import android.util.Size
 import android.view.WindowManager
@@ -109,6 +110,7 @@ class MainActivity : FlutterActivity() {
                                     val recognizer = when (call.argument<String>("language")) {
                                         "ko" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
                                         "ja" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+                                        "zh" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
                                         else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                                     }
                                     recognizer.process(InputImage.fromBitmap(bitmap, 0))
@@ -155,6 +157,27 @@ class MainActivity : FlutterActivity() {
             File(cacheDir, "swipe-analysis").listFiles()?.forEach { it.delete() }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "swipe_clean/device").setMethodCallHandler { call, result ->
+            if (call.method == "requestStoreReview") {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName)))
+                    result.success(true)
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + packageName)))
+                        result.success(true)
+                    } catch (_: Exception) { result.success(false) }
+                }
+                return@setMethodCallHandler
+            }
+            if (call.method == "shareSummary") {
+                val text = call.argument<String>("text")
+                if (text.isNullOrBlank() || text.length > 500) result.success(false)
+                else try {
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+                    result.success(true)
+                } catch (_: Exception) { result.success(false) }
+                return@setMethodCallHandler
+            }
             if (call.method == "supportInfo") {
                 try {
                     @Suppress("DEPRECATION")

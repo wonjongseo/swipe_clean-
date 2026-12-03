@@ -15,10 +15,10 @@ import '../swipe/views/swipe_page.dart';
 String screenshotCategory(String text) {
   final value = text.toLowerCase();
   bool has(List<String> words) => words.any(value.contains);
-  if (has(['영수증', '결제 금액', 'receipt', '領収書', 'レシート'])) return 'receipt';
-  if (has(['쿠폰', 'coupon', 'クーポン'])) return 'coupon';
-  if (has(['배송', '운송장', 'tracking number', '配送', '配達', '追跡番号'])) return 'delivery';
-  if (has(['예약', '탑승권', 'reservation', 'boarding pass', '予約', '搭乗券'])) return 'reservation';
+  if (has(['영수증', '결제 금액', 'receipt', '領収書', 'レシート', '收据', '发票', 'recibo', 'factura'])) return 'receipt';
+  if (has(['쿠폰', 'coupon', 'クーポン', '优惠券', 'cupon', 'cupón'])) return 'coupon';
+  if (has(['배송', '운송장', 'tracking number', '配送', '配達', '追跡番号', '物流', '运单', 'envío', 'seguimiento'])) return 'delivery';
+  if (has(['예약', '탑승권', 'reservation', 'boarding pass', '予約', '搭乗券', '预订', '登机牌', 'reserva', 'tarjeta de embarque'])) return 'reservation';
   return 'other';
 }
 
