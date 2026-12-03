@@ -97,16 +97,40 @@ class CleanupRepository {
       whereArgs: [item.id, item.data['modified']]);
     if (rows.isEmpty) return false;
     final old = rows.first;
-    if (old['protected'] == (value ? 1 : 0)) return true;
-    await txn.update('media_assets', {
-      'protected': value ? 1 : 0,
-      if (value && old['state'] == 'pendingDeletion') 'state': 'unreviewed',
-    }, where: 'id=?', whereArgs: [item.id]);
-    if (value) {
-      await txn.delete('cleanup_actions', where: 'asset_id=?', whereArgs: [item.id]);
-    }
+    if (!value && old['protected'] == 1 && old['manual_protected'] != 1) return false;
+    if (old['manual_protected'] == (value ? 1 : 0)) return true;
+    await txn.update('media_assets', {'manual_protected': value ? 1 : 0},
+      where: 'id=?', whereArgs: [item.id]);
     return true;
   });
+
+  Future<List<Map<String,Object?>>> protectionRanges() =>
+      db.query('protection_ranges',orderBy:'start,end');
+
+  Future<List<Map<String,Object?>>> protectionAlbums() =>
+      db.query('protection_albums',orderBy:'label,album_id');
+
+  Future<void> setRangeProtection(int start,int end,bool enabled) async {
+    if (end <= start) return;
+    await db.transaction((txn) async {
+      if (enabled) {
+        await txn.rawInsert('INSERT OR IGNORE INTO protection_ranges(start,end) VALUES(?,?)',[start,end]);
+      } else {
+        await txn.delete('protection_ranges',where:'start=? AND end=?',whereArgs:[start,end]);
+      }
+    });
+  }
+
+  Future<void> setAlbumProtection(String id,String label,bool enabled) async {
+    if (id.isEmpty) return;
+    await db.transaction((txn) async {
+      if (enabled) {
+        await txn.rawInsert('INSERT OR IGNORE INTO protection_albums(album_id,label) VALUES(?,?)',[id,label]);
+      } else {
+        await txn.delete('protection_albums',where:'album_id=?',whereArgs:[id]);
+      }
+    });
+  }
 
   /// 현재 정리 범위에서 실제로 분류한 사진을 최근 결정 순으로 페이지 조회한다.
   /// 되돌리기·수정·권한 변경·실제 삭제 이후의 현재 상태만 사용한다.

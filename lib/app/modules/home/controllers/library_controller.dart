@@ -193,6 +193,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
           type: RequestType.common, hasAll: false,
         );
         albums.assignAll(updated);
+        // 보호 앨범 소속은 동기화마다 최신 상태를 확인한다.
+        if (await _refreshProtectedAlbums(updated)) revision.value++;
         if (beforeAlbums != updated.map((a) => '${a.id}:${a.name}').join('|')) {
           revision.value++;
         }
@@ -230,6 +232,14 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     }
     _albumLoading = true;
     try {
+      await _scanAlbum(album);
+    } finally {
+      _albumLoading = false;
+      _drainSync();
+    }
+  }
+
+  Future<void> _scanAlbum(AssetPathEntity album) async {
       await repository.db.execute(
         'CREATE TEMP TABLE IF NOT EXISTS album_scan(asset_id TEXT PRIMARY KEY)',
       );
@@ -256,8 +266,31 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
           [album.id],
         );
       });
+  }
+
+  // 누락된 보호 앨범은 안전하게 실패 처리한다. 실제 삭제 직전에 반드시 성공해야 한다.
+  Future<bool> _refreshProtectedAlbums(List<AssetPathEntity> available) async {
+    final rules = await repository.protectionAlbums();
+    if (rules.isEmpty) return false;
+    final map = {for (final album in available) album.id:album};
+    for (final rule in rules) {
+      final album = map[rule['album_id']];
+      if (album == null) throw StateError('protected album unavailable');
+      await _scanAlbum(album);
+    }
+    return true;
+  }
+
+  Future<bool> protectAlbum(AssetPathEntity album) async {
+    if (busy.value || deleting.value || _albumLoading || !ready.value || !permission.value.hasAccess) return false;
+    _albumLoading=true;
+    try {
+      await _scanAlbum(album);
+      await repository.setAlbumProtection(album.id,album.name,true);
+      revision.value++;
+      return true;
     } finally {
-      _albumLoading = false;
+      _albumLoading=false;
       _drainSync();
     }
   }
@@ -439,6 +472,16 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         requestOption: const PermissionRequestOption(),
       );
       if (!current.hasAccess) return 0;
+      // 보호 앨범을 현재 OS에서 전부 읽을 수 없다면 실제 삭제를 요청하지 않는다.
+      try {
+        if ((await repository.protectionAlbums()).isNotEmpty) {
+          final available = await PhotoManager.getAssetPathList(type:RequestType.common,hasAll:false);
+          await _refreshProtectedAlbums(available);
+        }
+      } catch (_) {
+        Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr);
+        return 0;
+      }
       final eligible = <String>[];
       for (final item in items) {
         final rows = await repository.db.query(
@@ -455,7 +498,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
           continue;
         }
         if (asset == null) continue;
-        if (asset.modifiedDateTime.millisecondsSinceEpoch != item.data['modified'] ||
+        if (asset.createDateTime.millisecondsSinceEpoch != item.data['created'] ||
+            asset.modifiedDateTime.millisecondsSinceEpoch != item.data['modified'] ||
             asset.typeInt != item.type ||
             asset.width != item.data['width'] ||
             asset.height != item.data['height'] ||

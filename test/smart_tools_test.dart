@@ -52,6 +52,24 @@ void main() {
     expect(await tools.search(goalMode: true), isEmpty);
   });
 
+  test('기간 및 앨범 규칙은 개별 보호와 독립적으로 후보를 차단한다', () async {
+    await repository.decide('a',ReviewState.pendingDeletion);
+    await repository.setRangeProtection(0,2,true);
+    expect(await tools.search(protectedOnly:true),hasLength(3));
+    expect(await repository.decide('a',ReviewState.pendingDeletion),isFalse);
+    await db.db.insert('media_assets',{'id':'new','type':1,'created':1,'modified':1,'width':100,'height':100,'duration':0});
+    expect(await repository.decide('new',ReviewState.pendingDeletion),isFalse);
+    final a=(await tools.search()).firstWhere((x)=>x.id=='a');
+    await repository.setProtected(a,true);
+    await repository.setRangeProtection(0,2,false);
+    expect((await tools.search(protectedOnly:true)).map((x)=>x.id),['a']);
+    await repository.setAlbumProtection('album','Album',true);
+    await db.db.insert('album_members',{'album_id':'album','asset_id':'b'});
+    expect(await repository.decide('b',ReviewState.pendingDeletion),isFalse);
+    await db.db.delete('album_members',where:'album_id=?',whereArgs:['album']);
+    expect(await repository.decide('b',ReviewState.pendingDeletion),isTrue);
+  });
+
   test('스마트 앨범과 태그는 로컬에서 저장하고 필터링한다', () async {
     await tools.saveFilter('Album', {'type':1,'minimumMb':1});
     expect((await tools.savedFilters())['Album']?['type'],1);

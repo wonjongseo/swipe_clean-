@@ -6,6 +6,11 @@ class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en': {
+      'protectionRules': "Protection rules",
+      'protectRange': "Protect date range",
+      'protectAlbum': "Protect album",
+      'ruleNotice': "Rules also protect matching new photos. Remove a rule explicitly before deleting its items.",
+      'protectedAlbumUnavailable': "A protected album could not be verified. No deletion was requested.",
       'reminderDays': "Reminder weekdays",
       'customGoal': "Custom target (MB)",
       'eventRange': "Capture date range",
@@ -285,6 +290,11 @@ class AppTranslations extends Translations {
       'play': 'Play / pause',
     },
     'ko': {
+      'protectionRules': "보호 규칙",
+      'protectRange': "촬영 기간 보호",
+      'protectAlbum': "앨범 보호",
+      'ruleNotice': "새로 추가된 일치 사진도 보호합니다. 삭제하려면 먼저 해당 보호 규칙을 명시적으로 해제하세요.",
+      'protectedAlbumUnavailable': "보호 앨범을 확인하지 못해 실제 삭제를 요청하지 않았습니다.",
       'reminderDays': "알림 요일",
       'customGoal': "직접 용량 입력 (MB)",
       'eventRange': "촬영 기간",
@@ -560,6 +570,11 @@ class AppTranslations extends Translations {
       'play': '재생 / 일시 정지',
     },
     'ja': {
+      'protectionRules': "保護ルール",
+      'protectRange': "撮影期間を保護",
+      'protectAlbum': "アルバムを保護",
+      'ruleNotice': "新しく追加された該当写真も保護します。削除する前に保護ルールを解除してください。",
+      'protectedAlbumUnavailable': "保護アルバムを確認できないため削除を要求しませんでした。",
       'reminderDays': "通知する曜日",
       'customGoal': "容量を指定 (MB)",
       'eventRange': "撮影期間",

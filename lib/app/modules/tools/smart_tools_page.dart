@@ -28,6 +28,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
   String? tag;
   List<String> tags = [];
   Map<String, Map<String, dynamic>> filters = {};
+  List<Map<String,Object?>> ranges = [], protectedAlbums = [];
   int minimumMb = 0;
   int targetMb = 1000;
   bool protectedOnly = false, goal = false, loading = false, more = true, failed = false;
@@ -101,7 +102,9 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     try {
       final saved = await tools.savedFilters();
       final names = await tools.tags();
-      if (mounted) setState(() { filters = saved; tags = names; });
+      final rules = await c.repository.protectionRanges();
+      final albums = await c.repository.protectionAlbums();
+      if (mounted) setState(() { filters = saved; tags = names; ranges=rules; protectedAlbums=albums; });
     } catch (_) { if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr); }
   }
 
@@ -169,6 +172,46 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     await tools.setTag(item.id,name,choice.isEmpty);
     await _loadFilters();
     if (mounted) await _load(reset:true);
+  }
+
+  Future<void> _protectRange() async {
+    final range = await showDateRangePicker(context:context,firstDate:DateTime(1900),lastDate:DateTime.now());
+    if (!mounted || range == null || !allowed) return;
+    final end = DateTime(range.end.year,range.end.month,range.end.day+1);
+    await c.repository.setRangeProtection(range.start.millisecondsSinceEpoch,end.millisecondsSinceEpoch,true);
+    c.revision.value++;
+    await _loadFilters();
+  }
+
+  Future<void> _protectAlbum() async {
+    final albums = c.albums.toList();
+    final album = await showDialog<AssetPathEntity>(context:context,builder:(context)=>SimpleDialog(
+      title:Text('protectAlbum'.tr),children:[
+        for(final a in albums) SimpleDialogOption(onPressed:()=>Navigator.pop(context,a),child:Text(a.name)),
+      ]));
+    if (!mounted || album==null || !allowed) return;
+    setState(()=>loading=true);
+    try {
+      if (!await c.protectAlbum(album) && mounted) Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr);
+      await _loadFilters();
+    } catch (_) { if (mounted) Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr); }
+    finally { if (mounted) await _load(reset:true); }
+  }
+
+  Future<void> _removeRule(Map<String,Object?> rule,bool album) async {
+    final yes = await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+      title:Text('protectRemove'.tr),content:Text('ruleNotice'.tr),actions:[
+        TextButton(onPressed:()=>Navigator.pop(context,false),child:Text('cancel'.tr)),
+        TextButton(onPressed:()=>Navigator.pop(context,true),child:Text('confirm'.tr)),
+      ]));
+    if (!mounted || yes!=true || !allowed) return;
+    if (album) {
+      await c.repository.setAlbumProtection(rule['album_id'] as String,rule['label'] as String,false);
+    } else {
+      await c.repository.setRangeProtection(rule['start'] as int,rule['end'] as int,false);
+    }
+    c.revision.value++;
+    await _loadFilters();
   }
 
   Future<void> _protect(MediaRecord item) async {
@@ -262,6 +305,18 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,
                   onSelected:enabled?(_)=>_filter(()=>tag=name):null),
+              ]),
+              ExpansionTile(title:Text('protectionRules'.tr),children:[
+                Text('ruleNotice'.tr),
+                Wrap(spacing:8,children:[
+                  TextButton(onPressed:enabled?_protectRange:null,child:Text('protectRange'.tr)),
+                  TextButton(onPressed:enabled?_protectAlbum:null,child:Text('protectAlbum'.tr)),
+                ]),
+                for(final rule in ranges) ListTile(
+                  title:Text("${MaterialLocalizations.of(context).formatCompactDate(DateTime.fromMillisecondsSinceEpoch(rule['start'] as int))} - ${MaterialLocalizations.of(context).formatCompactDate(DateTime.fromMillisecondsSinceEpoch((rule['end'] as int)-1))}"),
+                  trailing:IconButton(icon:const Icon(Icons.remove_circle_outline),onPressed:enabled?()=>_removeRule(rule,false):null)),
+                for(final rule in protectedAlbums) ListTile(title:Text(rule['label'] as String),
+                  trailing:IconButton(icon:const Icon(Icons.remove_circle_outline),onPressed:enabled?()=>_removeRule(rule,true):null)),
               ]),
               TextButton.icon(onPressed:enabled?_saveFilter:null,icon:const Icon(Icons.bookmark_add_outlined),
                 label:Text('saveSmartAlbum'.tr)),

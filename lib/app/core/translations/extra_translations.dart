@@ -1,5 +1,10 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'protectionRules': "保护规则",
+  'protectRange': "保护日期范围",
+  'protectAlbum': "保护相册",
+  'ruleNotice': "匹配的新照片也受保护。删除前请明确移除对应规则。",
+  'protectedAlbumUnavailable': "无法验证受保护相册，未请求删除。",
   'reminderDays': "提醒星期",
   'customGoal': "自定义目标 (MB)",
   'eventRange': "拍摄日期范围",
@@ -268,6 +273,11 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'protectionRules': "Reglas de protección",
+  'protectRange': "Proteger intervalo",
+  'protectAlbum': "Proteger álbum",
+  'ruleNotice': "También protege nuevas fotos coincidentes. Quita la regla explícitamente antes de eliminar.",
+  'protectedAlbumUnavailable': "No se pudo verificar un álbum protegido. No se solicitó ninguna eliminación.",
   'reminderDays': "Días de recordatorio",
   'customGoal': "Objetivo personalizado (MB)",
   'eventRange': "Intervalo de captura",

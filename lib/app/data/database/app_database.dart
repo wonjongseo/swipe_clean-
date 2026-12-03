@@ -7,7 +7,7 @@ class AppDatabase {
   static Future<AppDatabase> open({String? path}) async => AppDatabase(
     await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'swipe_clean.db'),
-      version: 6,
+      version: 7,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _addPagingIndexes(db);
         if (oldVersion < 3) await _addAnalysis(db);
@@ -20,6 +20,7 @@ class AppDatabase {
         }
         if (oldVersion < 5) await _addDiscovery(db);
         if (oldVersion < 6) await _addProtection(db);
+        if (oldVersion < 7) await _addProtectionRules(db);
       },
       onCreate: (db, version) async {
         await db.execute(
@@ -48,6 +49,7 @@ class AppDatabase {
         await _addAlbumMembership(db);
         await _addDiscovery(db);
         await _addProtection(db);
+        await _addProtectionRules(db);
       },
     ),
   );
@@ -58,6 +60,53 @@ class AppDatabase {
     }
     await db.execute('CREATE INDEX IF NOT EXISTS media_protected_page ON media_assets(visible,protected,created DESC,id)');
     await db.execute('CREATE INDEX IF NOT EXISTS media_goal_size ON media_assets(visible,protected,bytes DESC,id)');
+  }
+
+  /// 개별 보호와 규칙 보호를 분리한다. 유효 보호 플래그는 기존 모든 삭제 경로에서 사용한다.
+  static Future<void> _addProtectionRules(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(media_assets)');
+    if (!columns.any((column) => column['name'] == 'manual_protected')) {
+      await db.execute('ALTER TABLE media_assets ADD COLUMN manual_protected INTEGER NOT NULL DEFAULT 0');
+      await db.execute('UPDATE media_assets SET manual_protected=protected');
+    }
+    await db.execute('CREATE TABLE IF NOT EXISTS protection_ranges(start INTEGER NOT NULL,end INTEGER NOT NULL,PRIMARY KEY(start,end),CHECK(start<end))');
+    await db.execute('CREATE TABLE IF NOT EXISTS protection_albums(album_id TEXT PRIMARY KEY,label TEXT NOT NULL)');
+    await db.execute('CREATE TABLE IF NOT EXISTS smart_tags(asset_id TEXT NOT NULL,tag TEXT NOT NULL,PRIMARY KEY(asset_id,tag))');
+    await db.execute('CREATE INDEX IF NOT EXISTS smart_tags_name ON smart_tags(tag,asset_id)');
+    const effective = '''CASE WHEN manual_protected=1 OR EXISTS(
+      SELECT 1 FROM protection_ranges r WHERE media_assets.created>=r.start AND media_assets.created<r.end)
+      OR EXISTS(SELECT 1 FROM album_members a JOIN protection_albums p ON p.album_id=a.album_id
+        WHERE a.asset_id=media_assets.id) THEN 1 ELSE 0 END''';
+    // 규칙 추가, 신규/수정 사진, 앨범 소속 변경 모두 동일한 보호 상태를 계산한다.
+    await db.execute('''CREATE TRIGGER IF NOT EXISTS protection_media_insert AFTER INSERT ON media_assets BEGIN
+      UPDATE media_assets SET manual_protected=CASE WHEN NEW.protected=1 THEN 1 ELSE NEW.manual_protected END WHERE id=NEW.id;
+      UPDATE media_assets SET protected=$effective WHERE id=NEW.id AND protected!=$effective;
+    END''');
+    await db.execute('''CREATE TRIGGER IF NOT EXISTS protection_media_update AFTER UPDATE OF created,manual_protected ON media_assets BEGIN
+      UPDATE media_assets SET protected=$effective WHERE id=NEW.id AND protected!=$effective;
+    END''');
+    await db.execute("""CREATE TRIGGER IF NOT EXISTS protection_candidate_guard AFTER UPDATE OF protected ON media_assets
+      WHEN NEW.protected=1 AND OLD.protected!=1 BEGIN
+      UPDATE media_assets SET state='unreviewed' WHERE id=NEW.id AND state='pendingDeletion';
+      DELETE FROM cleanup_actions WHERE asset_id=NEW.id;
+    END""");
+    await db.execute("""CREATE TRIGGER IF NOT EXISTS protection_pending_guard BEFORE UPDATE OF state ON media_assets
+      WHEN NEW.state='pendingDeletion' AND NEW.protected=1 BEGIN
+      SELECT RAISE(ABORT,'protected media');
+    END""");
+    for (final op in ['INSERT','DELETE']) {
+      final row = op == 'INSERT' ? 'NEW' : 'OLD';
+      await db.execute('''CREATE TRIGGER IF NOT EXISTS protection_range_${op.toLowerCase()} AFTER $op ON protection_ranges BEGIN
+        UPDATE media_assets SET protected=$effective WHERE created>=$row.start AND created<$row.end AND protected!=$effective;
+      END''');
+      await db.execute('''CREATE TRIGGER IF NOT EXISTS protection_album_${op.toLowerCase()} AFTER $op ON protection_albums BEGIN
+        UPDATE media_assets SET protected=$effective WHERE id IN (SELECT asset_id FROM album_members WHERE album_id=$row.album_id) AND protected!=$effective;
+      END''');
+      await db.execute('''CREATE TRIGGER IF NOT EXISTS protection_member_${op.toLowerCase()} AFTER $op ON album_members
+        WHEN EXISTS(SELECT 1 FROM protection_albums WHERE album_id=$row.album_id) BEGIN
+        UPDATE media_assets SET protected=$effective WHERE id=$row.asset_id AND protected!=$effective;
+      END''');
+    }
   }
 
   static Future<void> _addDiscovery(Database db) async {

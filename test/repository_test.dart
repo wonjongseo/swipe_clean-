@@ -119,7 +119,7 @@ void main() {
     await database.db.setVersion(1);
     await database.db.close();
     database = await AppDatabase.open(path: '${dir.path}/test.db');
-    expect(await database.db.getVersion(), 6);
+    expect(await database.db.getVersion(), 7);
     final row = (await database.db.query(
       'media_assets',
       where: 'id=?',
