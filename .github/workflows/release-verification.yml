@@ -1,0 +1,73 @@
+name: Release verification
+
+on:
+  push:
+    branches: [main, 'release/**', 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.38.9'
+
+jobs:
+  flutter-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK and source checks
+        run: |
+          flutter --version
+          python3 tool/check_localizations.py
+          python3 tool/check_release.py --source-only
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+      - name: Build Android debug and unsigned release
+        run: |
+          flutter build apk --debug
+          flutter build appbundle --release --dart-define=ADMOB_TEST_MODE=true
+      - name: Check release AAB native ELF alignment
+        run: python3 tool/check_android_elf.py build/app/outputs/bundle/release/app-release.aab
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Check Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 -c 'import subprocess; assert int(subprocess.check_output(["xcrun","--sdk","iphoneos","--show-sdk-version"],text=True).split(".")[0]) >= 26'
+      - name: Unsigned iOS release build
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign --dart-define=ADMOB_TEST_MODE=true
+      - name: Verify embedded extension and privacy resources
+        run: |
+          test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
+          test -d build/ios/iphoneos/Runner.app/PlugIns/CleanupWidget.appex
+          test -d build/ios/iphoneos/Runner.app/PlugIns/ReviewAction.appex

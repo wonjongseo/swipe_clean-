@@ -22,7 +22,7 @@ val releaseAdmobAppId = providers.gradleProperty("ADMOB_APP_ID").orNull
 
 android {
     namespace = "com.example.swipe_clean"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(36, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -35,14 +35,14 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // 출시 식별자 후보. 기존 스토어 등록 ID가 있다면 반드시 해당 ID에 맞춘다.
         // Debug/Profile은 Google 테스트 앱 ID를 사용한다.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-        applicationId = "com.example.swipe_clean"
+        applicationId = "com.visionwill.swipeclean"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(23, flutter.minSdkVersion)
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = maxOf(36, flutter.targetSdkVersion)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

@@ -63,3 +63,11 @@
 - [ ] 운영자/시행일/실제 SDK 공개 항목 검토 후 정책 게시, 지원 웹 URL 확정.
 - [ ] AdMob 콘솔 발급 레코드와 대조 및 실제 호스트 루트 게시, 스토어 웹사이트 연결과 검증 상태 확인.
 - [ ] `bash tool/verify.sh` 실행 결과를 기록한다. 현재 Flutter/Dart SDK 없음.
+
+## 출시 후보 설정 (2026-12-03)
+
+- [x] 신규 등록용 ID 후보를 iOS/Android에 적용하고 Android shortcut 및 iOS 확장 접두사를 일치시켰다. 기존 스토어 등록 여부는 미확인.
+- [x] Android compile/target SDK 36 이상 설정, iOS 자체 required-reason API manifest 연결.
+- [x] 공개용 정책/지원 HTML과 콘솔 등록 문안, 소스 사전 검사 및 CI 워크플로 준비.
+- [ ] GitHub Actions 결과 확인: Flutter analyze/test, Android unsigned release, ELF 16KB 정렬, iOS unsigned release 및 확장 리소스.
+- [ ] App Group 실제 계정 등록/entitlements/배포 서명, Pages 공개 및 정책 확정, app-ads.txt 호스트 루트 인증, 스토어 콘솔 등록. 상세 [STORE_SUBMISSION.md](STORE_SUBMISSION.md).

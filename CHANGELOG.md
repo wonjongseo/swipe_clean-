@@ -226,3 +226,8 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - Flutter SDK 미설치 환경에서 소스 수정. 실제 analyze/test/build 재실행 필요.
 
 - 보고된 lint 정리: 불필요 import 제거, 제어문 중괄호 및 null-aware collection 적용. 실제 analyzer 미실행.
+
+## 2026-12-03 — 출시 후보 준비
+
+- 신규 등록용 앱 ID 후보 통일, Android API 36 하한, iOS Runner privacy manifest, App Group 설정 참고 파일.
+- 지원/정책 HTML 초안, ML Kit 공개 사항, 스토어 심사 문안, CI 및 16KB ELF 검사. 실제 SDK 실행/계정/실기기 검증 결과는 별도 확인.

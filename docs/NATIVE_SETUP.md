@@ -45,3 +45,7 @@ App Group의 `cleanup-summary.json`은 날짜, 최근 갱신 시각, 오늘 확�
 - Apple Watch/Wear OS 별도 타깃/모듈, 독립 Spotlight 인덱스, Photo Editing/File Provider Extension: 현재 제품 가치 및 안전성 검증 후 별도 구현. App Intents를 통한 시스템 검색 노출은 지원 OS에 의존한다.
 - 공유 Extension에서 원본 자동 식별(iOS), 장시간 백그라운드 작업, 독립 위젯 사진 정리/삭제, 원본 자동 다운로드는 제공하지 않는다.
 - 실제 빌드 및 실기기 동작은 아직 확인하지 않았다. 이번 작업 환경에 Flutter/Dart/Android SDK/Xcode가 없어 SDK 검증을 실행할 수 없었고, 정적 구성 및 합성 SQL 검사를 수행했다. 개인 사진 삭제는 수행하지 않았다.
+
+## 출시 후보 식별자 (2026-12-03)
+
+공통 ID 후보는 `com.visionwill.swipeclean`이며 Android Kotlin namespace는 기존 값 유지, shortcut targetPackage만 앱 ID에 맞췄다. 기존 등록 앱이 있다면 그 ID가 우선한다. App Group은 `group.com.visionwill.swipeclean` 후보를 실제 계정에 등록한 후 세 Target의 capability 및 `SWIPECLEAN_APP_GROUP`을 설정한다. `ios/AppGroup.example.entitlements`는 참고 파일이며 자동 서명을 방해하지 않도록 아직 Target에 연결하지 않았다.

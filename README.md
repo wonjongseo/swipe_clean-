@@ -216,3 +216,7 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 사용자가 보고한 이미지 그룹 정규식/중복 소스 및 보호 undo SQL 문법 오류를 수정했다. Flutter SDK가 설치된 환경에서 `flutter analyze`, `flutter test` 및 플랫폼 빌드를 다시 실행해야 한다.
 
 보고된 lint도 정리했으나 실제 분석 결과는 재실행 전까지 미확정이다.
+
+## 출시 후보 준비
+
+[스토어 제출 안내](docs/STORE_SUBMISSION.md), [지원 페이지](docs/support.html), [정책 초안](docs/privacy.html). 신규 ID 후보 `com.visionwill.swipeclean` (기존 등록 ID 우선), Android API 36 이상, iOS 자체 privacy manifest 포함. `python3 tool/check_release.py --source-only` 및 `bash tool/verify.sh` 또는 GitHub Actions Release verification으로 자동 검증한다. 배포 서명, App Group, 공개 URL 및 스토어 계정은 실제 설정 필요. 자동 빌드 성공 전 출시하지 않는다.

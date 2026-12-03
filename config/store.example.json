@@ -7,5 +7,9 @@
   "DONATION_MEDIUM_ID": "swipeclean.support.medium",
   "DONATION_LARGE_ID": "swipeclean.support.large",
   "ADMOB_INTERSTITIAL_IOS": "ca-app-pub-9712392194582442/8327751305",
-  "ADMOB_INTERSTITIAL_ANDROID": "ca-app-pub-9712392194582442/3402727681"
+  "ADMOB_INTERSTITIAL_ANDROID": "ca-app-pub-9712392194582442/3402727681",
+  "ANDROID_APPLICATION_ID": "com.visionwill.swipeclean",
+  "IOS_BUNDLE_ID": "com.visionwill.swipeclean",
+  "IOS_APP_GROUP": "group.com.visionwill.swipeclean",
+  "ADMOB_TEST_MODE": false
 }
