@@ -241,6 +241,10 @@ class _SwipePageState extends State<SwipePage> {
       final externalChange = needsReload;
       final previousRevision = c.revision.value;
       final decided = items.first;
+      if (state == ReviewState.pendingDeletion && decided.data['protected'] == 1) {
+        Get.snackbar('SwipeClean', 'protectBlocked'.tr);
+        return;
+      }
       await c.decide(decided, state, favorite: favorite);
       needsReload = externalChange || c.revision.value != previousRevision + 1;
       // 준비된 카드 목록을 소비하므로 다음 사진마다 60개를 다시 읽지 않는다.

@@ -4,7 +4,6 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../data/models/media_record.dart';
 import '../../data/repositories/smart_tools_repository.dart';
-import '../../widgets/clean_ui.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
@@ -20,6 +19,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
   final c = Get.find<LibraryController>();
   late final tools = SmartToolsRepository(c.repository);
   late final Worker worker;
+  late final Worker syncWorker;
   final items = <MediaRecord>[];
   final selected = <String, MediaRecord>{};
   int? type;
@@ -39,12 +39,16 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     worker = ever(c.revision, (_) {
       if (mounted) _load(reset: true);
     });
+    syncWorker = ever(c.busy, (bool busy) {
+      if (mounted && !busy && items.isEmpty) _load(reset: true);
+    });
     _load(reset: true);
   }
 
   @override
   void dispose() {
     worker.dispose();
+    syncWorker.dispose();
     super.dispose();
   }
 
@@ -127,13 +131,16 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('smartToolsTitle'.tr)),
+    appBar: AppBar(title: Text('smartToolsTitle'.tr), actions: [
+      IconButton(onPressed: () => _load(reset: true), icon: const Icon(Icons.refresh),
+        tooltip: 'retry'.tr),
+    ]),
     body: Obx(() {
       if (!c.permission.value.hasAccess) return Center(child: Text('permission'.tr));
       final enabled = allowed && !loading;
       final bytes = SmartToolsRepository.selectedBytes(selected.values);
-      return Column(children: [
-        Padding(padding: const EdgeInsets.all(12), child: Column(
+      return SafeArea(child: CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(12), child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(spacing: 8, children: [
               ChoiceChip(label: Text('searchTitle'.tr), selected: !goal,
@@ -176,19 +183,20 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
                 for (final mb in [500,1000,5000]) ChoiceChip(label: Text('$mb MB'),
                   selected: targetMb == mb, onSelected: enabled ? (_) => setState(() => targetMb = mb) : null),
               ]),
-              Text("${'goalSelected'.tr}: ${formatBytes(bytes)} / $targetMb MB"),
+              Text("${'goalSelected'.tr}: ${(bytes / 1000000).toStringAsFixed(1)} / $targetMb MB"),
               LinearProgressIndicator(value: (bytes / (targetMb * 1000000)).clamp(0,1).toDouble()),
               FilledButton(onPressed: enabled && selected.isNotEmpty ? _add : null,
                 child: Text("${'goalAdd'.tr} (${selected.length})")),
             ] else Text('protectNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
           ],
-        )),
-        if (loading) const LinearProgressIndicator(),
-        if (failed) TextButton(onPressed: () => _load(reset: true), child: Text('retry'.tr)),
-        Expanded(child: !allowed ? Center(child: Text('loading'.tr)) :
-          ListView.builder(
-            itemCount: items.length + (more ? 1 : 0),
-            itemBuilder: (context, i) {
+        ))),
+        if (loading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
+        if (failed) SliverToBoxAdapter(child: TextButton(onPressed: () => _load(reset: true), child: Text('retry'.tr))),
+        if (!allowed) SliverToBoxAdapter(child: Center(child: Text('loading'.tr)))
+        else if (!loading && !more && items.isEmpty)
+          SliverToBoxAdapter(child: Center(child: Text('empty'.tr)))
+        else SliverList(delegate: SliverChildBuilderDelegate(
+            (context, i) {
               if (i == items.length) return TextButton(
                 onPressed: enabled ? () => _load() : null, child: Text('more'.tr));
               final item = items[i];
@@ -209,8 +217,9 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
                 ),
               );
             },
+            childCount: items.length + (more ? 1 : 0),
           )),
-      ]);
+      ]));
     }),
   );
 }

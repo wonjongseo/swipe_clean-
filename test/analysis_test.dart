@@ -45,6 +45,18 @@ void main() {
     expect(groups.where((g) => g['kind'] == 'duplicate'), isEmpty);
     expect(groups.single['recommended'], 'b');
   });
+  test('보호한 사진은 그룹 대표로 우선 추천하고 손상된 해시는 건너뛴다', () {
+    final groups = buildGroups({
+      'distance': 4,
+      'rows': [
+        {'id': 'a', 'hash': '0000000000000000', 'sharpness': 1000},
+        {'id': 'b', 'hash': '0000000000000001', 'sharpness': 10, 'protected': 1},
+        {'id': 'bad', 'hash': 'broken'},
+      ],
+    });
+    expect(groups.single['recommended'], 'b');
+    expect(groups.single['ids'], ['b', 'a']);
+  });
   test('2만 개 해시의 후보 인덱스가 대량 동일 사진을 묶는다', () {
     final watch = Stopwatch()..start();
     final result = buildGroups({

@@ -6,7 +6,7 @@ class AnalysisQueries {
   final Database db;
 
   static const _valid = '''
-    SELECT gm.group_id, m.id, f.sharpness, m.width, m.height, f.exposure
+    SELECT gm.group_id, m.id, f.sharpness, m.width, m.height, f.exposure, m.protected, m.favorite, m.state
     FROM analysis_members gm
     JOIN media_assets m ON m.id=gm.asset_id
     JOIN analysis_features f ON f.id=m.id AND f.modified=m.modified
@@ -14,9 +14,13 @@ class AnalysisQueries {
   ''';
   static const _recommended = '''
     COALESCE(
-      (SELECT v.id FROM valid v WHERE v.group_id=g.id AND v.id=g.recommended),
+      (SELECT v.id FROM valid v WHERE v.group_id=g.id AND (v.protected=1 OR v.favorite=1 OR v.state='kept')
+       ORDER BY v.protected DESC, v.favorite DESC, (v.state='kept') DESC,
+         COALESCE(v.sharpness,0)+v.width*v.height/1000000.0
+           - ABS(COALESCE(v.exposure,128)-128) DESC, v.id LIMIT 1),
+      (SELECT v.id FROM valid v WHERE v.group_id=g.id AND v.id=g.recommended AND v.state!='pendingDeletion'),
       (SELECT v.id FROM valid v WHERE v.group_id=g.id
-       ORDER BY COALESCE(v.sharpness,0)+v.width*v.height/1000000.0
+       ORDER BY (v.state!='pendingDeletion') DESC, COALESCE(v.sharpness,0)+v.width*v.height/1000000.0
           - ABS(COALESCE(v.exposure,128)-128) DESC, v.id LIMIT 1)
     )
   ''';

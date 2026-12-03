@@ -399,7 +399,7 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
   Future<void> _regroup({bool partial = false}) async {
     _startPhase(partial ? 'analysisPartialGrouping' : 'analysisGroup', 1);
     final rows = await repository.db.rawQuery(
-      'SELECT a.*,m.width,m.height,m.created FROM analysis_features a JOIN media_assets m ON a.id=m.id AND a.modified=m.modified WHERE m.visible=1 ORDER BY m.created,m.id',
+      'SELECT a.*,m.width,m.height,m.created,m.protected,m.favorite,m.state FROM analysis_features a JOIN media_assets m ON a.id=m.id AND a.modified=m.modified WHERE m.visible=1 ORDER BY m.created,m.id',
     );
     final computed = await _work('groups', {
       'rows': rows.map((row) => Map<String, Object?>.from(row)).toList(),
