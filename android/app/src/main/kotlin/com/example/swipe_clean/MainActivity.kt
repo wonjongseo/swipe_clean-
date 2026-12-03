@@ -30,6 +30,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val mediaCopies by lazy { MediaCopyEngine(this) }
     private var systemChannel: MethodChannel? = null
     private var foreground = false
     private var pendingRoute: String? = null
@@ -144,6 +145,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onStop() {
         foreground = false
+        mediaCopies.cancel()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         SystemFeatures.analysisProgress(this, false)
         super.onStop()
@@ -152,12 +154,20 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         setupSystem(flutterEngine)
+        mediaCopies.clearStale()
         SystemFeatures.analysisProgress(this, false)
         // 이전 비정상 종료에서 남은 분석 임시 파일만 정리한다.
         analysisExecutor.execute {
             File(cacheDir, "swipe-analysis").listFiles()?.forEach { it.delete() }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "swipe_clean/device").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "copyJpegSource" -> { mediaCopies.jpegSource(call.argument<String>("id"), result); return@setMethodCallHandler }
+                "prepareVideoCopy" -> { mediaCopies.video(call.argument<String>("id"), call.argument<Int>("height") ?: 720, result); return@setMethodCallHandler }
+                "cancelVideoCopy" -> { mediaCopies.cancel(); result.success(null); return@setMethodCallHandler }
+                "releaseVideoCopy" -> { mediaCopies.release(call.argument<String>("path")); result.success(null); return@setMethodCallHandler }
+                "shareJpegCopy" -> { mediaCopies.shareJpeg(call.argument<ByteArray>("bytes"), result); return@setMethodCallHandler }
+            }
             if (call.method == "requestStoreReview") {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName)))
@@ -329,6 +339,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        mediaCopies.destroy()
         reminderPermission?.first?.success(false)
         reminderPermission = null
         systemChannel?.setMethodCallHandler(null)

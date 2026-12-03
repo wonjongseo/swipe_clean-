@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:video_player/video_player.dart';
+import '../../tools/media_copy_page.dart';
 
 class PreviewPage extends StatefulWidget {
   const PreviewPage(this.id, {super.key});
@@ -67,6 +68,14 @@ class _PreviewPageState extends State<PreviewPage> {
     backgroundColor: const Color(0xff111a16),
     appBar: AppBar(
       title: Text('preview'.tr),
+      actions: [if (file != null && !loading) IconButton(
+        tooltip: 'copyTitle'.tr, icon: const Icon(Icons.compress),
+        onPressed: () async {
+          await video?.pause();
+          if (!mounted) return;
+          await Get.to(() => MediaCopyPage(widget.id,isVideo:video!=null));
+        },
+      )],
       backgroundColor: const Color(0xff111a16),
       foregroundColor: Colors.white,
       titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),

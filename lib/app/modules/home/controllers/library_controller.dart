@@ -258,7 +258,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         // 이번 앱 정리에서 실제 삭제한 항목의 마지막 앨범 범위는 진행률용으로 보존한다.
         await txn.delete(
           'album_members',
-          where: "album_id=? AND asset_id NOT IN (SELECT id FROM media_assets WHERE $_completed)",
+          where: "album_id=? AND asset_id NOT IN (SELECT asset_id FROM album_scan) AND asset_id NOT IN (SELECT id FROM media_assets WHERE $_completed)",
           whereArgs: [album.id],
         );
         await txn.rawInsert(

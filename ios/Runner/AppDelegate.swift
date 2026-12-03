@@ -47,8 +47,146 @@ private final class AnalysisCopy {
   }
 }
 
+
+// 사용자 선택 원본만 읽고, PhotoKit 네트워크 요청을 허용하지 않는다.
+private final class MediaCopyEngine {
+  private var generation = 0
+  private var request: PHImageRequestID?
+  private var session: AVAssetExportSession?
+  private var output: URL?
+  private var completion: FlutterResult?
+  private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("swipe-copies", isDirectory: true)
+
+  func clearStale() { try? FileManager.default.removeItem(at: directory) }
+
+  func jpegSource(_ id: String, _ result: @escaping FlutterResult) {
+    guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject,
+          asset.mediaType == .image, !asset.mediaSubtypes.contains(.photoLive),
+          !asset.mediaSubtypes.contains(.photoHDR), asset.burstIdentifier == nil,
+          asset.pixelWidth * asset.pixelHeight <= 24_000_000 else { result(nil); return }
+    let resources = PHAssetResource.assetResources(for: asset)
+    guard resources.count == 1, let resource = resources.first,
+          resource.type == .photo, resource.uniformTypeIdentifier == "public.jpeg" else { result(nil); return }
+    let options = PHImageRequestOptions()
+    options.version = .original
+    options.isNetworkAccessAllowed = false
+    options.deliveryMode = .highQualityFormat
+    PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
+      if info?[PHImageResultIsDegradedKey] as? Bool == true { return }
+      let value = data.flatMap { $0.count <= 16 * 1024 * 1024 ? FlutterStandardTypedData(bytes: $0) : nil }
+      DispatchQueue.main.async { result(value) }
+    }
+  }
+
+  func video(_ id: String, height: Int, result: @escaping FlutterResult) {
+    guard completion == nil, [720,1080].contains(height),
+          let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject,
+          asset.mediaType == .video, asset.mediaSubtypes.rawValue == 0,
+          asset.duration > 0, asset.duration <= 900, max(asset.pixelWidth, asset.pixelHeight) <= 4096 else { result(nil); return }
+    let resources = PHAssetResource.assetResources(for: asset)
+    guard resources.count == 1, resources.first?.type == .video else { result(nil); return }
+    do { try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
+    catch { result(nil); return }
+    generation += 1
+    let token = generation
+    let file = directory.appendingPathComponent(UUID().uuidString + ".mp4")
+    output = file
+    completion = result
+    let options = PHVideoRequestOptions()
+    options.version = .original
+    options.isNetworkAccessAllowed = false
+    request = PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { av, _, _ in
+      DispatchQueue.main.async {
+        guard token == self.generation, self.completion != nil else { return }
+        self.request = nil
+        guard let source = av as? AVURLAsset,
+              let bytes = try? source.url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+              bytes > 0, bytes <= 500_000_000,
+              let capacity = try? self.directory.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity,
+              capacity > bytes + 64_000_000,
+              source.tracks(withMediaType: .video).count == 1,
+              let track = source.tracks(withMediaType: .video).first,
+              !track.hasMediaCharacteristic(.containsHDRVideo),
+              source.tracks(withMediaType: .audio).count <= 1 else { self.finish(token, nil); return }
+        let hasAudio = !source.tracks(withMediaType: .audio).isEmpty
+        let preset = height == 720 ? AVAssetExportPreset1280x720 : AVAssetExportPreset1920x1080
+        guard let export = AVAssetExportSession(asset: source, presetName: preset),
+              export.supportedFileTypes.contains(.mp4) else { self.finish(token,nil); return }
+        self.session = export
+        export.outputURL = file
+        export.outputFileType = .mp4
+        export.metadata = []
+        export.shouldOptimizeForNetworkUse = true
+        export.exportAsynchronously {
+          DispatchQueue.main.async {
+            guard token == self.generation, self.completion != nil else { try? FileManager.default.removeItem(at: file); return }
+            let compressed = AVURLAsset(url: file)
+            guard export.status == .completed,
+                  let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                  size > 0, size < bytes,
+                  compressed.tracks(withMediaType: .video).count == 1,
+                  (!compressed.tracks(withMediaType: .audio).isEmpty) == hasAudio,
+                  abs(CMTimeGetSeconds(compressed.duration) - asset.duration) <= 1 else { self.finish(token,nil); return }
+            self.finish(token, ["path":file.path,"originalBytes":bytes,"outputBytes":size])
+          }
+        }
+      }
+    }
+  }
+
+  private func finish(_ token: Int, _ value: [String:Any]?) {
+    guard token == generation, let result = completion else { return }
+    completion = nil
+    session = nil
+    request = nil
+    if value == nil, let url = output { try? FileManager.default.removeItem(at: url) }
+    output = nil
+    result(value)
+  }
+
+  func cancel() {
+    guard let result = completion else { return }
+    generation += 1
+    if let id = request { PHImageManager.default().cancelImageRequest(id) }
+    session?.cancelExport()
+    if let file = output { try? FileManager.default.removeItem(at: file) }
+    request = nil; session = nil; output = nil; completion = nil
+    result(nil)
+  }
+
+  func release(_ path: String) {
+    let url = URL(fileURLWithPath: path).standardizedFileURL
+    guard url.deletingLastPathComponent().path == directory.standardizedFileURL.path,
+          url.pathExtension == "mp4" else { return }
+    try? FileManager.default.removeItem(at: url)
+  }
+
+  func shareJpeg(_ data: Data, from controller: UIViewController, result: @escaping FlutterResult) {
+    guard data.count >= 4, data.count <= 16 * 1024 * 1024,
+          data.first == 0xff, data[data.startIndex + 1] == 0xd8 else { result(false); return }
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("swipe-share", isDirectory: true)
+    let file = directory.appendingPathComponent("SwipeClean-" + UUID().uuidString + ".jpg")
+    do {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      try data.write(to:file, options:.atomic)
+    } catch { result(false); return }
+    var presenter = controller
+    while let next = presenter.presentedViewController { presenter = next }
+    let activity = UIActivityViewController(activityItems:[file], applicationActivities:nil)
+    if let popover = activity.popoverPresentationController {
+      popover.sourceView = presenter.view
+      popover.sourceRect = CGRect(x:presenter.view.bounds.midX,y:presenter.view.bounds.midY,width:1,height:1)
+      popover.permittedArrowDirections = []
+    }
+    activity.completionWithItemsHandler = { _,_,_,_ in try? FileManager.default.removeItem(at:file) }
+    presenter.present(activity,animated:true)
+    result(true)
+  }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate {
+  private let mediaCopies = MediaCopyEngine()
   private let systemFeatures = SystemFeatures()
 
   override func applicationDidBecomeActive(_ application: UIApplication) {
@@ -96,6 +234,7 @@ private final class AnalysisCopy {
   // 화면 유지 플래그는 백그라운드 진입 시에도 반드시 해제한다.
   override func applicationDidEnterBackground(_ application: UIApplication) {
     application.isIdleTimerDisabled = false
+    mediaCopies.cancel()
     systemFeatures.analysisStatus(running: false)
     super.applicationDidEnterBackground(application)
   }
@@ -105,6 +244,8 @@ private final class AnalysisCopy {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
+    mediaCopies.clearStale()
+    try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent("swipe-share", isDirectory: true))
     UNUserNotificationCenter.current().delegate = self
     systemFeatures.installShortcuts()
     // 이전 강제 종료에서 남아 있는 활동 표시를 정리한다.
@@ -122,6 +263,21 @@ private final class AnalysisCopy {
       systemFeatures.register(controller.binaryMessenger)
       FlutterMethodChannel(name: "swipe_clean/device", binaryMessenger: controller.binaryMessenger)
         .setMethodCallHandler { call, result in
+          if call.method == "copyJpegSource" || call.method == "prepareVideoCopy" {
+            guard let args = call.arguments as? [String:Any], let id = args["id"] as? String else { result(nil); return }
+            if call.method == "copyJpegSource" { self.mediaCopies.jpegSource(id,result) }
+            else { self.mediaCopies.video(id,height:args["height"] as? Int ?? 720,result:result) }
+            return
+          }
+          if call.method == "cancelVideoCopy" { self.mediaCopies.cancel(); result(nil); return }
+          if call.method == "releaseVideoCopy" {
+            if let args = call.arguments as? [String:Any], let path = args["path"] as? String { self.mediaCopies.release(path) }
+            result(nil); return
+          }
+          if call.method == "shareJpegCopy" {
+            guard let args = call.arguments as? [String:Any], let bytes = (args["bytes"] as? FlutterStandardTypedData)?.data else { result(false); return }
+            self.mediaCopies.shareJpeg(bytes,from:controller,result:result); return
+          }
           if call.method == "requestStoreReview" {
             guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { result(false); return }
             SKStoreReviewController.requestReview(in: scene)

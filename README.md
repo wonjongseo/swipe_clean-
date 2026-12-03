@@ -224,3 +224,5 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 App Group 소스 설정은 `group.com.visionwill.swipeclean` 및 `ios/Shared/AppGroup.entitlements`를 사용한다. Apple 계정에 등록 후 서명해야 한다. 최신 CI 성공 여부는 Actions에서 확인한다.
 
 스마트 도구: 직접 용량 목표, 날짜 범위, 저장 가능한 필터와 길게 누르기 태그. OCR 지원 범위 확대, 통계 공유/앱 평가 진입, Android adaptive icon 추가. 이전 Android 빌드와 ELF 검사 성공, 이번 변경은 재검증 필요. 상세 §23.
+
+원본 미리보기에서 일반 JPEG 및 SDR 영상의 압축 사본을 준비하고 검토 후 저장하거나 JPEG 사본을 공유할 수 있다. 원본 자동 삭제 금지. 현재 단건/형식/크기 제한 및 후속 CI·실기기 검증 필요(§23).
