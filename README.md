@@ -189,3 +189,9 @@ Android 스크린샷 검사는 파일명/경로 휴리스틱으로 완전하지 
 같은 상품을 다시 구매할 수 있고, 구독이나 광고 제거 및 기능 제한 변경은 없다.
 Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치 적용 및 정적
 검토만 했으며 dart format, flutter analyze/test, 플랫폼 빌드, 실결제 테스트는 미실행이다.
+
+## 앱 아이콘 (2026-12-03)
+
+- 공통 원본은 `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`이다. 새 디자인은 네 모서리까지 채운 RGB PNG를 사용한다. 기존 15개 iOS AppIcon PNG와 5개 Android mipmap PNG를 함께 교체해야 한다.
+- `swift tool/generate_icon.swift <출력 PNG> [원본 PNG]`는 기존 기하 도형 대신 지정한 1024px 원본을 복사한다. 각 해상도 리소스는 원본에서 별도로 리사이즈한다.
+- 작업 브랜치의 초기 커밋은 문서/도구 준비 단계이며 이미지 ZIP의 리소스가 추가로 커밋되어야 한다. Flutter 빌드 및 홈 화면 실기기 검증은 미실행이다.
