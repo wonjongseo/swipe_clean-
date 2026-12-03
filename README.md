@@ -205,3 +205,8 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 - 홈/설정 → 스마트 정리 도구에서 조건 검색, 개별 보호, 500/1000/5000MB 목표 후보 선택. 보호를 해제하기 전 후보 추가/삭제 차단. DB v6은 기존 분류를 보존한다.
 - 오늘의 정리에서 주간 목표 설정. 권한 안내/설정에서 샘플 카드 체험. 증분 분석은 완료된 캐시 건수를 먼저 표시하고 미분석/변경 항목만 순회한다.
 - Flutter/Dart SDK 부재로 format/analyze/test/빌드 미실행. 전체 잔여 범위는 PRODUCT_SPEC.md §19 참조.
+
+### 출시 문안 및 일괄 검증
+
+- [개인정보 처리방침 초안](docs/PRIVACY_POLICY_DRAFT.md), [5개 언어 스토어 등록 문안](docs/STORE_METADATA.md), `app-ads.txt`를 준비했다. 실제 공개 주소·운영자 정보·스토어 연결은 별도 확인한다.
+- `bash tool/verify.sh`는 Flutter 정적 분석·테스트·Android debug 빌드와 macOS에서 iOS simulator 빌드를 실행한다. 현재 환경에서는 SDK 미설치로 실행하지 못했다.
