@@ -210,3 +210,7 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 
 - [개인정보 처리방침 초안](docs/PRIVACY_POLICY_DRAFT.md), [5개 언어 스토어 등록 문안](docs/STORE_METADATA.md), `app-ads.txt`를 준비했다. 실제 공개 주소·운영자 정보·스토어 연결은 별도 확인한다.
 - `bash tool/verify.sh`는 Flutter 정적 분석·테스트·Android debug 빌드와 macOS에서 iOS simulator 빌드를 실행한다. 현재 환경에서는 SDK 미설치로 실행하지 못했다.
+
+### 컴파일 오류 수정 (2026-12-03)
+
+사용자가 보고한 이미지 그룹 정규식/중복 소스 및 보호 undo SQL 문법 오류를 수정했다. Flutter SDK가 설치된 환경에서 `flutter analyze`, `flutter test` 및 플랫폼 빌드를 다시 실행해야 한다.

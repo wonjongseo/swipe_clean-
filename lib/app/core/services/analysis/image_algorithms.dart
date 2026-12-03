@@ -66,7 +66,7 @@ List<Map<String, Object?>> buildGroups(Map<String, Object?> input) {
   final similar = <List<Map<String, Object?>>>[];
   final buckets = <String, List<int>>{};
   final representativeHashes = <BigInt>[];
-  final hashFormat = RegExp(r'^[0-9a-fA-F]{16}
+  final hashFormat = RegExp(r'^[0-9a-fA-F]{16}$');
   for (final row in rows) {
     final digest = row['sha'] as String?;
     if (digest != null) (exact[digest] ??= []).add(row);
@@ -134,70 +134,6 @@ List<Map<String, Object?>> buildGroups(Map<String, Object?> input) {
       final score = quality(b).compareTo(quality(a));
       return score != 0 ? score : (a['id'] as String).compareTo(b['id'] as String);
     });
-    result.add({
-      'kind': kind,
-      'recommended': members.first['id'],
-      'ids': members.map((r) => r['id']).toList(),
-    });
-  }
-
-  for (final members in exact.values) {
-    add('duplicate', members);
-  }
-  for (final members in similar) {
-    add('similar', members);
-  }
-  return result;
-}
-);
-  for (final row in rows) {
-    final digest = row['sha'] as String?;
-    if (digest != null) (exact[digest] ??= []).add(row);
-    final hash = row['hash'] as String?;
-    if (hash == null) continue;
-    final candidates = <int>{};
-    // 8개 해시 구간으로 후보를 찾고 후보 수를 제한하여 전수 쌍 비교를 피한다.
-    for (var band = 0; band < 8; band++) {
-      final key = '$band:${hash.substring(band * 2, band * 2 + 2)}';
-      candidates.addAll((buckets[key] ?? []).reversed.take(32));
-    }
-    final created = row['created'] as int?;
-    if (created != null) {
-      for (
-        var index = similar.length - 1;
-        index >= 0 && index >= similar.length - 16;
-        index--
-      ) {
-        final other = similar[index].first['created'] as int?;
-        if (other != null && (created - other).abs() <= 10000) {
-          candidates.add(index);
-        }
-      }
-    }
-    int? match;
-    for (final index in candidates.take(128)) {
-      final representative = similar[index].first;
-      if (hamming(hash, representative['hash'] as String) <= distance) {
-        match = index;
-        break;
-      }
-    }
-    if (match != null) {
-      similar[match].add(row);
-    } else {
-      final index = similar.length;
-      similar.add([row]);
-      for (var band = 0; band < 8; band++) {
-        (buckets['$band:${hash.substring(band * 2, band * 2 + 2)}'] ??= []).add(
-          index,
-        );
-      }
-    }
-  }
-  final result = <Map<String, Object?>>[];
-  void add(String kind, List<Map<String, Object?>> members) {
-    if (members.length < 2) return;
-    members.sort((a, b) => quality(b).compareTo(quality(a)));
     result.add({
       'kind': kind,
       'recommended': members.first['id'],

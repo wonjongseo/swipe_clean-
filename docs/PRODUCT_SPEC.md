@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.9 |
+| 문서 버전 | 1.10 |
 | 기준일 | 2026-12-03 (JST) |
 | 구현 확인 기준 | `main`의 `b52cdda` + `feature/remaining-work-stabilization`의 1차 구현 |
 | 문서 갱신 기준 | `main`의 `b52cdda` |
@@ -695,3 +695,9 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 스마트 도구는 스크롤 가능한 필터와 목록, 동기화 후 재조회, 새로고침 및 단위 일관성을 보완했다. 보호 사진의 좌측 스와이프는 안내하고 후보로 변경하지 않는다.
 - [개인정보 처리방침 초안](PRIVACY_POLICY_DRAFT.md), [스토어 등록 초안](STORE_METADATA.md), 루트 `app-ads.txt` 준비. 실제 사이트 게시 및 스토어/AdMob 검증, 운영자/시행일/SDK 공개 항목 확정은 남아 있다.
 - `bash tool/verify.sh`로 호스트 SDK 테스트/빌드를 일괄 수행할 수 있다. 현재 SDK 부재로 미실행.
+
+## 20. 컴파일 오류 긴급 수정 (2026-12-03)
+
+- 사용자 `flutter analyze` 보고에서 image_algorithms.dart의 정규식 문자열 절단과 중복 소스, cleanup_repository.dart의 SQL 문자열 따옴표 충돌을 확인하여 수정했다.
+- 기존 유사 그룹 최근접 거리 비교·보호 우선 추천·보호 사진 undo 차단은 유지한다.
+- 수정 소스의 원격 재조회 및 구조 점검을 수행한다. Flutter SDK가 현재 환경에 없어 실제 analyze/test/build 실행 결과는 확인하지 못했다. 보고된 info 수준 lint는 오류와 구분한다.

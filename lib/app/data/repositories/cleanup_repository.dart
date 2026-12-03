@@ -144,7 +144,7 @@ class CleanupRepository {
     final args = <Object?>['deleted'];
     final filter = scope.where(args, alias: 'm');
     final rows = await txn.rawQuery(
-      'SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? AND (m.protected=0 OR a.previous_state!='pendingDeletion') AND $filter ORDER BY a.seq DESC LIMIT 1',
+      "SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? AND (m.protected=0 OR a.previous_state!='pendingDeletion') AND $filter ORDER BY a.seq DESC LIMIT 1",
       args,
     );
     if (rows.isEmpty) return null;
