@@ -168,6 +168,22 @@ class MainActivity : FlutterActivity() {
                 "releaseVideoCopy" -> { mediaCopies.release(call.argument<String>("path")); result.success(null); return@setMethodCallHandler }
                 "shareJpegCopy" -> { mediaCopies.shareJpeg(call.argument<ByteArray>("bytes"), result); return@setMethodCallHandler }
             }
+            if (call.method == "libraryToken") {
+                val token = if (Build.VERSION.SDK_INT >= 30) try {
+                    val volumes = MediaStore.getExternalVolumeNames(this).sorted()
+                    if (volumes.isEmpty()) null else volumes.joinToString("|") { volume ->
+                        volume + ":" + MediaStore.getVersion(this, volume) + ":" + MediaStore.getGeneration(this, volume)
+                    }
+                } catch (_: Exception) { null } else null
+                result.success(token)
+                return@setMethodCallHandler
+            }
+            if (call.method == "specialMedia") {
+                val ids = call.argument<List<String>>("ids")
+                if (ids == null || ids.size > 100) { result.success(null); return@setMethodCallHandler }
+                mediaCopies.specialMedia(ids, result)
+                return@setMethodCallHandler
+            }
             if (call.method == "requestStoreReview") {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName)))

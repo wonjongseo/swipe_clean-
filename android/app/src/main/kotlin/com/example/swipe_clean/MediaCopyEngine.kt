@@ -45,6 +45,33 @@ class MediaCopyEngine(private val activity: Activity) {
         }
     }
 
+    // Android에는 공통 Live Photo/연사 식별자가 없으므로 이름 추정 대신 실제 RAW MIME만 사용한다.
+    fun specialMedia(ids: List<String>, result: MethodChannel.Result) {
+        worker.execute {
+            val rows = try {
+                val numeric = ids.mapNotNull { it.toLongOrNull() }.distinct()
+                val found = mutableListOf<Map<String, Any>>()
+                if (numeric.isNotEmpty()) {
+                    val idColumn = MediaStore.MediaColumns._ID
+                    val mimeColumn = MediaStore.MediaColumns.MIME_TYPE
+                    val selection = idColumn + " IN (" + numeric.joinToString(",") { "?" } + ")"
+                    activity.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                        arrayOf(idColumn, mimeColumn), selection, numeric.map { it.toString() }.toTypedArray(), null)?.use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val mime = cursor.getString(1)?.lowercase().orEmpty()
+                            if (mime in setOf("image/x-adobe-dng","image/dng","image/x-canon-cr2","image/x-canon-cr3",
+                                "image/x-nikon-nef","image/x-sony-arw","image/x-fuji-raf","image/x-panasonic-rw2","image/x-raw")) {
+                                found.add(mapOf("id" to cursor.getLong(0).toString(),"kinds" to listOf("raw")))
+                            }
+                        }
+                    }
+                }
+                found
+            } catch (_: Exception) { null }
+            activity.runOnUiThread { result.success(rows) }
+        }
+    }
+
     fun jpegSource(id: String?, result: MethodChannel.Result) {
         val mediaId = id?.toLongOrNull()
         if (mediaId == null) { result.success(null); return }

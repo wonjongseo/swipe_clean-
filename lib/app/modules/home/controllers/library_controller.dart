@@ -36,6 +36,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   Future<void>? _sizeTask;
   Timer? _debounce;
   int _libraryGeneration = 0;
+  String? _completedLibraryToken;
+  int _completedGeneration = -1;
   @override
   void onInit() {
     super.onInit();
@@ -56,6 +58,14 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) unawaited(sync());
   }
 
+  Future<String?> _nativeLibraryToken() async {
+    try {
+      return await const MethodChannel('swipe_clean/device').invokeMethod<String>('libraryToken');
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> sync({bool request = false}) async {
     if (busy.value || deleting.value || _albumLoading) {
       _resync = true;
@@ -72,6 +82,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
               requestOption: const PermissionRequestOption(),
             );
       if (!permission.value.hasAccess) {
+        _completedLibraryToken = null;
         ready.value = false;
         await repository.db.update('media_assets', {'visible': 0});
         ThumbnailCache.clear();
@@ -83,12 +94,25 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       if (permission.value != previous || permission.value == PermissionState.limited) {
         ready.value = false;
       }
+      final scanGeneration = _libraryGeneration;
+      final token = permission.value == PermissionState.authorized ? await _nativeLibraryToken() : null;
+      // Android 11+의 모든 외부 볼륨 version/generation이 동일할 때만 전체 재조회를 생략한다.
+      // 권한 요청, 제한 권한, 변경 알림, 첫 실행, 네이티브 오류는 항상 전체 스캔으로 돌아간다.
+      if (!request && ready.value && previous == permission.value && token != null &&
+          token == _completedLibraryToken && scanGeneration == _completedGeneration &&
+          scanGeneration == _libraryGeneration) {
+        try {
+          storage.assignAll(await const MethodChannel('swipe_clean/device')
+              .invokeMapMethod<String,dynamic>('storage') ?? {});
+        } catch (_) {}
+        return;
+      }
+      _completedLibraryToken = null;
       final previousScan = int.tryParse(await repository.setting('lastDiscoverySync') ?? '');
       if (!_discoveryLoaded) {
         discoverySince = previousScan;
         _discoveryLoaded = true;
       }
-      final scanGeneration = _libraryGeneration;
       final now = DateTime.now().millisecondsSinceEpoch;
       final scanTime = previousScan != null && previousScan >= now ? previousScan + 1 : now;
       await repository.db.execute(
@@ -138,7 +162,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         _resync = true;
         return;
       }
-      if (scanGeneration != _libraryGeneration) {
+      final afterToken = token == null ? null : await _nativeLibraryToken();
+      if (scanGeneration != _libraryGeneration || (token != null && token != afterToken)) {
         ready.value=false;
         _resync=true;
         return;
@@ -216,6 +241,11 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         if (await _refreshProtectedAlbums(updated)) revision.value++;
         if (beforeAlbums != updated.map((a) => '${a.id}:${a.name}').join('|')) {
           revision.value++;
+        }
+        final finalToken = token == null ? null : await _nativeLibraryToken();
+        if (token != null && token == finalToken && scanGeneration == _libraryGeneration) {
+          _completedLibraryToken = token;
+          _completedGeneration = scanGeneration;
         }
       } catch (_) {
         // 앨범이 일시적으로 실패해도 완료된 메타데이터 스캔은 유지한다.

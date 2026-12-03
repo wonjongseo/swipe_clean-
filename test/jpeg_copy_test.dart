@@ -14,6 +14,14 @@ void main() {
     expect(decoded?.height,240);
     expect(source, isNot(same(copy)));
   });
+  test('메타데이터 검증은 정상 출력만 통과시키고 EXIF 마커를 거절한다', () {
+    final source=img.encodeJpg(img.Image(width:20,height:20));
+    final clean=makeJpegCopy({'bytes':source,'edge':480,'quality':80})!;
+    expect(isMetadataFreeJpeg(clean),isTrue);
+    final injected=Uint8List.fromList([255,216,255,225,0,8,69,120,105,102,0,0,...clean.skip(2)]);
+    expect(isMetadataFreeJpeg(injected),isFalse);
+  });
+
   test('미지원 형식 및 뒤에 영상이 붙은 JPEG는 건너뛴다', () {
     expect(makeJpegCopy({'bytes':Uint8List.fromList([1,2,3]),'edge':480,'quality':80}),isNull);
     final bytes=img.encodeJpg(img.Image(width:10,height:10));

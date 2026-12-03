@@ -225,6 +225,7 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
     final labels = ['home', 'clean', 'trash', 'settings'];
+    final wide = MediaQuery.sizeOf(context).width >= 840;
     return Scaffold(
       appBar: AppBar(
         title: index == 0
@@ -247,7 +248,12 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
         ],
       ),
       body: SafeArea(
-        child: Column(
+        child: Row(children:[
+          if (wide) NavigationRail(selectedIndex:index,onDestinationSelected:(v)=>setState(()=>index=v),labelType:NavigationRailLabelType.all,destinations:[
+            for(var i=0;i<4;i++) NavigationRailDestination(icon:Icon([Icons.home_outlined,Icons.layers_outlined,Icons.delete_outline,Icons.settings_outlined][i]),label:Text(labels[i].tr)),
+          ]),
+          if (wide) const VerticalDivider(width:1),
+          Expanded(child: Column(
           children: [
             if (_pending != null)
               TextButton.icon(
@@ -310,9 +316,10 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
               }),
             ),
           ],
-        ),
+        )),
+        ]),
       ),
-      bottomNavigationBar: Column(
+      bottomNavigationBar: wide ? null : Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           NavigationBar(

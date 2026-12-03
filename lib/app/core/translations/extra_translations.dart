@@ -1,5 +1,13 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'specialMedia': "特殊媒体",
+  'specialMediaIosNotice': "仅扫描获准照片的元数据，识别实况照片、RAW 和实际连拍 ID。隐藏连拍成员可能未被索引。不下载原件。",
+  'specialMediaAndroidNotice': "扫描获准照片的已知 RAW MIME 类型。Android 没有通用实况照片或连拍 ID，不猜测不支持的类型。",
+  'special_live': "实况照片",
+  'special_raw': "RAW 照片",
+  'special_burst': "连拍",
+  'practiceGoalNotice': "练习容量目标，每个示例候选为 200MB，不访问真实数据。",
+  'practiceConfirmNotice': "这是模拟确认，不删除任何真实照片。",
   'reasonManual': "手动选择",
   'reasonProtected': "受保护项目",
   'reasonFavorite': "收藏项目",
@@ -304,6 +312,14 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'specialMedia': "Medios especiales",
+  'specialMediaIosNotice': "Examina metadatos autorizados para detectar Live Photos, RAW e ID reales de ráfaga. Algunos miembros ocultos pueden no estar indexados. No descarga originales.",
+  'specialMediaAndroidNotice': "Examina metadatos autorizados para tipos MIME RAW reconocidos. Android no tiene identificadores universales para Live Photos o ráfagas; no se adivinan.",
+  'special_live': "Live Photos",
+  'special_raw': "Fotos RAW",
+  'special_burst': "Ráfagas",
+  'practiceGoalNotice': "Practica un objetivo de espacio. Cada candidato de ejemplo ocupa 200 MB; no se accede a datos reales.",
+  'practiceConfirmNotice': "Es una simulación. Confirmar no elimina fotos reales.",
   'reasonManual': "Elegida por ti",
   'reasonProtected': "Elemento protegido",
   'reasonFavorite': "Favorito",

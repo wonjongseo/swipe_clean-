@@ -16,11 +16,8 @@ Future<void> main() async {
   // 압축 데이터 캐시와 별도로 Flutter의 디코딩 캐시도 상한을 둔다.
   PaintingBinding.instance.imageCache.maximumSize = 32;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
-  final view = WidgetsBinding.instance.platformDispatcher.views.first;
-  final logicalSize = view.physicalSize / view.devicePixelRatio;
-  if (logicalSize.shortestSide < 600) {
-    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  }
+  // 화면 크기가 바뀌는 폴더블에서도 시작 시의 방향 제한을 고정하지 않는다.
+  await SystemChrome.setPreferredOrientations([]);
   final repository = CleanupRepository(await AppDatabase.open());
   final language = await repository.setting('language');
   final theme = await repository.setting('theme');

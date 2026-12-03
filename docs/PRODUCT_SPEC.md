@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.14 |
+| 문서 버전 | 1.15 |
 | 기준일 | 2026-12-03 (JST) |
-| 구현 확인 기준 | `feature/finish-existing-requirements` (f743ad1 이후) |
-| 문서 갱신 기준 | `feature/finish-existing-requirements` |
+| 구현 확인 기준 | `feature/finish-platform-and-media` (main 26548af 이후) |
+| 문서 갱신 기준 | `feature/finish-platform-and-media` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어·중국어 간체·스페인어 |
@@ -752,3 +752,11 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 사진 변경 알림 세대값을 사용해 스캔 중 변경을 감지하면 재동기화하고, 삭제 직전에 변경이 관찰되면 요청하지 않는다. 기존 전체 재스캔 유지: OS 델타 동기화 자체는 아직 미구현이며 관찰되지 않은 네이티브 경합을 완전히 방지한다고 보장하지 않는다.
 - DB v9: 비율 검색과 OCR 문서 분류, 사용자 선택 시 추정 카테고리만 저장/검색/초기화, 수정/삭제/캐시 초기화 시 무효화. 원문 미저장. 정확 SHA 및 별도 보존·보호·즐겨찾기 사본이 확인된 항목을 용량 목표에서 우선 표시(자동 분류 없음).
 - 이전 f743ad1 CI 13회차 Flutter analyze/test, Android debug/AAB 및 ELF 정렬 검사 통과 확인; iOS는 확인 시 대기 상태. 이번 변경의 최신 CI는 별도 검증. 전체 플랫폼 확장, 코덱 확장, 백그라운드, 특수 미디어, 온보딩 및 아이콘 일치 등 나머지 요구는 후속 검증/구현 필요.
+
+## 25. 기존 플랫폼·미디어 보완 (2026-12-04)
+
+- Android 11 이상 전체 권한에서 모든 외부 볼륨 MediaStore version/generation이 성공한 세션 스캔과 같고 변경 알림이 없을 때 동일 전체 스캔을 생략한다. 첫 실행, 권한 변경, 제한 권한, 변경된 토큰, 오류는 전체 스캔. iOS 및 실제 변경분 전용 동기화는 미구현. 출처 Android MediaStore 공식 API 문서.
+- 특수 미디어 화면: iOS PhotoKit Live Photo, RAW UTI, 실제 burstIdentifier 및 Android RAW MIME을 현재 DB 100개 페이지별로 직접 검사. 원본 다운로드·자동 삭제 없음. Android 제조사별 모션/연사, iOS 기본 DB에 없는 숨은 연사 구성원은 미지원. 정리는 기존 500개 ID 범위 사용.
+- 연습 화면: 샘플 스와이프 결정/undo, 용량 목표, 모의 삭제 확인. 실제 권한/DB/광고 없음. 큰 화면 NavigationRail 및 시작 방향 제한 제거로 폴더블 회전 지원 범위 확대. 힌지 전용 배치·전체 화면 최적화는 미완료.
+- JPEG 출력 APP/COM 메타데이터 검사, 공유 전 재검사, 저장 ID 획득 후 크기/형식/로컬 접근 확인 및 재저장 차단. 지원 JPEG 인코더 구조만 허용하며 사진에 보이는 정보는 제거하지 않는다. HEIC/비디오 코덱 확장, 선택적 메타데이터 보존은 미완료.
+- 최신 main 26548af CI analyze/test 실패 확인(로그는 조회 시 미제공), 직전 f743ad1 Android CI 통과. 후속 CI 및 네이티브 검증 필요. Watch/Wear, 백그라운드, 추가 iOS Extension 등 기존 미구현 항목은 완료로 표시하지 않는다.

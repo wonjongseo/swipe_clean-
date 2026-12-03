@@ -4,6 +4,7 @@ import Photos
 import AVFoundation
 import UserNotifications
 import StoreKit
+import UniformTypeIdentifiers
 
 // Photos의 원본 데이터 요청을 중단하고 불완전한 임시 사본을 정리한다.
 private final class AnalysisCopy {
@@ -277,6 +278,33 @@ private final class MediaCopyEngine {
           if call.method == "shareJpegCopy" {
             guard let args = call.arguments as? [String:Any], let bytes = (args["bytes"] as? FlutterStandardTypedData)?.data else { result(false); return }
             self.mediaCopies.shareJpeg(bytes,from:controller,result:result); return
+          }
+          if call.method == "specialMedia" {
+            guard let args = call.arguments as? [String:Any], let ids = args["ids"] as? [String],
+                  ids.count <= 100 else { result(nil); return }
+            DispatchQueue.global(qos: .utility).async {
+              let options = PHFetchOptions()
+              options.includeAllBurstAssets = true
+              let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: options)
+              var rows = [[String:Any]]()
+              assets.enumerateObjects { asset, _, _ in
+                guard asset.mediaType == .image else { return }
+                var kinds = [String]()
+                if asset.mediaSubtypes.contains(.photoLive) { kinds.append("live") }
+                if PHAssetResource.assetResources(for: asset).contains(where: {
+                  UTType($0.uniformTypeIdentifier)?.conforms(to: .rawImage) == true
+                }) { kinds.append("raw") }
+                if asset.burstIdentifier != nil { kinds.append("burst") }
+                if !kinds.isEmpty {
+                  var row: [String:Any] = ["id":asset.localIdentifier,"kinds":kinds]
+                  if let burst = asset.burstIdentifier { row["burst"] = burst }
+                  rows.append(row)
+                }
+              }
+              let completed = rows
+              DispatchQueue.main.async { result(completed) }
+            }
+            return
           }
           if call.method == "requestStoreReview" {
             guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { result(false); return }

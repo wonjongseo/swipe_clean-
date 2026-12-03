@@ -128,7 +128,17 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
           ? await PhotoManager.editor.saveImage(image,filename:'$name.jpg')
           : await PhotoManager.editor.saveVideo(File(path!),title:'$name.mp4');
       if(asset.id.isEmpty || asset.id==widget.id) throw StateError('unexpected result');
-      final verified=await AssetEntity.fromId(asset.id);
+      // 저장 ID를 받은 뒤에는 검증 실패여도 재저장 버튼을 열지 않는다.
+      if(mounted) setState(()=>saved=true);
+      AssetEntity? verified;
+      try {
+        final fresh=await AssetEntity.fromId(asset.id);
+        if(fresh!=null && fresh.type==(widget.isVideo?AssetType.video:AssetType.image) && fresh.width>0 && fresh.height>0 &&
+            (!widget.isVideo || fresh.duration>0) && await fresh.isLocallyAvailable()) {
+          final file=await fresh.originFile;
+          if(file!=null && await file.length()==outputBytes) verified=fresh;
+        }
+      } catch (_) { /* OS 저장은 성공했으나 사본 검증 불가 */ }
       if(mounted) {
         setState(()=>saved=true);
         Get.snackbar('SwipeClean',(verified==null?'copySavedUnverified':'copySaved').tr);
@@ -147,7 +157,7 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
 
   Future<void> share() async {
     final bytes=jpeg;
-    if(bytes==null || saving || preparing || !allowed) return;
+    if(bytes==null || !isMetadataFreeJpeg(bytes) || saving || preparing || !allowed) return;
     try {
       final ok=await channel.invokeMethod<bool>('shareJpegCopy',{'bytes':bytes}) ?? false;
       if(!ok && mounted) Get.snackbar('SwipeClean','error'.tr);

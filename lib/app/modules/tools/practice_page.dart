@@ -11,13 +11,18 @@ class PracticePage extends StatefulWidget {
 
 class _PracticePageState extends State<PracticePage> {
   int index = 0;
+  final decisions = <bool>[];
+  int target = 500;
+  bool confirmed = false;
   Offset start = Offset.zero;
   Offset end = Offset.zero;
   static const icons = [Icons.landscape, Icons.wb_sunny, Icons.local_florist];
 
-  void advance() {
-    if (index < icons.length) setState(() => index++);
+  void advance(bool remove) {
+    if (index < icons.length) setState(() { decisions.add(remove); index++; });
   }
+
+  void reset() => setState(() { index=0; decisions.clear(); confirmed=false; });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -27,14 +32,35 @@ class _PracticePageState extends State<PracticePage> {
         Text('practiceNotice'.tr),
         const SizedBox(height: 16),
         Expanded(child: index == icons.length
-          ? Center(child: Text('practiceDone'.tr))
+          ? ListView(children:[
+              Text('practiceGoalNotice'.tr),
+              Wrap(spacing:8,children:[
+                for(final mb in [500,1000,5000]) ChoiceChip(label:Text('$mb MB'),
+                  selected:target==mb,onSelected:confirmed?null:(_)=>setState(()=>target=mb)),
+              ]),
+              Text("${'goalSelected'.tr}: ${decisions.where((d)=>d).length*200} / $target MB"),
+              LinearProgressIndicator(value:(decisions.where((d)=>d).length*200/target).clamp(0,1).toDouble()),
+              const SizedBox(height:12),
+              Text("${'pending'.tr}: ${decisions.where((d)=>d).length}"),
+              Text('practiceConfirmNotice'.tr),
+              FilledButton(onPressed:confirmed||!decisions.contains(true)?null:() async {
+                final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+                  title:Text('practiceTitle'.tr),content:Text('practiceConfirmNotice'.tr),
+                  actions:[
+                    TextButton(onPressed:()=>Navigator.pop(context,false),child:Text('cancel'.tr)),
+                    TextButton(onPressed:()=>Navigator.pop(context,true),child:Text('confirm'.tr)),
+                  ]));
+                if(mounted && yes==true) setState(()=>confirmed=true);
+              },child:Text('confirm'.tr)),
+              if(confirmed) Text('practiceDone'.tr),
+            ])
           : LayoutBuilder(builder: (context, constraints) => GestureDetector(
               onPanStart: (d) { start = d.localPosition; end = start; },
               onPanUpdate: (d) => end = d.localPosition,
               onPanEnd: (_) {
                 if ((end.dx - start.dx).abs() >= 10 &&
                     (end.dx - constraints.maxWidth / 2).abs() >= 1) {
-                  advance();
+                  advance(end.dx < constraints.maxWidth / 2);
                 }
               },
               child: Container(width: double.infinity,
@@ -45,15 +71,15 @@ class _PracticePageState extends State<PracticePage> {
         const SizedBox(height: 12),
         Text('$index / ${icons.length}'),
         Row(children: [
-          Expanded(child: OutlinedButton(onPressed: index < icons.length ? advance : null,
+          Expanded(child: OutlinedButton(onPressed: index < icons.length ? ()=>advance(true) : null,
             child: Text('trash'.tr))),
           const SizedBox(width: 12),
-          Expanded(child: FilledButton(onPressed: index < icons.length ? advance : null,
+          Expanded(child: FilledButton(onPressed: index < icons.length ? ()=>advance(false) : null,
             child: Text('keep'.tr))),
         ]),
-        TextButton(onPressed: index == 0 ? null : () => setState(() => index--),
+        TextButton(onPressed: index == 0 || confirmed ? null : () => setState(() {index--;decisions.removeLast();}),
           child: Text('undo'.tr)),
-        if (index == icons.length) TextButton(onPressed: () => setState(() => index = 0),
+        if (index == icons.length) TextButton(onPressed: reset,
           child: Text('retry'.tr)),
       ]),
     )),

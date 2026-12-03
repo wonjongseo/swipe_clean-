@@ -8,6 +8,7 @@ import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
 import 'capture_sessions_page.dart';
+import 'special_media_page.dart';
 
 class SmartToolsPage extends StatefulWidget {
   const SmartToolsPage({super.key});
@@ -309,6 +310,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
               ]),
               DropdownButton<String>(isExpanded:true,value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_'+v).tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const CaptureSessionsPage()):null,icon:const Icon(Icons.event_outlined),label:Text('captureSessions'.tr)),
+              TextButton.icon(onPressed:enabled?()=>Get.to(()=>const SpecialMediaPage()):null,icon:const Icon(Icons.burst_mode_outlined),label:Text('specialMedia'.tr)),
               Wrap(spacing:8,children:[
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,

@@ -31,5 +31,38 @@ Uint8List? makeJpegCopy(Map<String,Object> input) {
   img.compositeImage(clean,resized);
   final output = img.encodeJpg(clean,quality:quality);
   final verified = img.JpegDecoder().startDecode(output);
-  return verified!=null && verified.width==clean.width && verified.height==clean.height ? output : null;
+  return verified!=null && verified.width==clean.width && verified.height==clean.height && isMetadataFreeJpeg(output) ? output : null;
+}
+
+ /// 새 인코더의 단일 baseline scan에 대해 APP/COM 메타데이터를 검사한다.
+ /// JFIF 표준 헤더(썸네일 없음)만 허용한다. 다른 인코딩 구조는 안전하게 거절한다.
+bool isMetadataFreeJpeg(Uint8List bytes) {
+  if(bytes.length<4 || bytes[0]!=255 || bytes[1]!=216 || bytes[bytes.length-2]!=255 || bytes.last!=217) return false;
+  var p=2;
+  while(p<bytes.length-2) {
+    if(bytes[p++]!=255) return false;
+    while(p<bytes.length && bytes[p]==255) { p++; }
+    if(p>=bytes.length-2) return false;
+    final marker=bytes[p++];
+    if(p+2>bytes.length) return false;
+    final length=(bytes[p]<<8)|bytes[p+1];
+    if(length<2 || p+length>bytes.length-2) return false;
+    if(marker>=224 && marker<=239) {
+      // APP0은 썸네일이 없는 JFIF 고정 16바이트 헤더만 허용한다.
+      if(marker!=224 || length!=16 || String.fromCharCodes(bytes.sublist(p+2,p+7))!='JFIF\u0000' ||
+          bytes[p+14]!=0 || bytes[p+15]!=0) return false;
+    } else if(marker==254) { return false; }
+    if(marker==218) {
+      p+=length;
+      while(p<bytes.length-2) {
+        if(bytes[p++]!=255) continue;
+        if(p>=bytes.length-2) return false;
+        final next=bytes[p++];
+        if(next!=0 && (next<208 || next>215)) return false;
+      }
+      return p==bytes.length-2;
+    }
+    p+=length;
+  }
+  return false;
 }
