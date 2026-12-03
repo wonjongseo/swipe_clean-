@@ -220,3 +220,5 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 ## 출시 후보 준비
 
 [스토어 제출 안내](docs/STORE_SUBMISSION.md), [지원 페이지](docs/support.html), [정책 초안](docs/privacy.html). 신규 ID 후보 `com.visionwill.swipeclean` (기존 등록 ID 우선), Android API 36 이상, iOS 자체 privacy manifest 포함. `python3 tool/check_release.py --source-only` 및 `bash tool/verify.sh` 또는 GitHub Actions Release verification으로 자동 검증한다. 배포 서명, App Group, 공개 URL 및 스토어 계정은 실제 설정 필요. 자동 빌드 성공 전 출시하지 않는다.
+
+App Group 소스 설정은 `group.com.visionwill.swipeclean` 및 `ios/Shared/AppGroup.entitlements`를 사용한다. Apple 계정에 등록 후 서명해야 한다. 최신 CI 성공 여부는 Actions에서 확인한다.

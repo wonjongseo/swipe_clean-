@@ -115,8 +115,12 @@ void main() {
       await _waitFor(tester, photo);
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
-      expect(tester.widget<AnalysisResultsPage>(
-        find.byType(AnalysisResultsPage)).group, 1);
+      final currentGroup = find.byWidgetPredicate((widget) {
+        return widget is AnalysisResultsPage && widget.group == 1;
+      });
+      expect(currentGroup, findsOneWidget);
+      expect(ModalRoute.of(tester.element(currentGroup))?.isCurrent, isTrue);
+      expect(tester.widget<AnalysisResultsPage>(currentGroup).kind, 'duplicate');
       // 체크박스가 아닌 사진 중앙을 누르면 미리보기로만 이동한다.
       await tester.tap(photo);
       await tester.pump();
@@ -131,6 +135,8 @@ void main() {
       Navigator.of(tester.element(find.byType(ReviewPreviewPage))).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(ModalRoute.of(tester.element(currentGroup))?.isCurrent, isTrue);
       final select = find.byKey(const ValueKey('analysis-select-b'));
       expect(tester.widget<Checkbox>(select).value, isFalse);
       await tester.tap(select);

@@ -66,6 +66,11 @@ privacy = plistlib.loads((ROOT / 'ios/Runner/PrivacyInfo.xcprivacy').read_bytes(
 reasons = {row['NSPrivacyAccessedAPIType']: set(row['NSPrivacyAccessedAPITypeReasons']) for row in privacy['NSPrivacyAccessedAPITypes']}
 require('85F4.1' in reasons.get('NSPrivacyAccessedAPICategoryDiskSpace', set()) and 'C617.1' in reasons.get('NSPrivacyAccessedAPICategoryFileTimestamp', set()), '앱 자체 required-reason API 선언 누락')
 require(project.count('PrivacyInfo.xcprivacy in Resources') == 2, 'Privacy manifest Xcode 리소스 연결 누락')
+group = str(config.get('IOS_APP_GROUP', ''))
+require(bool(group) and project.count('SWIPECLEAN_APP_GROUP = ' + group + ';') == 3, 'App Group 설정 불일치')
+require(project.count('CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;') == 9, 'iOS 3개 Target의 9개 구성 entitlement 연결 누락')
+entitlements = plistlib.loads((ROOT / 'ios/Shared/AppGroup.entitlements').read_bytes())
+require(entitlements.get('com.apple.security.application-groups') == ['$(SWIPECLEAN_APP_GROUP)'], '공통 App Group entitlement 불일치')
 
 release = read('ios/Flutter/Release.xcconfig')
 app_id = assignment(release, 'ADMOB_APP_ID')

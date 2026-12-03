@@ -48,7 +48,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, '사진 접근 허용'), findsOneWidget);
+    final access = find.byKey(const ValueKey('request-photo-access'));
+    expect(access, findsOneWidget);
+    expect(find.descendant(of: access, matching: find.text('사진 접근 허용')), findsOneWidget);
+    expect(tester.widget<FilledButton>(access).onPressed, isNotNull);
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     expect(find.text('언어'), findsOneWidget);

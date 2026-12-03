@@ -71,3 +71,10 @@
 - [x] 공개용 정책/지원 HTML과 콘솔 등록 문안, 소스 사전 검사 및 CI 워크플로 준비.
 - [ ] GitHub Actions 결과 확인: Flutter analyze/test, Android unsigned release, ELF 16KB 정렬, iOS unsigned release 및 확장 리소스.
 - [ ] App Group 실제 계정 등록/entitlements/배포 서명, Pages 공개 및 정책 확정, app-ads.txt 호스트 루트 인증, 스토어 콘솔 등록. 상세 [STORE_SUBMISSION.md](STORE_SUBMISSION.md).
+
+## 출시 검증 후속
+
+- [x] 이전 main 9139e9c iOS unsigned release 및 확장/PrivacyInfo 리소스 확인.
+- [x] App Group 소스 설정 및 3개 Target entitlement 연결.
+- [ ] 후속 CI 76개 테스트 및 양 플랫폼 빌드/16KB 검사 성공 확인.
+- [ ] Apple Developer 포털에서 App Group 생성/세 App ID 연결 및 서명, Android 업로드 키, 정책 공개 및 콘솔 설정.

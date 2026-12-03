@@ -286,6 +286,7 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
                     subtitle: 'permission'.tr,
                     action: Column(mainAxisSize: MainAxisSize.min, children: [
                       FilledButton.icon(
+                        key: const ValueKey('request-photo-access'),
                         onPressed: () => c.sync(request: true),
                         icon: const Icon(Icons.photo_library_outlined),
                         label: Text('access'.tr),

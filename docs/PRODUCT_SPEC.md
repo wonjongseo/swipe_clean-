@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.11 |
+| 문서 버전 | 1.12 |
 | 기준일 | 2026-12-03 (JST) |
-| 구현 확인 기준 | `main`의 `df60c7d` + `release/prepare-store-submission` |
-| 문서 갱신 기준 | `release/prepare-store-submission` |
+| 구현 확인 기준 | `main`의 `9139e9c` + `fix/release-validation-final` |
+| 문서 갱신 기준 | `fix/release-validation-final` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어·중국어 간체·스페인어 |
@@ -572,6 +572,7 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 | 1.9 | 2026-12-03 | 잔여 개발 승인, 보호·용량 목표·검색·주간 목표·샘플 체험·증분 개선 1차 | 소스 및 테스트 추가. SDK/실기기 미실행, §19 잔여 사항 유지 |
 | 1.10 | 2026-12-03 | 컴파일 오류 및 보고된 lint 수정 | 원격 소스 재검토, SDK 분석·테스트·빌드 미실행 |
 | 1.11 | 2026-12-03 | 출시 후보 설정·privacy manifest·자동 검증·콘솔 문안 준비 | 실제 CI/계정/실기기 확인 별도 |
+| 1.12 | 2026-12-03 | 실패한 화면 테스트 수정 및 App Group entitlement 연결 | 이전 main unsigned iOS 빌드 성공, 후속 CI 결과 별도 |
 
 
 ## 15. 일괄 확장 1차 구현 — 사용자 승인 및 현재 상태 (2026-12-01)
@@ -715,3 +716,9 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 
 - CI 3회차에서 Flutter analyze 통과, 76개 테스트 중 73개 통과/3개 실패를 확인했다. 권한 안내 제목/버튼 텍스트 중복에 대한 테스트 선택자 수정, 시스템 PointerCancel에서 승인된 pan의 분류 방지, 실제 DB/썸네일 로딩을 기다리는 분석 화면 테스트 수정. 3개 재검증 및 플랫폼 빌드는 후속 CI 결과를 확인한다.
 - 앱 내 개인정보·이용 안내 5개 언어에 실제 광고 및 ML Kit 진단 공개, 문의 주소, 후원 안내를 반영한다. 공개 정책 확정은 별도다.
+
+## 22. 출시 검증 후속 수정 (2026-12-03)
+
+- main 9139e9c CI 5회차: iOS unsigned release 및 내장 확장/PrivacyInfo 검사 통과. Flutter analyze 통과, 테스트 74/76. 실패한 권한 버튼 검색을 명시적 키로 변경하고 중복 결과 route 검색을 group=1 및 현재 route 검증으로 수정했다. 기존 동작 검사 및 스와이프 안전 테스트는 유지한다.
+- App Group `group.com.visionwill.swipeclean` 및 공통 entitlement를 3개 Target의 9개 구성에 연결했다. 실제 Apple 계정 등록/프로비저닝은 필요하다. 이전 빌드는 entitlement 변경 이전 결과이며 새 CI로 검증한다.
+- Android/iOS 최종 CI, 배포 서명, 정책/지원 URL 공개, 실제 스토어 설정 및 기기 검증은 결과 확인 전 완료 표시하지 않는다.

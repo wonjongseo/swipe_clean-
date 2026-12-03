@@ -233,3 +233,8 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - 지원/정책 HTML 초안, ML Kit 공개 사항, 스토어 심사 문안, CI 및 16KB ELF 검사. 실제 SDK 실행/계정/실기기 검증 결과는 별도 확인.
 
 - CI에서 실제 Flutter analyze 통과, 76개 테스트 중 3개 실패 확인 후 테스트 선택자/비동기 대기 및 실제 시스템 취소 제스처 대응. 후속 CI 재검증 필요. 앱 내 5개 언어 개인정보/이용 안내 보완.
+
+## 2026-12-03 — 출시 검증 후속
+
+- 권한 화면 버튼 키 및 분석 그룹 현재 route 테스트 수정, 기존 검증 유지. iOS App Group 공통 entitlement 연결.
+- 이전 main iOS unsigned release 성공, Flutter analyze 통과 및 테스트 74/76. 후속 CI 결과 확인 필요.

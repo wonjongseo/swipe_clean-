@@ -48,4 +48,4 @@ App Group의 `cleanup-summary.json`은 날짜, 최근 갱신 시각, 오늘 확�
 
 ## 출시 후보 식별자 (2026-12-03)
 
-공통 ID 후보는 `com.visionwill.swipeclean`이며 Android Kotlin namespace는 기존 값 유지, shortcut targetPackage만 앱 ID에 맞췄다. 기존 등록 앱이 있다면 그 ID가 우선한다. App Group은 `group.com.visionwill.swipeclean` 후보를 실제 계정에 등록한 후 세 Target의 capability 및 `SWIPECLEAN_APP_GROUP`을 설정한다. `ios/AppGroup.example.entitlements`는 참고 파일이며 자동 서명을 방해하지 않도록 아직 Target에 연결하지 않았다.
+공통 ID 후보는 `com.visionwill.swipeclean`이며 Android Kotlin namespace는 기존 값 유지, shortcut targetPackage만 앱 ID에 맞췄다. 기존 등록 앱이 있다면 그 ID가 우선한다. App Group `group.com.visionwill.swipeclean`을 세 Target의 공통 entitlement 및 프로젝트 설정에 연결했다. 실제 Apple Developer 계정에서 그룹 생성 및 세 App ID 연결이 필요하다.
