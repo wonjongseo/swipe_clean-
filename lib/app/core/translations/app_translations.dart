@@ -6,6 +6,11 @@ class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en': {
+      'chooseRepresentative': "Choose representative",
+      'representativeNotice': "Keep this photo out of group bulk selection. This does not change its review status.",
+      'representativeHint': "Long press a photo to choose the representative. Bulk selection keeps it out.",
+      'captureSessions': "Capture sessions",
+      'captureSessionsNotice': "Grouped by capture time (2-hour gap). Review each group yourself.",
       'copyTitle': "Compress or share a copy",
       'videoCopyNotice': "Local ordinary SDR video only, up to 15 min / 500 MB. The original is never changed or deleted. Unsupported formats or larger output are skipped.",
       'photoCopyNotice': "Local ordinary JPEG only, up to 16 MB / 24 MP. Re-encoding may reduce quality and removes original metadata. The original stays unchanged. Review the copy before saving or sharing; visible private information remains.",
@@ -304,6 +309,11 @@ class AppTranslations extends Translations {
       'play': 'Play / pause',
     },
     'ko': {
+      'chooseRepresentative': "대표 사진 지정",
+      'representativeNotice': "이 사진을 그룹 일괄 선택에서 제외합니다. 분류 상태는 변경하지 않습니다.",
+      'representativeHint': "사진을 길게 눌러 대표 사진을 지정하세요. 대표는 일괄 선택에서 제외됩니다.",
+      'captureSessions': "촬영 묶음",
+      'captureSessionsNotice': "촬영 시각을 기준으로 2시간 간격으로 묶습니다. 각 묶음을 직접 확인하세요.",
       'copyTitle': "압축 또는 사본 공유",
       'videoCopyNotice': "로컬 일반 SDR 동영상만 지원(15분·500MB 이하). 원본은 변경하거나 삭제하지 않습니다. 지원되지 않거나 결과가 더 크면 건너뜁니다.",
       'photoCopyNotice': "로컬 일반 JPEG만 지원(16MB·2400만 화소 이하). 재인코딩으로 화질이 낮아지고 원본 메타데이터가 제거될 수 있습니다. 원본은 유지합니다. 사본을 확인한 뒤 저장·공유하세요. 사진에 보이는 개인정보는 남습니다.",
@@ -598,6 +608,11 @@ class AppTranslations extends Translations {
       'play': '재생 / 일시 정지',
     },
     'ja': {
+      'chooseRepresentative': "代表写真を指定",
+      'representativeNotice': "この写真を一括選択から除外します。分類状態は変更しません。",
+      'representativeHint': "長押しで代表写真を指定。一括選択から除外されます。",
+      'captureSessions': "撮影グループ",
+      'captureSessionsNotice': "撮影時刻の2時間間隔で分類します。各グループを確認してください。",
       'copyTitle': "圧縮・コピー共有",
       'videoCopyNotice': "ローカルの通常SDR動画のみ（15分・500MB以下）。原本は変更・削除しません。非対応形式や容量が増える場合は処理しません。",
       'photoCopyNotice': "ローカルの通常JPEGのみ（16MB・2400万画素以下）。再エンコードにより画質が低下し、原本のメタデータが除かれます。原本は保持します。保存・共有前に確認してください。画像に写る個人情報は残ります。",

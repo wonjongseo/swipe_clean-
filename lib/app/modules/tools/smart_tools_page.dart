@@ -7,6 +7,7 @@ import '../../data/repositories/smart_tools_repository.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
+import 'capture_sessions_page.dart';
 
 class SmartToolsPage extends StatefulWidget {
   const SmartToolsPage({super.key});
@@ -301,6 +302,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
             TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
               label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
             if (!goal) ...[
+              TextButton.icon(onPressed:enabled?()=>Get.to(()=>const CaptureSessionsPage()):null,icon:const Icon(Icons.event_outlined),label:Text('captureSessions'.tr)),
               Wrap(spacing:8,children:[
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,

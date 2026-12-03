@@ -378,7 +378,8 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         blurThreshold: a.blurThreshold.value,
       );
       final byId = {for (final row in current) row['id']: row};
-      for (final row in rows.where((r) => selected.contains(r['id']))) {
+      final eligible = widget.group == null ? selected : AnalysisQueries.safeGroupSelection(current,selected);
+      for (final row in rows.where((r) => eligible.contains(r['id']))) {
         final fresh = byId[row['id']];
         if (fresh == null || fresh['modified'] != row['modified'] || fresh['protected'] == 1) continue;
         try {
@@ -451,6 +452,31 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
     );
   }
 
+  Future<void> _chooseRepresentative(Map<String,Object?> row) async {
+    final group = widget.group;
+    if (group==null || saving || fetching || a.running.value || !c.permission.value.hasAccess) return;
+    final accepted = await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+      title:Text('chooseRepresentative'.tr),
+      content:Text('representativeNotice'.tr),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(context,false),child:Text('cancel'.tr)),
+        TextButton(onPressed:()=>Navigator.pop(context,true),child:Text('confirm'.tr)),
+      ],
+    ));
+    if (!mounted || accepted!=true || saving || fetching || a.running.value || !c.permission.value.hasAccess) return;
+    setState(()=>saving=true);
+    try {
+      if (await queries.chooseRepresentative(widget.kind,group,row['id'] as String,row['modified'] as int)) {
+        selected.remove(row['id']);
+        c.revision.value++;
+      } else if (mounted) { Get.snackbar('SwipeClean','staleCandidates'.tr); }
+    } catch (_) {
+      if (mounted) Get.snackbar('SwipeClean','error'.tr);
+    } finally {
+      if (mounted) { setState(()=>saving=false); await load(); }
+    }
+  }
+
   Widget _photoTile(Map<String, Object?> row, bool canSelect, bool wide) {
     final id = row['id'] as String;
     final checked = selected.contains(id);
@@ -480,6 +506,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                       _openPreview(id);
                     }
                   },
+                  onLongPress: canSelect && widget.group != null && row['state']!='pendingDeletion' ? ()=>_chooseRepresentative(row) : null,
                   child: MediaThumbnail(id),
                 ),
                 Positioned(
@@ -616,6 +643,8 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
+            if (widget.group != null && rows.isNotEmpty)
+              Text('representativeHint'.tr,textAlign:TextAlign.center),
             if (!grouped && rows.isNotEmpty)
               Wrap(
                 alignment: WrapAlignment.center,

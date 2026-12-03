@@ -26,6 +26,14 @@ void main() {
   });
   tearDown(() async => db.db.close());
 
+  test('촬영 간격 두 시간 초과로 묶음을 분리하고 처리한 사진은 제외한다', () async {
+    await db.db.update('media_assets',{'created':3*60*60*1000},where:'id=?',whereArgs:['a']);
+    final sessions=await tools.captureSessions();
+    expect(sessions.map((g)=>g.length).toList(),[1,2]);
+    await repository.decide('a',ReviewState.kept);
+    expect((await tools.captureSessions()).single.length,2);
+  });
+
   test('보호된 항목은 후보 추가, 일괄 분류, undo로 다시 후보가 되지 않는다', () async {
     final item = (await tools.search()).first;
     expect(await repository.decide(item.id, ReviewState.pendingDeletion), isTrue);

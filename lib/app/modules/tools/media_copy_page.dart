@@ -49,8 +49,9 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
 
   Future<void> _cancel() async {
     generation++;
-    if (mounted) setState(()=>preparing=false);
     try { await channel.invokeMethod<void>('cancelVideoCopy'); } catch (_) {}
+    await _clear();
+    if (mounted) setState(()=>preparing=false);
   }
 
   @override

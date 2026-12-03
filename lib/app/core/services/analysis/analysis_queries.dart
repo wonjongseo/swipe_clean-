@@ -6,7 +6,7 @@ class AnalysisQueries {
   final Database db;
 
   static const _valid = '''
-    SELECT gm.group_id, m.id, f.sharpness, m.width, m.height, f.exposure, m.protected, m.favorite, m.state
+    SELECT gm.group_id, m.id, m.modified, f.sharpness, m.width, m.height, f.exposure, m.protected, m.favorite, m.state
     FROM analysis_members gm
     JOIN media_assets m ON m.id=gm.asset_id
     JOIN analysis_features f ON f.id=m.id AND f.modified=m.modified
@@ -14,6 +14,8 @@ class AnalysisQueries {
   ''';
   static const _recommended = '''
     COALESCE(
+      (SELECT v.id FROM valid v JOIN analysis_preferred p ON p.asset_id=v.id AND p.modified=v.modified AND p.kind=g.kind
+       WHERE v.group_id=g.id AND v.state!='pendingDeletion' ORDER BY p.chosen_at DESC,v.id LIMIT 1),
       (SELECT v.id FROM valid v WHERE v.group_id=g.id AND (v.protected=1 OR v.favorite=1 OR v.state='kept')
        ORDER BY v.protected DESC, v.favorite DESC, (v.state='kept') DESC,
          COALESCE(v.sharpness,0)+v.width*v.height/1000000.0
@@ -24,6 +26,30 @@ class AnalysisQueries {
           - ABS(COALESCE(v.exposure,128)-128) DESC, v.id LIMIT 1)
     )
   ''';
+
+  /// 사용자 선택은 수정되지 않은 현재 그룹 구성원에게만 적용한다.
+  Future<bool> chooseRepresentative(String kind, int group, String id, int modified) async {
+    return db.transaction((tx) async {
+      final rows = await tx.rawQuery("""
+        WITH valid AS ($_valid AND gm.group_id=?)
+        SELECT v.id FROM valid v JOIN analysis_groups g ON g.id=v.group_id
+        WHERE g.kind=? AND v.id=? AND v.modified=? AND v.state!='pendingDeletion'
+          AND (SELECT COUNT(*) FROM valid)>1
+      """, [group,kind,id,modified]);
+      if (rows.isEmpty) return false;
+      await tx.rawDelete('DELETE FROM analysis_preferred WHERE kind=? AND asset_id IN (SELECT asset_id FROM analysis_members WHERE group_id=?)',[kind,group]);
+      await tx.insert('analysis_preferred', {'kind':kind,'asset_id':id,'modified':modified,'chosen_at':DateTime.now().millisecondsSinceEpoch}, conflictAlgorithm:ConflictAlgorithm.replace);
+      return true;
+    });
+  }
+
+  /// 그룹 일괄 선택은 대표 한 장을 항상 제외한다.
+  static Set<String> safeGroupSelection(List<Map<String,Object?>> current, Set<String> selected) {
+    final representative = current.isEmpty ? null : current.first['recommended'];
+    if (representative == null || !current.any((r)=>r['id']==representative && r['state']!='pendingDeletion')) return {};
+    return current.where((r)=>selected.contains(r['id']) && r['id']!=representative &&
+      r['protected']!=1 && r['favorite']!=1 && r['state']=='unreviewed').map((r)=>r['id'] as String).toSet();
+  }
 
   /// 완료된 캐시와 실제 유효한 결과만 표시한다. 그룹 숫자는 사진 수가 아니다.
   Future<Map<String, Object?>> summary({double blurThreshold = 80}) async {

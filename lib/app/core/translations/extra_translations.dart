@@ -1,5 +1,10 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'chooseRepresentative': "选择代表照片",
+  'representativeNotice': "从批量选择中排除此照片，不更改整理状态。",
+  'representativeHint': "长按选择代表照片，批量选择时将排除该照片。",
+  'captureSessions': "拍摄分组",
+  'captureSessionsNotice': "按拍摄时间间隔两小时分组，请自行检查各组。",
   'copyTitle': "压缩或分享副本",
   'videoCopyNotice': "仅支持本地普通SDR视频（15分钟/500MB以内）。不修改或删除原件。不支持的格式或更大的结果将跳过。",
   'photoCopyNotice': "仅支持本地普通JPEG（16MB/2400万像素以内）。重新编码可能降低画质并移除原始元数据。原件保持不变。保存或分享前请检查副本；可见隐私信息仍然存在。",
@@ -287,6 +292,11 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'chooseRepresentative': "Elegir foto representativa",
+  'representativeNotice': "Excluye esta foto de la selección masiva sin cambiar su estado.",
+  'representativeHint': "Mantén pulsada una foto para elegirla como representante y excluirla de la selección masiva.",
+  'captureSessions': "Sesiones de captura",
+  'captureSessionsNotice': "Agrupación por intervalos de dos horas. Revisa cada grupo.",
   'copyTitle': "Comprimir o compartir copia",
   'videoCopyNotice': "Solo vídeo SDR local normal, hasta 15 min / 500 MB. No modifica ni elimina el original. Omite formatos no admitidos o resultados mayores.",
   'photoCopyNotice': "Solo JPEG local normal, hasta 16 MB / 24 MP. La recodificación puede reducir calidad y elimina metadatos originales. Conserva el original. Revisa la copia antes de guardar o compartir; la información visible permanece.",

@@ -37,7 +37,6 @@ class SmartToolsRepository {
       args.addAll([start.millisecondsSinceEpoch, end.millisecondsSinceEpoch]);
     }
     if (tag != null && tag.isNotEmpty) {
-      await _ensureTags();
       conditions.add('EXISTS (SELECT 1 FROM smart_tags t WHERE t.asset_id=media_assets.id AND t.tag=?)');
       args.add(tag);
     }
@@ -60,13 +59,7 @@ class SmartToolsRepository {
     return rows.map(MediaRecord.new).toList();
   }
 
-  Future<void> _ensureTags() async {
-    await repository.db.execute('CREATE TABLE IF NOT EXISTS smart_tags(asset_id TEXT NOT NULL, tag TEXT NOT NULL, PRIMARY KEY(asset_id,tag))');
-    await repository.db.execute('CREATE INDEX IF NOT EXISTS smart_tags_name ON smart_tags(tag,asset_id)');
-  }
-
   Future<List<String>> tags({String? assetId}) async {
-    await _ensureTags();
     final rows = await repository.db.query('smart_tags', distinct: true,
       columns: ['tag'], where: assetId == null ? null : 'asset_id=?',
       whereArgs: assetId == null ? null : [assetId], orderBy: 'tag', limit: 200);
@@ -76,7 +69,6 @@ class SmartToolsRepository {
   Future<void> setTag(String id, String tag, bool enabled) async {
     final name = tag.trim();
     if (name.isEmpty || name.length > 40) return;
-    await _ensureTags();
     await repository.db.transaction((txn) async {
       final rows = await txn.query('media_assets', columns: ['id'],
         where: "id=? AND visible=1 AND state!='deleted'", whereArgs: [id]);
@@ -106,6 +98,23 @@ class SmartToolsRepository {
       all[label] = filter;
     }
     await repository.setSetting('smartFilters',jsonEncode(all));
+  }
+
+  /// 500장씩 조회하며 촬영 간격 2시간을 넘으면 다른 묶음으로 분리한다.
+  /// 위치/인물 추정 없이 사용자가 직접 검토하는 사진 세션이다.
+  Future<List<List<MediaRecord>>> captureSessions({int type=1,int offset=0}) async {
+    final rows=await repository.db.query('media_assets',
+      where:"visible=1 AND state='unreviewed' AND type=?",whereArgs:[type],
+      orderBy:'created DESC,id',limit:500,offset:offset<0?0:offset);
+    final groups=<List<MediaRecord>>[];
+    for(final row in rows) {
+      final item=MediaRecord(row);
+      if(groups.isEmpty || groups.last.last.created.difference(item.created)>const Duration(hours:2)) {
+        groups.add(<MediaRecord>[]);
+      }
+      groups.last.add(item);
+    }
+    return groups;
   }
 
   static int selectedBytes(Iterable<MediaRecord> items) {
