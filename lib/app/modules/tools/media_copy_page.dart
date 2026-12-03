@@ -137,8 +137,11 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
     } catch (_) {
       if(mounted) Get.snackbar('SwipeClean','error'.tr);
     } finally {
-      if(mounted) setState(()=>saving=false);
-      else await _clear();
+      if(mounted) {
+        setState(()=>saving=false);
+      } else {
+        await _clear();
+      }
     }
   }
 

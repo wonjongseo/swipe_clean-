@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:swipe_clean/app/core/services/analysis/analysis_queries.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:swipe_clean/app/data/database/app_database.dart';
 import 'package:swipe_clean/app/data/models/media_record.dart';
@@ -25,6 +26,20 @@ void main() {
     }
   });
   tearDown(() async => db.db.close());
+
+  test('대표를 수동 지정하고 일괄 후보에서 제외한다', () async {
+    await db.db.insert('analysis_groups',{'id':1,'kind':'similar','recommended':'a'});
+    for(final id in ['a','b','c']) {
+      await db.db.insert('analysis_members',{'group_id':1,'asset_id':id});
+      await db.db.insert('analysis_features',{'id':id,'modified':1,'version':2});
+    }
+    final queries=AnalysisQueries(db.db);
+    expect(await queries.chooseRepresentative('similar',1,'b',1),isTrue);
+    final rows=await queries.items('similar',group:1,all:true);
+    expect(rows.first['id'],'b');
+    expect(AnalysisQueries.safeGroupSelection(rows,{'a','b','c'}),{'a','c'});
+    expect(await queries.chooseRepresentative('similar',1,'b',2),isFalse);
+  });
 
   test('촬영 간격 두 시간 초과로 묶음을 분리하고 처리한 사진은 제외한다', () async {
     await db.db.update('media_assets',{'created':3*60*60*1000},where:'id=?',whereArgs:['a']);
