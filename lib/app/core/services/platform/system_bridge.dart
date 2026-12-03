@@ -25,10 +25,10 @@ class SystemBridge {
     } catch (_) {}
   }
 
-  static Future<bool> reminder({required bool enabled, int hour = 19, int minute = 0}) async {
+  static Future<bool> reminder({required bool enabled, int hour = 19, int minute = 0, int weekdays = 127}) async {
     try {
       return await channel.invokeMethod<bool>('reminder', {
-        'enabled': enabled, 'hour': hour, 'minute': minute,
+        'enabled': enabled, 'hour': hour, 'minute': minute, 'weekdays': weekdays,
       }) ?? false;
     } catch (_) {
       return false;

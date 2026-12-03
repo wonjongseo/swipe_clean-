@@ -112,25 +112,39 @@ final class SystemFeatures {
     private func reminder(_ args: [String: Any], _ result: @escaping FlutterResult) {
         let center = UNUserNotificationCenter.current()
         let id = "swipeclean.daily"
+        let ids = [id] + (1...7).map { "\(id).\($0)" }
         guard args["enabled"] as? Bool == true else {
-            center.removePendingNotificationRequests(withIdentifiers: [id])
-            center.removeDeliveredNotifications(withIdentifiers: [id])
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+            center.removeDeliveredNotifications(withIdentifiers: ids)
             result(true); return
         }
+        let mask = args["weekdays"] as? Int ?? 127
         guard let hour = args["hour"] as? Int, let minute = args["minute"] as? Int,
-              (0...23).contains(hour), (0...59).contains(minute) else { result(false); return }
+              (0...23).contains(hour), (0...59).contains(minute), (1...127).contains(mask) else { result(false); return }
         center.requestAuthorization(options: [.alert, .sound]) { approved, _ in
-            guard approved else {
-                center.removePendingNotificationRequests(withIdentifiers: [id])
-                DispatchQueue.main.async { result(false) }; return
-            }
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+            guard approved else { DispatchQueue.main.async { result(false) }; return }
             let content = UNMutableNotificationContent()
             content.title = "SwipeClean"
             content.body = SwipeSystem.localized("Take a moment to review your photos.")
             content.userInfo = ["swipeRoute": "today_review"]
-            let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute), repeats: true)
-            center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
-                DispatchQueue.main.async { result(error == nil) }
+            let pending = DispatchGroup()
+            let lock = NSLock()
+            var failed = false
+            for day in 0..<7 where mask & (1 << day) != 0 {
+                let weekday = (day + 1) % 7 + 1
+                let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute, weekday: weekday), repeats: true)
+                pending.enter()
+                center.add(UNNotificationRequest(identifier: "\(id).\(weekday)", content: content, trigger: trigger)) { error in
+                    lock.lock()
+                    if error != nil { failed = true }
+                    lock.unlock()
+                    pending.leave()
+                }
+            }
+            pending.notify(queue: .main) {
+                if failed { center.removePendingNotificationRequests(withIdentifiers: ids) }
+                result(!failed)
             }
         }
     }

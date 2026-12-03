@@ -1,5 +1,6 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'reminderDays': "提醒星期",
   'customGoal': "自定义目标 (MB)",
   'eventRange': "拍摄日期范围",
   'saveSmartAlbum': "保存智能相册",
@@ -267,6 +268,7 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'reminderDays': "Días de recordatorio",
   'customGoal': "Objetivo personalizado (MB)",
   'eventRange': "Intervalo de captura",
   'saveSmartAlbum': "Guardar álbum inteligente",

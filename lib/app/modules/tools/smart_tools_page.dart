@@ -150,7 +150,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       endDay = f['endDay'] == null ? null : DateTime.fromMillisecondsSinceEpoch(f['endDay'] as int);
       minimumMb = f['minimumMb'] as int? ?? 0;
       protectedOnly = f['protectedOnly'] == true;
-      tag = tags.contains(f['tag']) ? f['tag'] as String : null;
+      tag = f['tag'] as String?;
     });
   }
 

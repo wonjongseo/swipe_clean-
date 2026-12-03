@@ -228,11 +228,18 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
   final repository = Get.find<LibraryController>().repository;
   late Future<String?> setting;
   bool saving = false;
+  int weekdays = 127;
 
   @override
   void initState() {
     super.initState();
-    setting = repository.setting('routineReminder');
+    setting = _readSetting();
+  }
+
+  Future<String?> _readSetting() async {
+    final mask = int.tryParse(await repository.setting('routineReminderDays') ?? '') ?? 127;
+    weekdays = mask >= 1 && mask <= 127 ? mask : 127;
+    return repository.setting('routineReminder');
   }
 
   Future<void> change(bool enabled, String? old) async {
@@ -244,13 +251,34 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
     );
     final time = enabled ? await showTimePicker(context: context, initialTime: initial) : initial;
     if (time == null || !mounted) return;
+    var mask = weekdays;
+    if (enabled) {
+      final labels = MaterialLocalizations.of(context).narrowWeekdays;
+      final selected = await showDialog<int>(context: context, builder: (context) =>
+        StatefulBuilder(builder:(context,update)=>AlertDialog(
+          title:Text('reminderDays'.tr),
+          content:Wrap(spacing:6,children:[
+            for(var i=0;i<7;i++) FilterChip(
+              label:Text(labels[(i+1)%7]), selected:(mask & (1<<i))!=0,
+              onSelected:(value)=>update(()=>mask=value ? mask | (1<<i) : mask & ~(1<<i)),
+            ),
+          ]),
+          actions:[
+            TextButton(onPressed:()=>Navigator.pop(context),child:Text('cancel'.tr)),
+            TextButton(onPressed:mask==0?null:()=>Navigator.pop(context,mask),child:Text('confirm'.tr)),
+          ],
+        )));
+      if (!mounted || selected==null) return;
+      mask=selected;
+    }
     setState(() => saving = true);
     try {
-      final ok = await SystemBridge.reminder(enabled: enabled, hour: time.hour, minute: time.minute);
+      final ok = await SystemBridge.reminder(enabled: enabled, hour: time.hour, minute: time.minute, weekdays: mask);
       if (!ok) {
         await repository.setSetting('routineReminder', '');
         Get.snackbar('SwipeClean', 'routineReminderUnavailable'.tr);
       } else {
+        await repository.setSetting('routineReminderDays', '$mask');
         await repository.setSetting('routineReminder',
             enabled ? '${time.hour.toString().padLeft(2,'0')}:${time.minute.toString().padLeft(2,'0')}' : '');
       }
@@ -258,7 +286,7 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
       if (mounted) {
         setState(() {
           saving = false;
-          setting = repository.setting('routineReminder');
+          setting = _readSetting();
         });
       }
     }
@@ -273,7 +301,7 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
       return ListTile(
         leading: const CleanIcon(Icons.notifications_none, size: 38),
         title: Text('routineReminder'.tr),
-        subtitle: Text(on ? time : 'routineReminderOff'.tr),
+        subtitle: Text(on ? "$time · ${List.generate(7, (i) => i).where((i) => (weekdays & (1<<i))!=0).map((i) => MaterialLocalizations.of(context).narrowWeekdays[(i+1)%7]).join(' ')}" : 'routineReminderOff'.tr),
         onTap: saving || snapshot.connectionState != ConnectionState.done ? null : () => change(true, time),
         trailing: Switch(
           value: on,

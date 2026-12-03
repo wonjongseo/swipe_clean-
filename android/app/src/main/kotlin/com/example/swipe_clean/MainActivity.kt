@@ -34,7 +34,7 @@ class MainActivity : FlutterActivity() {
     private var foreground = false
     private var pendingRoute: String? = null
     private var sharedIds: List<String> = emptyList()
-    private var reminderPermission: Pair<MethodChannel.Result, Pair<Int, Int>>? = null
+    private var reminderPermission: Pair<MethodChannel.Result, Triple<Int, Int, Int>>? = null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -52,7 +52,7 @@ class MainActivity : FlutterActivity() {
         val request = reminderPermission ?: return
         reminderPermission = null
         request.first.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED &&
-            SystemFeatures.scheduleReminder(this, true, request.second.first, request.second.second))
+            SystemFeatures.scheduleReminder(this, true, request.second.first, request.second.second, request.second.third))
     }
 
     private fun setupSystem(engine: FlutterEngine) {
@@ -81,14 +81,15 @@ class MainActivity : FlutterActivity() {
                         val enabled = call.argument<Boolean>("enabled") == true
                         val hour = call.argument<Int>("hour") ?: 19
                         val minute = call.argument<Int>("minute") ?: 0
-                        if (reminderPermission != null) {
+                        val days = call.argument<Int>("weekdays") ?: 127
+                        if (days !in 1..127 || reminderPermission != null) {
                             result.success(false)
                         } else if (enabled && Build.VERSION.SDK_INT >= 33 &&
                             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                            reminderPermission = result to (hour to minute)
+                            reminderPermission = result to Triple(hour, minute, days)
                             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4101)
                         } else {
-                            result.success(SystemFeatures.scheduleReminder(this, enabled, hour, minute))
+                            result.success(SystemFeatures.scheduleReminder(this, enabled, hour, minute, days))
                         }
                     }
                     "analysisStatus" -> {

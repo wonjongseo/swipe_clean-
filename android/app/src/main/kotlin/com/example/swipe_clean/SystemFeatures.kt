@@ -126,13 +126,13 @@ internal object SystemFeatures {
         PendingIntent.getBroadcast(context, REMINDER_ID, Intent(context, CleanupReminderReceiver::class.java)
             .setAction("com.example.swipe_clean.DAILY_REMINDER"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    fun scheduleReminder(context: Context, enabled: Boolean, hour: Int, minute: Int): Boolean {
-        if (enabled && (!canNotify(context) || hour !in 0..23 || minute !in 0..59)) return false
+    fun scheduleReminder(context: Context, enabled: Boolean, hour: Int, minute: Int, weekdays: Int = 127): Boolean {
+        if (enabled && (!canNotify(context) || hour !in 0..23 || minute !in 0..59 || weekdays !in 1..127)) return false
         val alarm = context.getSystemService(AlarmManager::class.java)
         val pending = alarmIntent(context)
         alarm.cancel(pending)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("reminderEnabled", enabled).putInt("hour", hour).putInt("minute", minute).apply()
+        prefs.edit().putBoolean("reminderEnabled", enabled).putInt("hour", hour).putInt("minute", minute).putInt("weekdays", weekdays).apply()
         if (!enabled) {
             context.getSystemService(NotificationManager::class.java).cancel(REMINDER_ID)
             return true
@@ -141,6 +141,7 @@ internal object SystemFeatures {
             set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DATE, 1)
+            while ((weekdays and (1 shl ((get(Calendar.DAY_OF_WEEK) + 5) % 7))) == 0) add(Calendar.DATE, 1)
         }
         // 정각을 보장하지 않는 알림만 사용한다. 정확한 알람 권한을 요구하지 않는다.
         alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
@@ -169,7 +170,9 @@ internal object SystemFeatures {
     fun restoreReminder(context: Context, notify: Boolean) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.getBoolean("reminderEnabled", false) || !canNotify(context)) return
-        if (notify) {
+        val weekdays = prefs.getInt("weekdays", 127).coerceIn(1, 127)
+        val today = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
+        if (notify && (weekdays and (1 shl today)) != 0) {
             val manager = context.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= 26) {
                 manager.createNotificationChannel(NotificationChannel(REMINDER_CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_LOW))
@@ -182,7 +185,7 @@ internal object SystemFeatures {
                     .setVisibility(Notification.VISIBILITY_PRIVATE).build())
             }
         }
-        scheduleReminder(context, true, prefs.getInt("hour", 19), prefs.getInt("minute", 0))
+        scheduleReminder(context, true, prefs.getInt("hour", 19), prefs.getInt("minute", 0), weekdays)
     }
 }
 

@@ -6,6 +6,7 @@ class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en': {
+      'reminderDays': "Reminder weekdays",
       'customGoal': "Custom target (MB)",
       'eventRange': "Capture date range",
       'saveSmartAlbum': "Save smart album",
@@ -284,6 +285,7 @@ class AppTranslations extends Translations {
       'play': 'Play / pause',
     },
     'ko': {
+      'reminderDays': "알림 요일",
       'customGoal': "직접 용량 입력 (MB)",
       'eventRange': "촬영 기간",
       'saveSmartAlbum': "스마트 앨범 저장",
@@ -558,6 +560,7 @@ class AppTranslations extends Translations {
       'play': '재생 / 일시 정지',
     },
     'ja': {
+      'reminderDays': "通知する曜日",
       'customGoal': "容量を指定 (MB)",
       'eventRange': "撮影期間",
       'saveSmartAlbum': "スマートアルバムを保存",

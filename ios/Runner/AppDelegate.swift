@@ -78,7 +78,7 @@ private final class AnalysisCopy {
   override func userNotificationCenter(_ center: UNUserNotificationCenter,
                                        didReceive response: UNNotificationResponse,
                                        withCompletionHandler completionHandler: @escaping () -> Void) {
-    if response.notification.request.identifier == "swipeclean.daily" {
+    if response.notification.request.identifier == "swipeclean.daily" || response.notification.request.identifier.hasPrefix("swipeclean.daily.") {
       systemFeatures.enqueue("today_review")
       completionHandler()
       return

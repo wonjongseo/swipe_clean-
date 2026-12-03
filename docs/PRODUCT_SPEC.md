@@ -735,3 +735,5 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - Android adaptive icon 리소스 추가(별도 벡터 전경, 기존 레거시 PNG 유지, 실제 마스크 및 디자인 일치 미검증).
 - 직전 8회차 Android debug APK와 unsigned release AAB 68.2MB, 6개 ELF64 정렬 검사 통과. analyzer super parameter lint 1개 수정. 후속 CI 재검증 필요.
 - 여전히 미완료: 사진/동영상 압축, 앨범·기간 보호 규칙, 자동 이벤트/연사 그룹·대표 수동 지정, OS 증분 동기화·백그라운드 분석, 요일별 알림, 위치 제거 공유, 특수 미디어, 전체 태블릿/폴더블, Watch/Wear OS 및 추가 확장. 실제 2만 장 성능 및 정확도 검증 필요. 기존 삭제 안전성 유지.
+
+- 요일별 알림: 월~일 선택(기본 7일), 기존 시간 설정 및 비활성화 유지. Android inexact alarm의 다음 선택 요일 계산, iOS 요일별 반복 알림. 실제 알림 및 시간대 변경 검증 필요. 기존 화면 잠금·분석 중지 정책 유지.
