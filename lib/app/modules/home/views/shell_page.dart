@@ -17,6 +17,8 @@ import '../../../core/services/ads/ad_test_mode.dart';
 import '../../../core/services/ads/deletion_interstitial_service.dart';
 import 'ad_test_page.dart';
 import 'support_page.dart';
+import '../../tools/smart_tools_page.dart';
+import '../../tools/practice_page.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../controllers/library_controller.dart';
@@ -280,6 +282,7 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
                         label: Text('access'.tr),
                       ),
                       TextButton(onPressed: () => PhotoManager.openSetting(), child: Text('manage'.tr)),
+                      TextButton(onPressed: () => Get.to(() => const PracticePage()), child: Text('practiceTitle'.tr)),
                     ]),
                   );
                 }
@@ -508,6 +511,16 @@ class HomePage extends StatelessWidget {
                   ]),
                 ),
               ],
+              const SizedBox(height: 20),
+              CleanPanel(
+                onTap: () => Get.to(() => const SmartToolsPage()),
+                child: Row(children: [
+                  const CleanIcon(Icons.manage_search),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('smartToolsTitle'.tr)),
+                  const Icon(Icons.chevron_right),
+                ]),
+              ),
               const SizedBox(height: 20),
               CleanSectionTitle('libraryOverview'.tr),
               Row(children: [
@@ -939,6 +952,16 @@ class SettingsPage extends StatelessWidget {
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         const RoutineReminderTile(),
         const RoutineProgressTile(),
+        ListTile(
+          leading: const CleanIcon(Icons.manage_search, size: 38),
+          title: Text('smartToolsTitle'.tr),
+          onTap: () => Get.to(() => const SmartToolsPage()),
+        ),
+        ListTile(
+          leading: const CleanIcon(Icons.swipe, size: 38),
+          title: Text('practiceTitle'.tr),
+          onTap: () => Get.to(() => const PracticePage()),
+        ),
         if (Get.isRegistered<LocalAnalysisService>())
           ListTile(
             leading: const CleanIcon(Icons.auto_awesome, size: 38),

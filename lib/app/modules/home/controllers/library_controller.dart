@@ -133,7 +133,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       // 전체 스캔 성공 후 한 트랜잭션에서 메타데이터/가시성을 반영한다.
       final changed = await repository.db.transaction((txn) async {
         final changedIds = await txn.rawQuery(
-          "SELECT s.id FROM scan_assets s LEFT JOIN media_assets m ON s.id=m.id WHERE m.id IS NULL OR m.modified!=s.modified OR m.created!=s.created OR m.width!=s.width OR m.height!=s.height OR m.duration!=s.duration OR m.type!=s.type OR (m.visible=0 AND m.state!='deleted') OR (m.state='deleted' AND m.deleted_missing=1) UNION SELECT m.id FROM media_assets m WHERE m.visible=1 AND m.id NOT IN (SELECT id FROM scan_assets)",
+          "SELECT id FROM (SELECT s.id FROM scan_assets s LEFT JOIN media_assets m ON s.id=m.id WHERE m.id IS NULL OR m.modified!=s.modified OR m.created!=s.created OR m.width!=s.width OR m.height!=s.height OR m.duration!=s.duration OR m.type!=s.type OR (m.visible=0 AND m.state!='deleted') OR (m.state='deleted' AND m.deleted_missing=1) UNION ALL SELECT m.id FROM media_assets m WHERE m.visible=1 AND m.id NOT IN (SELECT id FROM scan_assets)) LIMIT 1",
         );
         // 변경된 사진은 기존 삭제 후보 및 해당 사진의 undo 기록을 무효화한다.
         const changedContent =
@@ -399,7 +399,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       item.id, state, favorite: favorite,
       expectedModified: item.data['modified'] as int?,
     );
-    if (!applied) throw StateError('asset changed');
+    if (!applied) throw StateError('asset changed or protected');
     HapticFeedback.lightImpact();
     revision.value++;
   }
@@ -416,6 +416,13 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     final count = await repository.updateManaged(items, state: state, favorite: favorite);
     if (count > 0) revision.value++;
     return count;
+  }
+
+  Future<bool> setProtected(MediaRecord item, bool value) async {
+    if (deleting.value || busy.value || !ready.value || !permission.value.hasAccess) return false;
+    final applied = await repository.setProtected(item, value);
+    if (applied) revision.value++;
+    return applied;
   }
 
   Future<void> undo({MediaScope scope = const MediaScope()}) async {
@@ -436,7 +443,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       for (final item in items) {
         final rows = await repository.db.query(
           'media_assets',
-          where: "id=? AND state='pendingDeletion' AND visible=1 AND modified=?",
+          where: "id=? AND state='pendingDeletion' AND visible=1 AND protected=0 AND modified=?",
           whereArgs: [item.id, item.data['modified']],
         );
         if (rows.isEmpty) continue;
@@ -458,7 +465,20 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         }
         eligible.add(item.id);
       }
-      final successful = await deletion.execute(eligible, confirmed: confirmed);
+      // 네이티브 확인 직전에도 권한과 보호/분류 상태를 다시 확인한다.
+      final finalPermission = await PhotoManager.getPermissionState(
+        requestOption: const PermissionRequestOption(),
+      );
+      if (!finalPermission.hasAccess || finalPermission != current) return 0;
+      final verified = <String>[];
+      for (final id in eligible.toSet()) {
+        final rows = await repository.db.query('media_assets',
+          columns: ['id'],
+          where: "id=? AND visible=1 AND protected=0 AND state='pendingDeletion'",
+          whereArgs: [id], limit: 1);
+        if (rows.isNotEmpty) verified.add(id);
+      }
+      final successful = await deletion.execute(verified, confirmed: confirmed);
       await repository.completeDeletion(successful);
       revision.value++;
       return successful.length;

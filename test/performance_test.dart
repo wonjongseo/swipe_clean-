@@ -30,7 +30,7 @@ class SwipeTestController extends LibraryController {
   int aggregates = 0;
   int measurements = 0;
   @override
-  Future<Map<String, Object?>> statsForType(int type, {String? month, String? albumId}) async {
+  Future<Map<String, Object?>> statsForType(int type, {String? month, String? albumId, List<String>? ids}) async {
     aggregates++;
     return {'total': 20000, 'remaining': 20000};
   }
@@ -51,6 +51,7 @@ class SwipeTestController extends LibraryController {
     bool favoritesOnly = false,
     MediaOrder order = MediaOrder.newest,
     int limit = 60,
+    List<String>? ids,
   }) async {
     reads++;
     return List.generate(

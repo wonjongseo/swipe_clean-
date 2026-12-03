@@ -36,11 +36,23 @@ class RoutineRepository {
     return (rows.first['count'] as num).toInt();
   }
 
+  Future<int> weeklyGoal() async {
+    final value = int.tryParse(await repository.setting('weeklyGoal') ?? '');
+    return [70, 140, 350].contains(value) ? value! : 140;
+  }
+
+  Future<void> setWeeklyGoal(int value) async {
+    if ([70, 140, 350].contains(value)) {
+      await repository.setSetting('weeklyGoal', '$value');
+    }
+  }
+
   Future<Map<String, int>> progress(DateTime now) async {
     final day = DateTime(now.year, now.month, now.day);
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     return {
       'goal': await goal(),
+      'weeklyGoal': await weeklyGoal(),
       'today': await reviewedSince(day, tomorrow),
       'week': await reviewedSince(
         DateTime(now.year, now.month, now.day - now.weekday + 1),

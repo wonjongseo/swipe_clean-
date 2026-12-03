@@ -7,7 +7,7 @@ class AppDatabase {
   static Future<AppDatabase> open({String? path}) async => AppDatabase(
     await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'swipe_clean.db'),
-      version: 5,
+      version: 6,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _addPagingIndexes(db);
         if (oldVersion < 3) await _addAnalysis(db);
@@ -19,6 +19,7 @@ class AppDatabase {
           await db.delete('analysis_features');
         }
         if (oldVersion < 5) await _addDiscovery(db);
+        if (oldVersion < 6) await _addProtection(db);
       },
       onCreate: (db, version) async {
         await db.execute(
@@ -46,9 +47,19 @@ class AppDatabase {
         await _addAnalysis(db);
         await _addAlbumMembership(db);
         await _addDiscovery(db);
+        await _addProtection(db);
       },
     ),
   );
+  static Future<void> _addProtection(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(media_assets)');
+    if (!columns.any((column) => column['name'] == 'protected')) {
+      await db.execute('ALTER TABLE media_assets ADD COLUMN protected INTEGER NOT NULL DEFAULT 0');
+    }
+    await db.execute('CREATE INDEX IF NOT EXISTS media_protected_page ON media_assets(visible,protected,created DESC,id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS media_goal_size ON media_assets(visible,protected,bytes DESC,id)');
+  }
+
   static Future<void> _addDiscovery(Database db) async {
     final columns = await db.rawQuery('PRAGMA table_info(media_assets)');
     if (!columns.any((column) => column['name'] == 'first_seen')) {

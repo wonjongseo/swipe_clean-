@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:photo_manager/photo_manager.dart';
+
+import '../../data/models/media_record.dart';
+import '../../data/repositories/smart_tools_repository.dart';
+import '../../widgets/clean_ui.dart';
+import '../../widgets/media_thumbnail.dart';
+import '../home/controllers/library_controller.dart';
+import '../swipe/views/preview_page.dart';
+
+class SmartToolsPage extends StatefulWidget {
+  const SmartToolsPage({super.key});
+
+  @override
+  State<SmartToolsPage> createState() => _SmartToolsPageState();
+}
+
+class _SmartToolsPageState extends State<SmartToolsPage> {
+  final c = Get.find<LibraryController>();
+  late final tools = SmartToolsRepository(c.repository);
+  late final Worker worker;
+  final items = <MediaRecord>[];
+  final selected = <String, MediaRecord>{};
+  int? type;
+  String? state;
+  DateTime? day;
+  int minimumMb = 0;
+  int targetMb = 1000;
+  bool protectedOnly = false, goal = false, loading = false, more = true, failed = false;
+  int generation = 0;
+
+  bool get allowed => c.ready.value && c.permission.value.hasAccess &&
+      !c.busy.value && !c.deleting.value;
+
+  @override
+  void initState() {
+    super.initState();
+    worker = ever(c.revision, (_) {
+      if (mounted) _load(reset: true);
+    });
+    _load(reset: true);
+  }
+
+  @override
+  void dispose() {
+    worker.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool reset = false}) async {
+    if (!mounted || (!reset && (loading || !more))) return;
+    final token = ++generation;
+    setState(() {
+      loading = true;
+      failed = false;
+      if (reset) {
+        items.clear();
+        selected.clear();
+        more = true;
+      }
+    });
+    try {
+      if (!allowed) return;
+      final rows = await tools.search(type: type, state: goal ? null : state,
+        day: day, minimumBytes: minimumMb * 1000000,
+        protectedOnly: !goal && protectedOnly, goalMode: goal, offset: items.length);
+      if (!mounted || token != generation || !allowed) return;
+      setState(() {
+        items.addAll(rows);
+        more = rows.length == 60;
+      });
+    } catch (_) {
+      if (mounted && token == generation) setState(() => failed = true);
+    } finally {
+      if (mounted && token == generation) setState(() => loading = false);
+    }
+  }
+
+  void _filter(VoidCallback change) {
+    setState(change);
+    _load(reset: true);
+  }
+
+  Future<void> _pickDay() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(context: context,
+      initialDate: day ?? now, firstDate: DateTime(1900), lastDate: now);
+    if (mounted && picked != null) _filter(() => day = picked);
+  }
+
+  Future<void> _protect(MediaRecord item) async {
+    if (!allowed || loading) return;
+    final protect = item.data['protected'] != 1;
+    if (!protect) {
+      final approved = await showDialog<bool>(context: context, builder: (context) =>
+        AlertDialog(title: Text('protectRemove'.tr), content: Text('protectNotice'.tr),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text('cancel'.tr)),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text('confirm'.tr)),
+          ]));
+      if (approved != true || !mounted || !allowed) return;
+    }
+    try {
+      if (!await c.setProtected(item, protect) && mounted) {
+        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+      }
+    } catch (_) {
+      if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
+    }
+  }
+
+  Future<void> _add() async {
+    if (!allowed || loading || selected.isEmpty) return;
+    final snapshot = selected.values.toList();
+    setState(() => loading = true);
+    var count = 0;
+    try {
+      count = await c.updateManaged(snapshot, state: ReviewState.pendingDeletion);
+      if (mounted) Get.snackbar('SwipeClean', "${'goalAdded'.tr}: $count / ${snapshot.length}");
+    } catch (_) {
+      if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
+    } finally {
+      if (mounted) await _load(reset: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('smartToolsTitle'.tr)),
+    body: Obx(() {
+      if (!c.permission.value.hasAccess) return Center(child: Text('permission'.tr));
+      final enabled = allowed && !loading;
+      final bytes = SmartToolsRepository.selectedBytes(selected.values);
+      return Column(children: [
+        Padding(padding: const EdgeInsets.all(12), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(spacing: 8, children: [
+              ChoiceChip(label: Text('searchTitle'.tr), selected: !goal,
+                onSelected: enabled ? (_) => _filter(() => goal = false) : null),
+              ChoiceChip(label: Text('goalTitle'.tr), selected: goal,
+                onSelected: enabled ? (_) => _filter(() => goal = true) : null),
+            ]),
+            Wrap(spacing: 8, runSpacing: 4, children: [
+              for (final entry in <int?, String>{null:'all',1:'photos',2:'videos'}.entries)
+                ChoiceChip(label: Text(entry.value.tr), selected: type == entry.key,
+                  onSelected: enabled ? (_) => _filter(() => type = entry.key) : null),
+              if (!goal)
+                FilterChip(label: Text('protectOnly'.tr), selected: protectedOnly,
+                  onSelected: enabled ? (v) => _filter(() => protectedOnly = v) : null),
+            ]),
+            Row(children: [
+              if (!goal) Expanded(child: DropdownButton<String>(
+                isExpanded: true, value: state ?? 'all',
+                items: ['all','unreviewed','kept','pendingDeletion'].map((v) =>
+                  DropdownMenuItem(value:v, child: Text(v.tr, overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: enabled ? (v) => _filter(() => state = v == 'all' ? null : v) : null,
+              )),
+              Expanded(child: DropdownButton<int>(
+                isExpanded: true, value: minimumMb,
+                items: [0, 1, 10, 100, 500].map((v) =>
+                  DropdownMenuItem(value:v, child: Text("${'minSize'.tr}: $v", overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: enabled ? (v) { if (v != null) _filter(() => minimumMb = v); } : null,
+              )),
+            ]),
+            Row(children: [
+              Expanded(child: TextButton.icon(onPressed: enabled ? _pickDay : null,
+                icon: const Icon(Icons.calendar_today),
+                label: Text(day == null ? 'eventDay'.tr : MaterialLocalizations.of(context).formatCompactDate(day!)))),
+              if (day != null) IconButton(onPressed: enabled ? () => _filter(() => day = null) : null,
+                icon: const Icon(Icons.close), tooltip: 'clear'.tr),
+            ]),
+            if (goal) ...[
+              Text('goalNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
+              Wrap(spacing: 8, children: [
+                for (final mb in [500,1000,5000]) ChoiceChip(label: Text('$mb MB'),
+                  selected: targetMb == mb, onSelected: enabled ? (_) => setState(() => targetMb = mb) : null),
+              ]),
+              Text("${'goalSelected'.tr}: ${formatBytes(bytes)} / $targetMb MB"),
+              LinearProgressIndicator(value: (bytes / (targetMb * 1000000)).clamp(0,1).toDouble()),
+              FilledButton(onPressed: enabled && selected.isNotEmpty ? _add : null,
+                child: Text("${'goalAdd'.tr} (${selected.length})")),
+            ] else Text('protectNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        )),
+        if (loading) const LinearProgressIndicator(),
+        if (failed) TextButton(onPressed: () => _load(reset: true), child: Text('retry'.tr)),
+        Expanded(child: !allowed ? Center(child: Text('loading'.tr)) :
+          ListView.builder(
+            itemCount: items.length + (more ? 1 : 0),
+            itemBuilder: (context, i) {
+              if (i == items.length) return TextButton(
+                onPressed: enabled ? () => _load() : null, child: Text('more'.tr));
+              final item = items[i];
+              final protected = item.data['protected'] == 1;
+              return ListTile(
+                leading: SizedBox(width: 56, height: 56, child: MediaThumbnail(item.id)),
+                title: Text(MaterialLocalizations.of(context).formatCompactDate(item.created)),
+                subtitle: Text(item.bytes == null ? 'unknown'.tr : formatBytes(item.bytes)),
+                onTap: enabled ? () => Get.to(() => PreviewPage(item.id)) : null,
+                trailing: goal ? Checkbox(value: selected.containsKey(item.id),
+                  onChanged: enabled ? (v) => setState(() {
+                    if (v == true && selected.length < 500) selected[item.id] = item;
+                    if (v != true) selected.remove(item.id);
+                  }) : null) : IconButton(
+                  tooltip: (protected ? 'protectRemove' : 'protectAdd').tr,
+                  icon: Icon(protected ? Icons.shield : Icons.shield_outlined),
+                  onPressed: enabled ? () => _protect(item) : null,
+                ),
+              );
+            },
+          )),
+      ]);
+    }),
+  );
+}

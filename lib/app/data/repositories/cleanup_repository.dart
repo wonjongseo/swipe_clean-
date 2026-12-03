@@ -21,6 +21,7 @@ class CleanupRepository {
       );
       if (rows.isEmpty) return false;
       final old = rows.first;
+      if (state == ReviewState.pendingDeletion && old['protected'] == 1) return false;
       if (expectedModified != null && old['modified'] != expectedModified) {
         return false;
       }
@@ -65,6 +66,7 @@ class CleanupRepository {
           whereArgs: [item.id, item.data['modified'], item.state.name, item.favorite ? 1 : 0],
         );
         if (rows.isEmpty) continue;
+        if (state == ReviewState.pendingDeletion && rows.first['protected'] == 1) continue;
         final nextState = state?.name ?? item.state.name;
         final nextFavorite = favorite == null ? (item.favorite ? 1 : 0) : (favorite ? 1 : 0);
         if (nextState == item.state.name && nextFavorite == (item.favorite ? 1 : 0)) continue;
@@ -87,6 +89,24 @@ class CleanupRepository {
       return count;
     });
   }
+
+  /// 보호를 추가하면 기존 삭제 후보와 undo 기록을 해제한다. 원본은 변경하지 않는다.
+  Future<bool> setProtected(MediaRecord item, bool value) => db.transaction((txn) async {
+    final rows = await txn.query('media_assets',
+      where: "id=? AND visible=1 AND state!='deleted' AND modified=?",
+      whereArgs: [item.id, item.data['modified']]);
+    if (rows.isEmpty) return false;
+    final old = rows.first;
+    if (old['protected'] == (value ? 1 : 0)) return true;
+    await txn.update('media_assets', {
+      'protected': value ? 1 : 0,
+      if (value && old['state'] == 'pendingDeletion') 'state': 'unreviewed',
+    }, where: 'id=?', whereArgs: [item.id]);
+    if (value) {
+      await txn.delete('cleanup_actions', where: 'asset_id=?', whereArgs: [item.id]);
+    }
+    return true;
+  });
 
   /// 현재 정리 범위에서 실제로 분류한 사진을 최근 결정 순으로 페이지 조회한다.
   /// 되돌리기·수정·권한 변경·실제 삭제 이후의 현재 상태만 사용한다.
@@ -124,7 +144,7 @@ class CleanupRepository {
     final args = <Object?>['deleted'];
     final filter = scope.where(args, alias: 'm');
     final rows = await txn.rawQuery(
-      'SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? AND $filter ORDER BY a.seq DESC LIMIT 1',
+      'SELECT a.* FROM cleanup_actions a JOIN media_assets m ON m.id=a.asset_id WHERE m.visible=1 AND m.state != ? AND (m.protected=0 OR a.previous_state!='pendingDeletion') AND $filter ORDER BY a.seq DESC LIMIT 1',
       args,
     );
     if (rows.isEmpty) return null;

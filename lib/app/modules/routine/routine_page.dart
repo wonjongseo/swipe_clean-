@@ -159,7 +159,19 @@ class _RoutinePageState extends State<RoutinePage> {
                           child: Text('routineContinue'.tr),
                         ),
                       const SizedBox(height: 8),
-                      Text('${'routineWeek'.tr}: ${data['week']}'),
+                      Text('${'routineWeek'.tr}: ${data['week']} / ${data['weeklyGoal']}'),
+                      CleanProgress(value: data['week']! / data['weeklyGoal']!),
+                      Wrap(spacing: 8, children: [
+                        for (final value in [70, 140, 350])
+                          ChoiceChip(
+                            label: Text('$value'),
+                            selected: data['weeklyGoal'] == value,
+                            onSelected: opening ? null : (_) async {
+                              await routine.setWeeklyGoal(value);
+                              c.revision.value++;
+                            },
+                          ),
+                      ]),
                       TextButton(onPressed: () => Get.to(() => const StatisticsPage()),
                           child: Text('statistics'.tr)),
                     ],

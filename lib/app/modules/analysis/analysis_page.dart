@@ -380,7 +380,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       final byId = {for (final row in current) row['id']: row};
       for (final row in rows.where((r) => selected.contains(r['id']))) {
         final fresh = byId[row['id']];
-        if (fresh == null || fresh['modified'] != row['modified']) continue;
+        if (fresh == null || fresh['modified'] != row['modified'] || fresh['protected'] == 1) continue;
         try {
           await c.decide(MediaRecord(fresh), ReviewState.pendingDeletion);
           count++;
@@ -491,7 +491,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                     child: Checkbox(
                       key: ValueKey('analysis-select-$id'),
                       value: checked,
-                      onChanged: canSelect
+                      onChanged: canSelect && row['protected'] != 1
                           ? (value) => setState(() {
                               if (value == true) {
                                 selected.add(id);
@@ -630,7 +630,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                         ? () => setState(() => selected.addAll(
                             rows.where((r) =>
                               r['id'] != r['recommended'] &&
-                              r['state'] == 'unreviewed' && r['favorite'] != 1,
+                              r['state'] == 'unreviewed' && r['favorite'] != 1 && r['protected'] != 1,
                             ).map((r) => r['id'] as String),
                           ))
                         : null,

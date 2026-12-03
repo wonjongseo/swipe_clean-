@@ -220,31 +220,29 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
         'SELECT COUNT(*) FROM media_assets WHERE visible=1',
       )) ?? 0;
       _startPhase('analysisThumbnail', count);
+      final cached = Sqflite.firstIntValue(await repository.db.rawQuery(
+        'SELECT COUNT(*) FROM media_assets m JOIN analysis_features a ON a.id=m.id AND a.modified=m.modified AND a.version=2 WHERE m.visible=1',
+      )) ?? 0;
+      processed.value = cached;
+      progress.value = count == 0 ? 1 : (cached / count).clamp(0, 1).toDouble();
       String cursor = '';
       while (!_cancel) {
         final rows = await repository.db.rawQuery(
-          'SELECT m.*,a.modified analyzed_modified,a.version analyzed_version FROM media_assets m LEFT JOIN analysis_features a ON a.id=m.id WHERE m.visible=1 AND m.id>? ORDER BY m.id LIMIT 100',
+          'SELECT m.*,a.modified analyzed_modified,a.version analyzed_version FROM media_assets m LEFT JOIN analysis_features a ON a.id=m.id WHERE m.visible=1 AND m.id>? AND (a.id IS NULL OR a.modified!=m.modified OR a.version!=2) ORDER BY m.id LIMIT 100',
           [cursor],
         );
         if (rows.isEmpty) break;
         for (final row in rows) {
           if (_cancel) break;
           cursor = row['id'] as String;
-          final changed = row['modified'] != row['analyzed_modified'] || row['analyzed_version'] != 2;
-          if (changed) {
-            try {
-              await analyzeOne(row);
-            } catch (_) {
-              if (!_cancel) skipped.value++;
-            }
+          try {
+            await analyzeOne(row);
+          } catch (_) {
+            if (!_cancel) skipped.value++;
           }
           if (_cancel) break;
           _advance();
-          if (changed) {
-            await Future<void>.delayed(const Duration(milliseconds: 8));
-          } else if (processed.value % 100 == 0) {
-            await Future<void>.delayed(Duration.zero);
-          }
+          await Future<void>.delayed(const Duration(milliseconds: 8));
         }
       }
       if (exact && !_cancel) await exactDuplicates();
