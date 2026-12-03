@@ -260,3 +260,5 @@ Android debug 및 iOS simulator 빌드 성공. 개인 사진 접근/삭제 및 �
 - Android 세대값 기반 동일 스캔 생략, iOS 실제 특수 미디어 및 Android RAW 인식, 모의 목표/삭제 확인, 큰 화면 네비게이션, JPEG 출력 및 저장 검증. 새 CI 필요.
 
 - 이전 CI의 문자열 interpolation lint 2개 및 신규 특수 미디어 동일 패턴 수정.
+
+- 2026-12-04: iOS 등록 Bundle ID를 `com.wonjongseo.swipeclean`으로 확정하고 확장/테스트 ID와 App Group을 일치시킴. Android ID 및 상품/광고 ID 유지.

@@ -9,7 +9,7 @@
   "ADMOB_INTERSTITIAL_IOS": "ca-app-pub-9712392194582442/8327751305",
   "ADMOB_INTERSTITIAL_ANDROID": "ca-app-pub-9712392194582442/3402727681",
   "ANDROID_APPLICATION_ID": "com.visionwill.swipeclean",
-  "IOS_BUNDLE_ID": "com.visionwill.swipeclean",
-  "IOS_APP_GROUP": "group.com.visionwill.swipeclean",
+  "IOS_BUNDLE_ID": "com.wonjongseo.swipeclean",
+  "IOS_APP_GROUP": "group.com.wonjongseo.swipeclean",
   "ADMOB_TEST_MODE": false
 }

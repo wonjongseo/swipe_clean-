@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.15 |
+| 문서 버전 | 1.16 |
 | 기준일 | 2026-12-03 (JST) |
-| 구현 확인 기준 | `feature/finish-platform-and-media` (main 26548af 이후) |
-| 문서 갱신 기준 | `feature/finish-platform-and-media` |
+| 구현 확인 기준 | `fix/ios-bundle-identifier` (main 0ed46a9 이후) |
+| 문서 갱신 기준 | `fix/ios-bundle-identifier` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어·중국어 간체·스페인어 |
@@ -762,3 +762,9 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 최신 main 26548af CI analyze/test 실패 확인(로그는 조회 시 미제공), 직전 f743ad1 Android CI 통과. 후속 CI 및 네이티브 검증 필요. Watch/Wear, 백그라운드, 추가 iOS Extension 등 기존 미구현 항목은 완료로 표시하지 않는다.
 
 - main 26548af CI 상세 확인: 정적 분석 실패 원인은 문자열 연결 lint 2개였다. 동일 문제를 이번 브랜치에서 보완했다. 이전 커밋의 Android debug/AAB/ELF 및 iOS unsigned release/확장 리소스는 통과했다. 신규 변경은 재검증한다.
+
+## 26. iOS 등록 식별자 확정 (2026-12-04)
+
+- 사용자 확정 iOS Bundle ID: `com.wonjongseo.swipeclean`. Runner, RunnerTests, CleanupWidget, ReviewAction 및 공통 App Group `group.com.wonjongseo.swipeclean`을 일치시킨다. 과거 §21~25의 iOS 등록 후보는 이 결정으로 대체된다.
+- Android applicationId `com.visionwill.swipeclean`, 기존 광고/후원 상품 ID 및 개발 팀 유지. iOS App Store Connect 앱/광고 연결 및 Apple Developer의 3개 App ID와 App Group 등록·서명은 별도 확인한다.
+- 변경된 ID는 이전 ID로 설치한 앱의 로컬 데이터/구매·App Group 데이터를 자동 승계하지 않는다. 신규 출시용 변경이다. CI 및 서명 검증 필요.
