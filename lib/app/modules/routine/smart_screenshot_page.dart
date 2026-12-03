@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../core/services/platform/system_bridge.dart';
 import '../../core/services/analysis/local_analysis_service.dart';
 import '../../data/models/media_record.dart';
+import '../../data/repositories/smart_tools_repository.dart';
 import '../../widgets/clean_ui.dart';
 import '../../widgets/media_thumbnail.dart';
 import '../home/controllers/library_controller.dart';
@@ -19,6 +20,7 @@ String screenshotCategory(String text) {
   if (has(['쿠폰', 'coupon', 'クーポン', '优惠券', 'cupon', 'cupón'])) return 'coupon';
   if (has(['배송', '운송장', 'tracking number', '配送', '配達', '追跡番号', '物流', '运单', 'envío', 'seguimiento'])) return 'delivery';
   if (has(['예약', '탑승권', 'reservation', 'boarding pass', '予約', '搭乗券', '预订', '登机牌', 'reserva', 'tarjeta de embarque'])) return 'reservation';
+  if (has(['문서','계약서','신청서','document','agreement','application form','書類','契約書','申請書','文件','合同','申请表','documento','contrato','formulario'])) return 'document';
   return 'other';
 }
 
@@ -32,6 +34,8 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
   final c = Get.find<LibraryController>();
   final groups = <String, List<MediaRecord>>{};
   bool running = false;
+  bool rememberCategories = false;
+  late final smartTools = SmartToolsRepository(c.repository);
   bool inflight = false;
   int generation = 0, processed = 0, unavailable = 0;
   int offset = 0;
@@ -110,6 +114,8 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
           }
         } catch (_) {}
         if (!mounted || generation != token || revision != c.revision.value) break;
+        if (category != null && rememberCategories) await smartTools.setCategory(item,category);
+        if (!mounted || generation != token || revision != c.revision.value) break;
         setState(() {
           offset++;
           processed++;
@@ -147,6 +153,8 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         padding: const EdgeInsets.all(18),
         children: [
           Text('routineOcrNotice'.tr),
+          SwitchListTile(title:Text('rememberOcrCategories'.tr),value:rememberCategories,onChanged:running||inflight?null:(v)=>setState(()=>rememberCategories=v)),
+          TextButton(onPressed:running||inflight?null:() async { await smartTools.clearCategories(); if(mounted) Get.snackbar('SwipeClean','saved'.tr); },child:Text('clearOcrCategories'.tr)),
           const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: running ? stop : (exhausted || inflight || Get.find<LocalAnalysisService>().running.value) ? null : scan,

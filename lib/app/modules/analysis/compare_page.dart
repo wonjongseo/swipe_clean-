@@ -69,13 +69,18 @@ class _ComparePageState extends State<ComparePage> {
       Text(item.bytes == null ? 'unknown'.tr : formatBytes(item.bytes),
         style: Get.textTheme.bodySmall, textAlign: TextAlign.center),
       if (item.favorite) const Icon(Icons.star_rounded, color: Colors.amber),
+      if (item.id == widget.recommended)
+        Text((item.data['recommendation_reason'] as String? ?? 'reasonQuality').tr,
+          textAlign: TextAlign.center, style:Get.textTheme.bodySmall),
+      if (item.data['sharpness'] is num)
+        Text("${'analysisSharpness'.tr}: ${(item.data['sharpness'] as num).toStringAsFixed(1)}",style:Get.textTheme.bodySmall),
       IconButton(
         tooltip: 'preview'.tr,
         onPressed: () => Get.to(() => PreviewPage(item.id)),
         icon: const Icon(Icons.open_in_full_rounded),
       ),
       TextButton(
-        onPressed: () => Get.back(result: item.id),
+        onPressed: item.id == widget.recommended || item.data['protected'] == 1 ? null : () => Get.back(result: item.id),
         child: Text('selectForReview'.tr, textAlign: TextAlign.center),
       ),
     ]);

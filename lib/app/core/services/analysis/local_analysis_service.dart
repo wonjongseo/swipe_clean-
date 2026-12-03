@@ -153,6 +153,8 @@ class LocalAnalysisService extends GetxController with WidgetsBindingObserver {
       await t.delete('analysis_members');
       await t.delete('analysis_groups');
       await t.delete('analysis_features');
+      await t.delete('smart_categories');
+      await t.delete('analysis_preferred');
       await t.delete('media_analysis');
     });
     processed.value = 0;

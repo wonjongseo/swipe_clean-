@@ -1,5 +1,17 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'reasonManual': "手动选择",
+  'reasonProtected': "受保护项目",
+  'reasonFavorite': "收藏项目",
+  'reasonKept': "保留项目",
+  'reasonQuality': "清晰度、分辨率和曝光",
+  'analysisSharpness': "清晰度",
+  'aspect_landscape': "横向",
+  'aspect_portrait': "纵向",
+  'aspect_square': "正方形",
+  'ocr_document': "文档",
+  'rememberOcrCategories': "仅保存推测分类（不保存文字）",
+  'clearOcrCategories': "清除OCR分类",
   'chooseRepresentative': "选择代表照片",
   'representativeNotice': "从批量选择中排除此照片，不更改整理状态。",
   'representativeHint': "长按选择代表照片，批量选择时将排除该照片。",
@@ -292,6 +304,18 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'reasonManual': "Elegida por ti",
+  'reasonProtected': "Elemento protegido",
+  'reasonFavorite': "Favorito",
+  'reasonKept': "Elemento conservado",
+  'reasonQuality': "Nitidez, resolución y exposición",
+  'analysisSharpness': "Nitidez",
+  'aspect_landscape': "Horizontal",
+  'aspect_portrait': "Vertical",
+  'aspect_square': "Cuadrada",
+  'ocr_document': "Documentos",
+  'rememberOcrCategories': "Guardar solo categorías estimadas (sin texto)",
+  'clearOcrCategories': "Borrar categorías OCR",
   'chooseRepresentative': "Elegir foto representativa",
   'representativeNotice': "Excluye esta foto de la selección masiva sin cambiar su estado.",
   'representativeHint': "Mantén pulsada una foto para elegirla como representante y excluirla de la selección masiva.",

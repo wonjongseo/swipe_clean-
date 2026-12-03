@@ -106,10 +106,14 @@ class AnalysisQueries {
           SELECT g.id,$_recommended recommended FROM analysis_groups g
           WHERE g.id=? AND g.kind=? AND (SELECT COUNT(*) FROM valid)>1
         )
-        SELECT m.*,c.recommended FROM valid v
+        SELECT m.*,c.recommended,v.sharpness,v.exposure,
+          CASE WHEN EXISTS(SELECT 1 FROM analysis_preferred p WHERE p.kind=? AND p.asset_id=m.id AND p.modified=m.modified) THEN 'reasonManual'
+            WHEN m.protected=1 THEN 'reasonProtected' WHEN m.favorite=1 THEN 'reasonFavorite'
+            WHEN m.state='kept' THEN 'reasonKept' ELSE 'reasonQuality' END recommendation_reason
+        FROM valid v
         JOIN media_assets m ON m.id=v.id JOIN chosen c ON c.id=v.group_id
         ORDER BY CASE WHEN m.id=c.recommended THEN 0 ELSE 1 END,m.created DESC,m.id$paging
-      ''', [group, group, kind, if (!all) offset]);
+      ''', [group, group, kind, kind, if (!all) offset]);
     }
     final args = <Object?>[];
     var condition = '1=1';

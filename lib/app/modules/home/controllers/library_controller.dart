@@ -35,6 +35,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   Future<List<Map<String, Object?>>>? _months;
   Future<void>? _sizeTask;
   Timer? _debounce;
+  int _libraryGeneration = 0;
   @override
   void onInit() {
     super.onInit();
@@ -45,6 +46,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   }
 
   void _changed(MethodCall call) {
+    _libraryGeneration++;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 600), () => sync());
   }
@@ -86,6 +88,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         discoverySince = previousScan;
         _discoveryLoaded = true;
       }
+      final scanGeneration = _libraryGeneration;
       final now = DateTime.now().millisecondsSinceEpoch;
       final scanTime = previousScan != null && previousScan >= now ? previousScan + 1 : now;
       await repository.db.execute(
@@ -94,6 +97,11 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       await repository.db.delete('scan_assets');
       indexed.value = 0;
       for (var page = 0; ; page++) {
+        if (scanGeneration != _libraryGeneration) {
+          ready.value=false;
+          _resync=true;
+          return;
+        }
         final items = await PhotoManager.getAssetListRange(
           start: page * 500,
           end: (page + 1) * 500,
@@ -128,6 +136,11 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         ThumbnailCache.clear();
         revision.value++;
         _resync = true;
+        return;
+      }
+      if (scanGeneration != _libraryGeneration) {
+        ready.value=false;
+        _resync=true;
         return;
       }
       // 전체 스캔 성공 후 한 트랜잭션에서 메타데이터/가시성을 반영한다.
@@ -181,6 +194,12 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
         );
         return changedIds.isNotEmpty;
       });
+      if (scanGeneration != _libraryGeneration) {
+        ready.value=false;
+        ThumbnailCache.clear();
+        _resync=true;
+        return;
+      }
       if (changed || permission.value != previous) ThumbnailCache.clear();
       discoverySince ??= scanTime;
       ready.value = true;
@@ -465,13 +484,14 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<int> deleteSelected(List<MediaRecord> items, {required bool confirmed}) async {
-    if (!confirmed || items.isEmpty || deleting.value || busy.value || !ready.value) return 0;
+    if (!confirmed || items.isEmpty || items.length > 500 || deleting.value || busy.value || _albumLoading || !ready.value) return 0;
     deleting.value = true;
+    final deleteGeneration = _libraryGeneration;
     try {
       final current = await PhotoManager.getPermissionState(
         requestOption: const PermissionRequestOption(),
       );
-      if (!current.hasAccess) return 0;
+      if (!current.hasAccess || current != permission.value) return 0;
       // 보호 앨범을 현재 OS에서 전부 읽을 수 없다면 실제 삭제를 요청하지 않는다.
       try {
         if ((await repository.protectionAlbums()).isNotEmpty) {
@@ -522,6 +542,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
           whereArgs: [id], limit: 1);
         if (rows.isNotEmpty) verified.add(id);
       }
+      if (deleteGeneration != _libraryGeneration) return 0;
       final successful = await deletion.execute(verified, confirmed: confirmed);
       await repository.completeDeletion(successful);
       revision.value++;

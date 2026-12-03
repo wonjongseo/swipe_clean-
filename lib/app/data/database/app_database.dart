@@ -7,7 +7,7 @@ class AppDatabase {
   static Future<AppDatabase> open({String? path}) async => AppDatabase(
     await openDatabase(
       path ?? p.join(await getDatabasesPath(), 'swipe_clean.db'),
-      version: 8,
+      version: 9,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _addPagingIndexes(db);
         if (oldVersion < 3) await _addAnalysis(db);
@@ -22,6 +22,7 @@ class AppDatabase {
         if (oldVersion < 6) await _addProtection(db);
         if (oldVersion < 7) await _addProtectionRules(db);
         if (oldVersion < 8) await _addRepresentatives(db);
+        if (oldVersion < 9) await _addDerivedCategories(db);
       },
       onCreate: (db, version) async {
         await db.execute(
@@ -52,9 +53,18 @@ class AppDatabase {
         await _addProtection(db);
         await _addProtectionRules(db);
         await _addRepresentatives(db);
+        await _addDerivedCategories(db);
       },
     ),
   );
+  static Future<void> _addDerivedCategories(Database db) async {
+    await db.execute('CREATE TABLE IF NOT EXISTS smart_categories(asset_id TEXT PRIMARY KEY,modified INTEGER NOT NULL,category TEXT NOT NULL)');
+    await db.execute('CREATE INDEX IF NOT EXISTS smart_category_name ON smart_categories(category,asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS analysis_sha ON analysis_features(sha,modified,id)');
+    await db.execute('CREATE TRIGGER IF NOT EXISTS smart_category_modified AFTER UPDATE OF modified ON media_assets WHEN OLD.modified!=NEW.modified BEGIN DELETE FROM smart_categories WHERE asset_id=NEW.id; END');
+    await db.execute("CREATE TRIGGER IF NOT EXISTS smart_category_deleted AFTER UPDATE OF state ON media_assets WHEN NEW.state='deleted' BEGIN DELETE FROM smart_categories WHERE asset_id=NEW.id; DELETE FROM smart_tags WHERE asset_id=NEW.id; END");
+  }
+
   static Future<void> _addRepresentatives(Database db) async {
     await db.execute('CREATE TABLE IF NOT EXISTS analysis_preferred(kind TEXT NOT NULL, asset_id TEXT NOT NULL, modified INTEGER NOT NULL, chosen_at INTEGER NOT NULL, PRIMARY KEY(kind,asset_id))');
   }

@@ -310,24 +310,34 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       setState(() {
         fetching = true;
         loadFailed = false;
-        if (!append) loading = true;
+        if (!append && rows.isEmpty) loading = true;
       });
     }
     try {
-      final offset = append ? rows.length : 0;
-      final result = grouped
-          ? await queries.groups(widget.kind, offset: offset)
-          : await queries.items(
-              widget.kind, group: widget.group, offset: offset,
-              blurThreshold: a.blurThreshold.value,
-            );
+      final previous = {for (final row in rows) row['id']:row['modified']};
+      final wanted = append ? 60 : (rows.length < 60 ? 60 : rows.length);
+      final result = <Map<String,Object?>>[];
+      var hasMore = true;
+      for (var offset = append ? rows.length : 0; result.length < wanted; offset += 60) {
+        final batch = grouped ? await queries.groups(widget.kind, offset: offset) :
+          await queries.items(widget.kind, group:widget.group, offset:offset,
+            blurThreshold:a.blurThreshold.value);
+        if (!mounted || generation != _loadGeneration) return;
+        result.addAll(batch);
+        hasMore = batch.length == 60;
+        if (!hasMore) break;
+      }
       if (mounted && generation == _loadGeneration) {
         setState(() {
           rows = append ? [...rows, ...result] : result;
-          more = result.length == 60;
+          more = hasMore;
           loading = false;
-          final loadedIds = rows.map((row) => row['id']).toSet();
-          selected.removeWhere((id) => !loadedIds.contains(id));
+          final current = {for (final row in rows) row['id']:row};
+          selected.removeWhere((id) {
+            final row = current[id];
+            return row == null || row['modified'] != previous[id] || row['protected'] == 1 ||
+                row['id'] == row['recommended'];
+          });
         });
       }
     } catch (_) {
@@ -362,7 +372,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       )),
     );
     if (!mounted || chosen == null || revision != c.revision.value) return;
-    if (rows.any((row) => row['id'] == chosen)) {
+    if (rows.any((row) => row['id'] == chosen && row['protected'] != 1 && row['id'] != row['recommended'])) {
       setState(() => selected.add(chosen));
     }
   }
@@ -418,6 +428,8 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
   }
 
   Future<void> _openPreview(String id) async {
+    final revision = c.revision.value;
+    final threshold = a.blurThreshold.value;
     final records = rows.map(MediaRecord.new).toList(growable: false);
     final index = records.indexWhere((item) => item.id == id);
     if (index < 0) return;
@@ -427,6 +439,13 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         initialIndex: index,
         scope: const MediaScope(),
         readOnly: true,
+        hasMore: more,
+        loadNext: (offset) async {
+          if (!mounted || revision != c.revision.value || a.running.value || !c.permission.value.hasAccess) return [];
+          final batch = await queries.items(widget.kind, group:widget.group, offset:offset, blurThreshold:threshold);
+          if (!mounted || revision != c.revision.value || a.running.value || !c.permission.value.hasAccess) return [];
+          return batch.map(MediaRecord.new).toList();
+        },
       )),
     );
   }
@@ -518,7 +537,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                     child: Checkbox(
                       key: ValueKey('analysis-select-$id'),
                       value: checked,
-                      onChanged: canSelect && row['protected'] != 1
+                      onChanged: canSelect && row['protected'] != 1 && row['id'] != row['recommended']
                           ? (value) => setState(() {
                               if (value == true) {
                                 selected.add(id);
@@ -612,7 +631,10 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
               Text('${index + 1} / ${rows.length}'),
               IconButton(
                 tooltip: 'reviewNext'.tr,
-                onPressed: index == rows.length - 1 ? null : () => setState(() => widePreviewId = rows[index + 1]['id'] as String),
+                onPressed: index == rows.length - 1 && !more ? null : () async {
+                  if (index == rows.length - 1) await load(append:true);
+                  if (mounted && index+1 < rows.length) setState(() => widePreviewId = rows[index+1]['id'] as String);
+                },
                 icon: const Icon(Icons.chevron_right),
               ),
             ]),

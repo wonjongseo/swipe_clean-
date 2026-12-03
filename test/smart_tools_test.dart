@@ -93,6 +93,19 @@ void main() {
     expect(await repository.decide('b',ReviewState.pendingDeletion),isTrue);
   });
 
+  test('비율 및 OCR 파생 분류는 현재 버전에만 적용한다', () async {
+    await db.db.update('media_assets',{'width':200},where:'id=?',whereArgs:['a']);
+    await db.db.update('media_assets',{'height':200},where:'id=?',whereArgs:['b']);
+    expect((await tools.search(aspect:'landscape')).single.id,'a');
+    expect((await tools.search(aspect:'portrait')).single.id,'b');
+    expect((await tools.search(aspect:'square')).single.id,'c');
+    final a=(await tools.search(aspect:'landscape')).single;
+    await tools.setCategory(a,'document');
+    expect((await tools.search(category:'document')).single.id,'a');
+    await db.db.update('media_assets',{'modified':2},where:'id=?',whereArgs:['a']);
+    expect(await tools.search(category:'document'),isEmpty);
+  });
+
   test('스마트 앨범과 태그는 로컬에서 저장하고 필터링한다', () async {
     await tools.saveFilter('Album', {'type':1,'minimumMb':1});
     expect((await tools.savedFilters())['Album']?['type'],1);

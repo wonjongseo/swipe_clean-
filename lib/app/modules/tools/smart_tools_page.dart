@@ -26,7 +26,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
   int? type;
   String? state;
   DateTime? day, endDay;
-  String? tag;
+  String? tag, aspect, category;
   List<String> tags = [];
   Map<String, Map<String, dynamic>> filters = {};
   List<Map<String,Object?>> ranges = [], protectedAlbums = [];
@@ -73,7 +73,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     try {
       if (!allowed) return;
       final rows = await tools.search(type: type, state: goal ? null : state,
-        day: day, endDay: endDay, tag: goal ? null : tag, minimumBytes: minimumMb * 1000000,
+        day: day, endDay: endDay, tag: goal ? null : tag, aspect:aspect, category:goal?null:category, minimumBytes: minimumMb * 1000000,
         protectedOnly: !goal && protectedOnly, goalMode: goal, offset: items.length);
       if (!mounted || token != generation || !allowed) return;
       setState(() {
@@ -141,7 +141,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     final name = await _text('saveSmartAlbum'.tr);
     if (!mounted || name == null || name.isEmpty) return;
     await tools.saveFilter(name, {'type':type,'state':state,'day':day?.millisecondsSinceEpoch,
-      'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag});
+      'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag,'aspect':aspect,'category':category});
     await _loadFilters();
   }
 
@@ -155,6 +155,8 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       minimumMb = f['minimumMb'] as int? ?? 0;
       protectedOnly = f['protectedOnly'] == true;
       tag = f['tag'] as String?;
+      aspect = f['aspect'] as String?;
+      category = f['category'] as String?;
     });
   }
 
@@ -302,6 +304,10 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
             TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
               label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
             if (!goal) ...[
+              Wrap(spacing:6,children:[
+                for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_'+value).tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
+              ]),
+              DropdownButton<String>(isExpanded:true,value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_'+v).tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const CaptureSessionsPage()):null,icon:const Icon(Icons.event_outlined),label:Text('captureSessions'.tr)),
               Wrap(spacing:8,children:[
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),

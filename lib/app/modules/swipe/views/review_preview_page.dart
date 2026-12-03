@@ -17,6 +17,8 @@ class ReviewPreviewPage extends StatefulWidget {
     required this.scope,
     this.fromHistory = false,
     this.readOnly = false,
+    this.loadNext,
+    this.hasMore = false,
   });
 
   final List<MediaRecord> records;
@@ -24,6 +26,8 @@ class ReviewPreviewPage extends StatefulWidget {
   final MediaScope scope;
   final bool fromHistory;
   final bool readOnly;
+  final Future<List<MediaRecord>> Function(int offset)? loadNext;
+  final bool hasMore;
 
   @override
   State<ReviewPreviewPage> createState() => _ReviewPreviewPageState();
@@ -32,6 +36,9 @@ class ReviewPreviewPage extends StatefulWidget {
 class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   final c = Get.find<LibraryController>();
   late int index;
+  late final List<MediaRecord> records;
+  late bool more;
+  bool loadingNext = false;
   late Future<MediaRecord?> record;
   late Worker worker;
   bool saving = false;
@@ -44,6 +51,8 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   void initState() {
     super.initState();
     index = widget.initialIndex;
+    records = List.of(widget.records);
+    more = widget.hasMore && widget.loadNext != null;
     record = _read();
     worker = ever(c.revision, (_) {
       if (!saving && mounted) setState(() => record = _read());
@@ -51,11 +60,11 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   }
 
   Future<MediaRecord?> _read() async {
-    if (widget.records.isEmpty || index < 0 || index >= widget.records.length ||
+    if (records.isEmpty || index < 0 || index >= records.length ||
         !c.ready.value || !c.permission.value.hasAccess) {
       return null;
     }
-    return c.repository.reviewableRecord(widget.records[index].id, scope: widget.scope);
+    return c.repository.reviewableRecord(records[index].id, scope: widget.scope);
   }
 
   @override
@@ -65,9 +74,25 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
     super.dispose();
   }
 
-  void _move(int delta) {
+  Future<void> _move(int delta) async {
     final next = index + delta;
-    if (saving || next < 0 || next >= widget.records.length) return;
+    if (saving || loadingNext || next < 0) return;
+    if (next >= records.length && more && widget.loadNext != null) {
+      setState(() => loadingNext = true);
+      try {
+        final loaded = await widget.loadNext!(records.length);
+        if (!mounted) return;
+        final existing = records.map((r) => r.id).toSet();
+        final fresh = loaded.where((r) => existing.add(r.id)).toList();
+        records.addAll(fresh);
+        more = loaded.length == 60 && fresh.isNotEmpty;
+      } catch (_) {
+        if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr);
+      } finally {
+        if (mounted) setState(() => loadingNext = false);
+      }
+    }
+    if (!mounted || next >= records.length || !c.ready.value || !c.permission.value.hasAccess) return;
     setState(() {
       transform.value = Matrix4.identity();
       index = next;
@@ -76,8 +101,8 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
   }
 
   bool _wasReviewed() {
-    if (widget.readOnly || widget.records.isEmpty || index < 0 || index >= widget.records.length) return false;
-    final state = widget.records[index].state;
+    if (widget.readOnly || records.isEmpty || index < 0 || index >= records.length) return false;
+    final state = records[index].state;
     return state == ReviewState.kept || state == ReviewState.pendingDeletion;
   }
 
@@ -108,7 +133,7 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
     appBar: AppBar(title: Text('reviewPreview'.tr)),
     body: SafeArea(child: Obx(() {
       final allowed = c.ready.value && c.permission.value.hasAccess;
-      final disabled = saving || c.busy.value || c.deleting.value;
+      final disabled = saving || loadingNext || c.busy.value || c.deleting.value;
       if (!allowed) {
         return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
       }
@@ -237,10 +262,10 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
                 onPressed: disabled || index <= 0 ? null : () => _move(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
-              Text('${widget.records.isEmpty ? 0 : index + 1} / ${widget.records.length}'),
+              Text('${records.isEmpty ? 0 : index + 1} / ${records.length}${more ? '+' : ''}'),
               IconButton.filledTonal(
                 tooltip: 'reviewNext'.tr,
-                onPressed: disabled || index + 1 >= widget.records.length ? null : () => _move(1),
+                onPressed: disabled || (index + 1 >= records.length && !more) ? null : () => _move(1),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],

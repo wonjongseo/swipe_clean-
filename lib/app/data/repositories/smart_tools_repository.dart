@@ -14,6 +14,8 @@ class SmartToolsRepository {
     DateTime? day,
     DateTime? endDay,
     String? tag,
+    String? aspect,
+    String? category,
     int minimumBytes = 0,
     bool protectedOnly = false,
     bool goalMode = false,
@@ -40,6 +42,15 @@ class SmartToolsRepository {
       conditions.add('EXISTS (SELECT 1 FROM smart_tags t WHERE t.asset_id=media_assets.id AND t.tag=?)');
       args.add(tag);
     }
+    switch (aspect) {
+      case 'landscape': conditions.add('width>height AND height>0');
+      case 'portrait': conditions.add('height>width AND width>0');
+      case 'square': conditions.add('width=height AND width>0');
+    }
+    if (category != null && categories.contains(category)) {
+      conditions.add('EXISTS(SELECT 1 FROM smart_categories s WHERE s.asset_id=media_assets.id AND s.modified=media_assets.modified AND s.category=?)');
+      args.add(category);
+    }
     if (minimumBytes > 0) {
       conditions.add('bytes>=?');
       args.add(minimumBytes);
@@ -52,12 +63,30 @@ class SmartToolsRepository {
       'media_assets',
       where: conditions.join(' AND '),
       whereArgs: args,
-      orderBy: goalMode ? 'bytes DESC,id' : 'created DESC,id',
+      // 정확한 원본 SHA와 현재 보존/보호 사본이 확인된 경우에만 우선 추천한다.
+      orderBy: goalMode ? """CASE WHEN EXISTS(
+        SELECT 1 FROM analysis_features a JOIN analysis_features b ON a.sha=b.sha AND a.id!=b.id
+        JOIN media_assets p ON p.id=b.id AND p.modified=b.modified
+        WHERE a.id=media_assets.id AND a.modified=media_assets.modified AND a.sha IS NOT NULL
+          AND a.version=2 AND b.version=2 AND p.visible=1 AND p.state NOT IN ('deleted','pendingDeletion')
+          AND (p.protected=1 OR p.favorite=1 OR p.state='kept')
+        ) THEN 0 ELSE 1 END,bytes DESC,id""" : 'created DESC,id',
       limit: 60,
       offset: offset < 0 ? 0 : offset,
     );
     return rows.map(MediaRecord.new).toList();
   }
+
+  static const categories = ['receipt','coupon','delivery','reservation','document','other'];
+
+  Future<void> setCategory(MediaRecord item,String category) async {
+    if (!categories.contains(category)) return;
+    await repository.db.rawInsert(
+      "INSERT OR REPLACE INTO smart_categories(asset_id,modified,category) SELECT id,modified,? FROM media_assets WHERE id=? AND modified=? AND visible=1 AND state!='deleted'",
+      [category,item.id,item.data['modified']]);
+  }
+
+  Future<void> clearCategories() async => repository.db.delete('smart_categories');
 
   Future<List<String>> tags({String? assetId}) async {
     final rows = await repository.db.query('smart_tags', distinct: true,
