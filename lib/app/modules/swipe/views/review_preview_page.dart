@@ -217,7 +217,7 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
                 )),
                 const SizedBox(height: 8),
                 Text(
-                  '${item.created.toLocal().toString().split(' ').first} · ${item.data['width']} × ${item.data['height']}',
+                  '${MaterialLocalizations.of(context).formatCompactDate(item.created.toLocal())} · ${item.data['width']} × ${item.data['height']}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                 ),
                 if (item.type == 2)
