@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 /// 별도 서버 없이 OS의 메일 작성 화면을 연다. 직접 발송하지 않는다.
 abstract final class SupportService {
@@ -10,10 +11,15 @@ abstract final class SupportService {
       final info = await channel.invokeMapMethod<String, String>('supportInfo');
       if (info == null) return '';
       final lines = <String>[];
-      for (final key in ['version', 'build', 'os']) {
-        final value = info[key]?.trim();
+      const labels = {
+        'version': 'supportAppVersion',
+        'build': 'supportBuildNumber',
+        'os': 'supportOsVersion',
+      };
+      for (final entry in labels.entries) {
+        final value = info[entry.key]?.trim();
         if (value != null && value.isNotEmpty) {
-          lines.add('${key == 'version' ? 'App' : key == 'build' ? 'Build' : 'OS'}: $value');
+          lines.add('${entry.value.tr}: $value');
         }
       }
       return lines.join('\n');
