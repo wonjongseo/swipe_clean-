@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/ui_spacing.dart';
 
 /// 기존 상하 조작 순서를 유지하고 가운데 사진에 남은 공간 전체를 할당한다.
 /// SafeArea는 호출 화면에서 적용하므로 사진만 안전 영역의 가로폭을 사용한다.
@@ -27,7 +28,7 @@ class SwipeReviewLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
           child: header,
         ),
         const SizedBox(height: 4),
@@ -35,22 +36,22 @@ class SwipeReviewLayout extends StatelessWidget {
         if (details != null) ...[
           const SizedBox(height: 2),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17),
+            padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
             child: details!,
           ),
         ],
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
           child: filmstrip,
         ),
         const SizedBox(height: 3),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
           child: decisions,
         ),
         const SizedBox(height: 3),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
           child: hint,
         ),
       ],

@@ -341,6 +341,7 @@ class _RoutineProgressTileState extends State<RoutineProgressTile> {
   Widget build(BuildContext context) => FutureBuilder<String?>(
     future: enabled,
     builder: (context, snapshot) => SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: UiSpace.lg, vertical: UiSpace.xs),
       secondary: const CleanIcon(Icons.timeline, size: 38),
       title: Text('routineProgress'.tr),
       subtitle: Text('routineProgressNotice'.tr),

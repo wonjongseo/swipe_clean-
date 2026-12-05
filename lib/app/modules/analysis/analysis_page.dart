@@ -110,7 +110,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
       final analyzing = a.running.value;
       return SafeArea(
       child: ListView(
-        padding: UiSpace.panel,
+        padding: UiSpace.page,
         children: [
           CleanPanel(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const CleanIcon(Icons.auto_awesome_outlined, size: 48),
@@ -659,7 +659,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: UiSpace.sectionHeader,
               child: Text(
                 (grouped ? 'analysisOpenGroup' : 'analysisPreviewHint').tr,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -710,7 +710,7 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
                   : grouped
                   ? ListView.builder(
                       controller: scroll,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg),
                       itemCount: rows.length,
                       itemBuilder: (_, i) => _groupTile(rows[i]),
                     )

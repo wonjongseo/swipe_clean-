@@ -150,7 +150,7 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
       }
       return ListView(
-        padding: UiSpace.panel,
+        padding: UiSpace.page,
         children: [
           Text('routineOcrNotice'.tr),
           SwitchListTile(title:Text('rememberOcrCategories'.tr),value:rememberCategories,onChanged:running||inflight?null:(v)=>setState(()=>rememberCategories=v)),

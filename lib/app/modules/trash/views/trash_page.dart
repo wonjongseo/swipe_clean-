@@ -292,9 +292,9 @@ class _TrashPageState extends State<TrashPage> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          padding: UiSpace.sectionHeader,
           child: CleanPanel(
-            padding: const EdgeInsets.all(UiSpace.lg),
+            padding: UiSpace.panel,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 const CleanIcon(Icons.delete_outline_rounded, danger: true, size: 48),
@@ -374,7 +374,7 @@ class _TrashPageState extends State<TrashPage> {
               : items.isEmpty
               ? CleanEmptyState(icon: Icons.delete_outline, title: 'empty'.tr, subtitle: 'trashEmptySubtitle'.tr)
               : GridView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg, vertical: UiSpace.xs),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 148,
                     crossAxisSpacing: 8,
@@ -451,7 +451,7 @@ class _TrashPageState extends State<TrashPage> {
         if (more && !loading && !failed)
           TextButton(onPressed: disabled ? null : () => load(append: true), child: Text('more'.tr)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          padding: UiSpace.sectionHeader,
           child: SizedBox(
             width: double.infinity,
             child: FilledButton.icon(

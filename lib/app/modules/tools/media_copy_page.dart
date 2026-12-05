@@ -171,7 +171,7 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
     child:Scaffold(appBar:AppBar(title:Text('copyTitle'.tr)),
       body:SafeArea(child:Obx((){
         final enabled=allowed && !preparing && !saving;
-        return ListView(padding:UiSpace.panel,children:[
+        return ListView(padding:UiSpace.page,children:[
           Text((widget.isVideo?'videoCopyNotice':'photoCopyNotice').tr),
           const SizedBox(height: UiSpace.md),
           if(widget.isVideo) Wrap(spacing: UiSpace.sm,children:[

@@ -16,6 +16,7 @@ class _PracticePageState extends State<PracticePage> {
   final decisions = <bool>[];
   int target = 500;
   bool confirmed = false;
+  bool dragging = false;
   static const icons = [Icons.landscape, Icons.wb_sunny, Icons.local_florist];
 
   void advance(bool remove) {
@@ -63,7 +64,9 @@ class _PracticePageState extends State<PracticePage> {
                   advance(action == SwipeAction.pendingDeletion);
                 }
               },
-              onInteractionChanged: (_) {},
+              onInteractionChanged: (active) {
+                if (mounted && dragging != active) setState(() => dragging = active);
+              },
               onTap: () {},
               child: Container(
                 width: double.infinity,
@@ -77,13 +80,13 @@ class _PracticePageState extends State<PracticePage> {
         const SizedBox(height: UiSpace.md),
         Text('$index / ${icons.length}'),
         Row(children: [
-          Expanded(child: OutlinedButton(onPressed: index < icons.length ? ()=>advance(true) : null,
+          Expanded(child: OutlinedButton(onPressed: !dragging && index < icons.length ? ()=>advance(true) : null,
             child: Text('trash'.tr))),
           const SizedBox(width: UiSpace.md),
-          Expanded(child: FilledButton(onPressed: index < icons.length ? ()=>advance(false) : null,
+          Expanded(child: FilledButton(onPressed: !dragging && index < icons.length ? ()=>advance(false) : null,
             child: Text('keep'.tr))),
         ]),
-        TextButton(onPressed: index == 0 || confirmed ? null : () => setState(() {index--;decisions.removeLast();}),
+        TextButton(onPressed: dragging || index == 0 || confirmed ? null : () => setState(() {index--;decisions.removeLast();}),
           child: Text('undo'.tr)),
         if (index == icons.length) TextButton(onPressed: reset,
           child: Text('retry'.tr)),
