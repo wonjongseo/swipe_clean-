@@ -56,7 +56,9 @@ class BannerAdService extends GetxService {
   bool _requestingConsent = false;
   Future<InitializationStatus>? _initialization;
 
-  Future<bool> consent() => _consentTask ??= _requestConsent();
+  Future<bool> consent() => AdTestMode.disabled
+      ? Future.value(false)
+      : (_consentTask ??= _requestConsent());
 
   /// 동의를 우회하지 않고 테스트 화면에서 실패한 동의 요청을 다시 시도한다.
   Future<bool> retryConsentForTest() {
@@ -125,6 +127,7 @@ class BannerAdService extends GetxService {
   }
 
   Future<bool> privacyOptions() async {
+    if (AdTestMode.disabled) return false;
     await consent();
     if (!privacyRequired.value) return false;
     canShow = false;
@@ -166,7 +169,7 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
   Worker? _worker;
   Timer? _retry;
   int _generation = 0;
-  String get _unitId => kIsWeb
+  String get _unitId => kIsWeb || AdTestMode.disabled
       ? ''
       : BannerAdService.bannerUnitIdFor(
           defaultTargetPlatform,

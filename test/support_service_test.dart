@@ -1,10 +1,18 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:swipe_clean/app/core/translations/app_translations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_clean/app/core/services/platform/support_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  setUp(() {
+    Get.addTranslations(AppTranslations().keys);
+    Get.locale = const Locale('en');
+  });
 
   tearDown(() {
     messenger.setMockMethodCallHandler(SupportService.channel, null);
@@ -17,7 +25,7 @@ void main() {
         'deviceId': 'not-allowed'};
     });
     expect(await SupportService.diagnostics(),
-        'App: 1.1.0\nBuild: 2\nOS: Android 15');
+        'App version: 1.1.0\nBuild number: 2\nOS version: Android 15');
   });
 
   test('메일 작성 요청은 제목과 본문만 전달한다', () async {

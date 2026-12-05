@@ -1001,23 +1001,29 @@ class SettingsPage extends StatelessWidget {
         CleanSectionTitle('supportTitle'.tr),
         CleanPanel(
           padding: EdgeInsets.zero,
-          child: ListTile(
-            leading: const CleanIcon(Icons.mail_outline, size: 38),
-            title: Text('supportTitle'.tr),
-            subtitle: Text('supportSubtitle'.tr),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Get.to(() => const SupportPage()),
-          ),
+          child: Column(children: [
+            ListTile(
+              leading: const CleanIcon(Icons.mail_outline, size: 38),
+              title: Text('supportTitle'.tr),
+              subtitle: Text('supportSubtitle'.tr),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Get.to(() => const SupportPage()),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const CleanIcon(Icons.star_outline, size: 38),
+              title: Text('storeReview'.tr),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                if (!await SystemBridge.requestStoreReview()) {
+                  Get.snackbar('SwipeClean', 'error'.tr);
+                }
+              },
+            ),
+          ]),
         ),
         const SizedBox(height: 12),
-        ListTile(
-          leading:const CleanIcon(Icons.star_outline, size:38),
-          title:Text('storeReview'.tr),
-          onTap:() async {
-            if (!await SystemBridge.requestStoreReview()) Get.snackbar('SwipeClean','error'.tr);
-          },
-        ),
-        CleanSectionTitle('privacy'.tr),
+        CleanSectionTitle('privacySection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         if (AdTestMode.available &&
             Get.isRegistered<BannerAdService>() &&
@@ -1028,6 +1034,7 @@ class SettingsPage extends StatelessWidget {
             subtitle: Text('adTestSubtitle'.tr),
             onTap: () => Get.to(() => const AdTestPage()),
           ),
+        if (!AdTestMode.disabled)
         ListTile(
           leading: const CleanIcon(Icons.security_outlined, size: 38),
           title: Text('adPrivacy'.tr),
@@ -1035,6 +1042,24 @@ class SettingsPage extends StatelessWidget {
             final result = await Get.find<BannerAdService>().privacyOptions();
             if (!result) Get.snackbar('SwipeClean', 'adPrivacyUnavailable'.tr);
           },
+        ),
+        ListTile(
+          leading: const CleanIcon(Icons.lock_outline_rounded, size: 38),
+          title: Text('privacy'.tr),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Get.dialog(
+            AlertDialog(
+              title: Text('privacy'.tr),
+              scrollable: true,
+              content: Text('privacyText'.tr),
+              actions: [
+                TextButton(
+                  onPressed: () => Get.back(),
+                  child: Text('confirm'.tr),
+                ),
+              ],
+            ),
+          ),
         ),
         ListTile(
           leading: const CleanIcon(Icons.description_outlined, size: 38),
@@ -1100,22 +1125,6 @@ class SettingsPage extends StatelessWidget {
               Get.snackbar('SwipeClean', 'saved'.tr);
             }
           },
-        ),
-        ListTile(
-          leading: const CleanIcon(Icons.lock_outline_rounded, size: 38),
-          title: Text('privacy'.tr),
-          onTap: () => Get.dialog(
-            AlertDialog(
-              title: Text('privacy'.tr),
-              content: Text('privacyDetails'.tr),
-              actions: [
-                TextButton(
-                  onPressed: () => Get.back(),
-                  child: Text('confirm'.tr),
-                ),
-              ],
-            ),
-          ),
         ),
         ListTile(leading: const CleanIcon(Icons.info_outline, size: 38), title: Text('version'.tr), trailing: const Text('1.1.0')),
         ])),

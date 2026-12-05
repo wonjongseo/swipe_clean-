@@ -1,0 +1,5 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release-screenshots.xcconfig"
+#include "Generated.xcconfig"
+
+ADMOB_APP_ID=ca-app-pub-9712392194582442~2496538801
+#include? "AdMob.xcconfig"

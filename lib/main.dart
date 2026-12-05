@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'app/bindings/app_binding.dart';
 import 'app/core/services/ads/reward_service.dart';
+import 'app/core/services/ads/ad_test_mode.dart';
 import 'app/data/database/app_database.dart';
 import 'app/data/repositories/cleanup_repository.dart';
 import 'app/core/translations/app_languages.dart';
@@ -117,7 +118,7 @@ class SwipeCleanApp extends StatelessWidget {
     builder: (context, child) => Column(
       children: [
         Expanded(child: child ?? const SizedBox.shrink()),
-        const BannerAdSlot(),
+        if (!AdTestMode.disabled) const BannerAdSlot(),
       ],
     ),
     initialBinding: AppBinding(repository),

@@ -5,6 +5,17 @@ import 'package:swipe_clean/app/core/services/ads/deletion_interstitial_service.
 import 'package:swipe_clean/app/core/services/ads/reward_service.dart';
 
 void main() {
+  test('dedicated schemes separate test ads from hidden ads', () {
+    addTearDown(() => AdTestMode.configureForScheme());
+    AdTestMode.configureForScheme(testAds: true);
+    expect(AdTestMode.forced, isTrue);
+    expect(AdTestMode.disabled, isFalse);
+    AdTestMode.configureForScheme(hideAds: true);
+    expect(AdTestMode.disabled, isTrue);
+    expect(AdTestMode.enabled, isFalse);
+    expect(AdTestMode.available, isFalse);
+  });
+
   test('개발 빌드는 항상 테스트, 출시 기본값은 실제 광고를 사용한다', () {
     expect(AdTestMode.enabledFor(releaseMode: false), isTrue);
     expect(AdTestMode.enabledFor(releaseMode: true), isFalse);

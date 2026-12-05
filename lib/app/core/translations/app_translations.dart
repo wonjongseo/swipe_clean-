@@ -305,6 +305,7 @@ class AppTranslations extends Translations {
           'Reset decisions and history? Your actual photos will not be deleted.',
       'cache': 'Clear analysis cache',
       'privacy': 'Privacy',
+      'privacySection': 'Privacy & legal',
       'privacyText':
           "Photos, videos and analysis results are processed on the device; no developer-operated photo upload server is used. Google Mobile Ads and consent services may process identifiers, IP addresses, interactions and diagnostics. Android ML Kit may send SDK usage and performance metrics, not recognition inputs or results. Deletion requires confirmation. For privacy requests: visionwill3322@gmail.com.",
       'version': 'Version',
@@ -628,6 +629,7 @@ class AppTranslations extends Translations {
       'resetWarning': '분류와 정리 기록을 초기화할까요? 실제 사진은 삭제하지 않습니다.',
       'cache': '분석 캐시 삭제',
       'privacy': '개인정보 처리 안내',
+      'privacySection': '개인정보 및 이용 안내',
       'privacyText':
           "사진·동영상과 분석 결과는 기기에서 처리하며 개발자 사진 업로드 서버를 사용하지 않습니다. Google 광고·동의 SDK는 식별자, IP, 광고 상호작용 및 진단 정보를 처리할 수 있습니다. Android ML Kit는 인식 입력·결과가 아닌 SDK 사용량 및 성능 지표를 전송할 수 있습니다. 삭제에는 확인이 필요합니다. 개인정보 문의: visionwill3322@gmail.com.",
       'version': '버전',
@@ -947,6 +949,7 @@ class AppTranslations extends Translations {
       'resetWarning': '分類と履歴をリセットしますか？実際の写真は削除されません。',
       'cache': '分析キャッシュを削除',
       'privacy': 'プライバシー',
+      'privacySection': 'プライバシーと利用案内',
       'privacyText':
           "写真・動画と分析結果は端末内で処理し、開発者の写真アップロードサーバーは使用しません。Google広告・同意SDKは識別子、IP、広告の操作情報や診断情報を処理する場合があります。AndroidのML Kitは認識の入力・結果ではなくSDKの利用・性能指標を送信する場合があります。削除には確認が必要です。プライバシーのお問い合わせ：visionwill3322@gmail.com。",
       'version': 'バージョン',
