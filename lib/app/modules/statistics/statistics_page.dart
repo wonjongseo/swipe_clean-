@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/clean_ui.dart';
 import 'package:get/get.dart';
 import '../../data/repositories/cleanup_repository.dart';
+import '../home/controllers/library_controller.dart';
 import '../../widgets/media_thumbnail.dart';
 
 class StatisticsPage extends StatefulWidget {
@@ -13,21 +14,26 @@ class StatisticsPage extends StatefulWidget {
 class _StatisticsPageState extends State<StatisticsPage> {
   String period = 'daily';
   late Future<List<Map<String, Object?>>> data;
+  Worker? _revisionWorker;
   @override
   void initState() {
     super.initState();
     load();
+    if (Get.isRegistered<LibraryController>()) {
+      _revisionWorker = ever(Get.find<LibraryController>().revision, (_) {
+        if (mounted) setState(load);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _revisionWorker?.dispose();
+    super.dispose();
   }
 
   void load() {
-    final format = {
-      'daily': '%Y-%m-%d',
-      'weekly': '%Y-W%W',
-      'monthly': '%Y-%m',
-    }[period]!;
-    data = Get.find<CleanupRepository>().db.rawQuery(
-      "SELECT strftime('$format',created/1000,'unixepoch','localtime') period,SUM(deleted) count,SUM(reviewed) reviewed,COALESCE(SUM(bytes),0) bytes,SUM(unknown) unknown FROM (SELECT created,1 deleted,0 reviewed,bytes,bytes IS NULL unknown FROM cleanup_history UNION ALL SELECT created,0 deleted,1 reviewed,0 bytes,0 unknown FROM review_events) GROUP BY period ORDER BY period DESC LIMIT 100",
-    );
+    data = Get.find<CleanupRepository>().statistics(period);
   }
 
   @override

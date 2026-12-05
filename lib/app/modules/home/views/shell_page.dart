@@ -383,7 +383,7 @@ class HomePage extends StatelessWidget {
           int count(String key) => (data[key] as num? ?? 0).toInt();
           final total = (data['reviewTotal'] as num?)?.toInt() ?? count('total');
           final remaining = count('remaining');
-          final reviewed = (total - remaining).clamp(0, total).toInt();
+          final reviewed = count('reviewed');
           final progress = total == 0 ? 0.0 : reviewed / total;
           return ListView(
             padding: UiSpace.page,
