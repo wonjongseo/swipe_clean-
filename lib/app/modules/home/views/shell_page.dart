@@ -474,17 +474,20 @@ class HomePage extends StatelessWidget {
                   const SizedBox(width: UiSpace.md),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('routine_today'.tr, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: UiSpace.xs),
                     Text('routineTodayNotice'.tr, style: theme.textTheme.bodySmall),
+                    const SizedBox(height: UiSpace.sm),
                     FutureBuilder<Map<String, int>>(
                       future: RoutineRepository(c.repository).progress(DateTime.now()),
                       builder: (context, snapshot) {
                         if (!snapshot.hasData) return const SizedBox.shrink();
                         final count = snapshot.data!['today']!;
                         final goal = snapshot.data!['goal']!;
-                        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('$count / $goal', style: theme.textTheme.labelMedium),
-                          CleanProgress(value: count / goal),
-                        ]);
+                        return CleanProgressLabel(
+                          label: '$count / $goal',
+                          value: goal > 0 ? count / goal : 0,
+                          style: theme.textTheme.labelMedium,
+                        );
                       },
                     ),
                   ])),
@@ -607,7 +610,7 @@ class _HomeMetric extends StatelessWidget {
     final theme = Theme.of(context);
     return CleanPanel(
       onTap: onTap,
-      padding: const EdgeInsets.all(UiSpace.md),
+      padding: UiSpace.panel,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CleanIcon(icon, danger: danger, size: 38),
@@ -680,7 +683,7 @@ class _CleanPageState extends State<CleanPage> {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                padding: UiSpace.sectionHeader,
                 sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('cleanHeading'.tr, style: theme.textTheme.headlineMedium),
                   const SizedBox(height: UiSpace.xs),
@@ -745,7 +748,7 @@ class _CleanPageState extends State<CleanPage> {
                 ])),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+                padding: UiSpace.sectionBody,
                 sliver: SliverList.builder(
                   itemCount: filtered.length,
                   itemBuilder: (context, index) {
@@ -755,9 +758,9 @@ class _CleanPageState extends State<CleanPage> {
                     final progress = total == 0 ? 0.0 : (reviewed / total).clamp(0.0, 1.0).toDouble();
                     final month = row['month'] as String;
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: UiSpace.md),
                       child: CleanPanel(
-                        padding: const EdgeInsets.all(UiSpace.md),
+                        padding: UiSpace.panel,
                         onTap: () => Get.to(() => SwipePage(month: month, type: mediaType)),
                         child: Row(children: [
                           ClipRRect(borderRadius: BorderRadius.circular(13),
@@ -839,7 +842,7 @@ class _AlbumPageState extends State<AlbumPage> {
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
+          padding: UiSpace.sectionHeader,
           child: Row(children: [
             const CleanIcon(Icons.folder_open_outlined),
             const SizedBox(width: UiSpace.md),
@@ -873,8 +876,8 @@ class _AlbumPageState extends State<AlbumPage> {
             padding: const EdgeInsets.all(UiSpace.lg),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 150,
-              crossAxisSpacing: 6,
-              mainAxisSpacing: 6,
+              crossAxisSpacing: UiSpace.sm,
+              mainAxisSpacing: UiSpace.sm,
             ),
             itemCount: assets.length,
             itemBuilder: (context, i) => ClipRRect(
@@ -930,7 +933,7 @@ class SettingsPage extends StatelessWidget {
           )),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(UiSpace.lg, 0, UiSpace.lg, UiSpace.md),
           child: Text(
             'nativeLanguageNotice'.tr,
             style: Theme.of(context).textTheme.bodySmall,

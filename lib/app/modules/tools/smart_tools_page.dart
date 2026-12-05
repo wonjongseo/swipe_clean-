@@ -266,7 +266,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       final enabled = allowed && !loading;
       final bytes = SmartToolsRepository.selectedBytes(selected.values);
       return SafeArea(child: CustomScrollView(slivers: [
-        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(UiSpace.md), child: Column(
+        SliverToBoxAdapter(child: Padding(padding: UiSpace.sectionHeader, child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch, spacing: UiSpace.sm, children: [
             Wrap(spacing: UiSpace.sm, children: [
               ChoiceChip(label: Text('searchTitle'.tr), selected: !goal,

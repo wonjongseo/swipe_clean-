@@ -36,7 +36,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: UiSpace.sectionHeader,
           child: SegmentedButton<String>(
           segments: [
             for (final p in ['daily', 'weekly', 'monthly'])
@@ -63,7 +63,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
               final rows = s.data ?? [];
               if (rows.isEmpty) return CleanEmptyState(icon: Icons.bar_chart_rounded, title: 'noHistory'.tr);
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: UiSpace.sectionBody,
                 itemCount: rows.length,
                 separatorBuilder: (_, _) => const SizedBox(height: UiSpace.sm),
                 itemBuilder: (context, i) {

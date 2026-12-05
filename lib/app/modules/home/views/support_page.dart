@@ -56,7 +56,7 @@ class _SupportPageState extends State<SupportPage> {
       appBar: AppBar(title: Text('supportTitle'.tr)),
       body: SafeArea(
         child: ListView(
-          padding: UiSpace.panel,
+          padding: UiSpace.page,
           children: [
             Text('supportSubtitle'.tr,
                 style: Theme.of(context).textTheme.titleLarge),

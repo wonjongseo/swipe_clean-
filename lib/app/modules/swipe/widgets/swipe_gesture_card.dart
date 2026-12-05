@@ -6,24 +6,16 @@ import 'package:get/get.dart';
 
 enum SwipeAction { keep, pendingDeletion, favorite }
 
-/// 실제 화면의 중앙선과 손가락의 마지막 위치로 좌우 분류를 결정한다.
-/// 세로 이동량과 스와이프 각도, 속도에는 제한을 두지 않는다.
+/// 터치 시작점부터 현재/종료 지점까지의 순 가로 이동 방향으로 분류한다.
+/// 화면 중앙이나 카드 위치, 각도, 세로 이동량, 속도에 의존하지 않는다.
 class SwipeMotion {
   static const double minimumHorizontalTravel = 10;
 
-  static SwipeAction? resolve(
-    Offset travel,
-    double releaseX,
-    double screenWidth,
-  ) {
-    // 탭, 순수 세로 스크롤, 미세한 떨림은 분류하지 않는다.
-    if (travel.dx.abs() < minimumHorizontalTravel || screenWidth <= 0) {
+  static SwipeAction? resolve(Offset travel) {
+    if (!travel.dx.isFinite || travel.dx.abs() < minimumHorizontalTravel) {
       return null;
     }
-    final center = screenWidth / 2;
-    if (releaseX < center) return SwipeAction.pendingDeletion;
-    if (releaseX > center) return SwipeAction.keep;
-    return null;
+    return travel.dx < 0 ? SwipeAction.pendingDeletion : SwipeAction.keep;
   }
 }
 
@@ -58,7 +50,6 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
   Offset _target = Offset.zero;
   Offset _travel = Offset.zero;
   Offset _startGlobal = Offset.zero;
-  double _lastGlobalX = 0;
   int? _pointer;
   static const double _dragSlop = 4;
   SwipeAction? _settlingAction;
@@ -92,7 +83,6 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     }
     _pointer = event.pointer;
     _startGlobal = event.position;
-    _lastGlobalX = event.position.dx;
     _travel = Offset.zero;
     _settlingAction = null;
   }
@@ -103,7 +93,6 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     // Do not derive the endpoint from a recognizer's accumulated drag delta
     // or from the translated/rotated card.
     final travel = event.position - _startGlobal;
-    _lastGlobalX = event.position.dx;
     _travel = travel;
     if (!_dragging) {
       if (travel.distance < _dragSlop) return;
@@ -115,12 +104,11 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
   }
 
   void _pointerUp(
-    PointerUpEvent event, double screenWidth, double width, double height,
+    PointerUpEvent event, double width, double height,
   ) {
     if (event.pointer != _pointer) return;
     _pointer = null;
     final travel = event.position - _startGlobal;
-    _lastGlobalX = event.position.dx;
     _travel = travel;
     if (!_dragging) {
       // A quick movement may finish between pointer-move events.
@@ -137,7 +125,7 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     _offset.value = travel;
     unawaited(_finish(
       widget.enabled
-          ? SwipeMotion.resolve(travel, event.position.dx, screenWidth)
+          ? SwipeMotion.resolve(travel)
           : null,
       width,
       height,
@@ -230,9 +218,6 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     builder: (context, constraints) {
       final width = constraints.maxWidth;
       final height = constraints.maxHeight;
-      // PointerEvent.position and the view width use the same logical coordinate system.
-      final view = View.of(context);
-      final screenWidth = view.physicalSize.width / view.devicePixelRatio;
       final next = widget.nextCard;
       // 회전/이동 중 사진이 위아래 조작 영역을 가리지 않도록
       // 고정된 사진 영역 전체에서 자른다. 정지 상태의 모서리는 잘리지 않는다.
@@ -253,7 +238,7 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
               behavior: HitTestBehavior.opaque,
               onPointerDown: _pointerDown,
               onPointerMove: _pointerMove,
-              onPointerUp: (event) => _pointerUp(event, screenWidth, width, height),
+              onPointerUp: (event) => _pointerUp(event, width, height),
               onPointerCancel: (event) => _pointerCancel(event, width, height),
               child: Semantics(
                 button: widget.enabled,
@@ -269,39 +254,35 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
                   // 이 이미지와 FutureBuilder는 매 프레임 다시 빌드하지 않는다.
                   child: RepaintBoundary(child: widget.child),
                   builder: (context, offset, photo) {
-                    // 미리보기와 확정 판정은 동일한 화면 중심선 기준을 사용한다.
+                    // 미리보기와 확정 모두 같은 순 가로 이동량을 사용한다.
                     final action = _settling
                         ? _settlingAction
-                        : SwipeMotion.resolve(
-                            _travel,
-                            _lastGlobalX,
-                            screenWidth,
-                          );
+                        : SwipeMotion.resolve(_travel);
                     final rotation = (offset.dx / 2200)
                         .clamp(-0.12, 0.12)
                         .toDouble();
-                    return Transform.translate(
-                      offset: offset,
-                      transformHitTests: false,
-                      child: Transform.rotate(
-                        angle: rotation,
-                        transformHitTests: false,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            photo!,
-                            if (action != null)
-                              Positioned(
-                                top: 16,
-                                left: 12,
-                                right: 12,
-                                child: Center(
-                                  child: _SwipeLabel(action: action),
-                                ),
-                              ),
-                          ],
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Transform.translate(
+                          offset: offset,
+                          transformHitTests: false,
+                          child: Transform.rotate(
+                            angle: rotation,
+                            transformHitTests: false,
+                            child: photo!,
+                          ),
                         ),
-                      ),
+                        if (action != null)
+                          Positioned(
+                            top: 16,
+                            left: 12,
+                            right: 12,
+                            child: IgnorePointer(
+                              child: Center(child: _SwipeLabel(action: action)),
+                            ),
+                          ),
+                      ],
                     );
                   },
                 ),

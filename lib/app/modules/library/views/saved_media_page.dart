@@ -101,7 +101,7 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
       final disabled = saving || loading || c.busy.value || c.deleting.value;
       return Column(children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: UiSpace.sectionHeader,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('savedMediaNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: UiSpace.sm),
@@ -141,7 +141,7 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
           : items.isEmpty && !loading
           ? CleanEmptyState(icon: Icons.photo_library_outlined, title: 'empty'.tr)
           : GridView.builder(
-            padding: const EdgeInsets.all(UiSpace.lg),
+            padding: UiSpace.sectionBody,
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 180, childAspectRatio: .83,
               mainAxisSpacing: 8, crossAxisSpacing: 8,
