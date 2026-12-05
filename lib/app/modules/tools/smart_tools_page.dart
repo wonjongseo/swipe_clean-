@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../data/models/media_record.dart';
 import '../../data/repositories/smart_tools_repository.dart';
 import '../../widgets/media_thumbnail.dart';
+import '../../widgets/clean_ui.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
 import 'capture_sessions_page.dart';
@@ -265,15 +266,15 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       final enabled = allowed && !loading;
       final bytes = SmartToolsRepository.selectedBytes(selected.values);
       return SafeArea(child: CustomScrollView(slivers: [
-        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(12), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Wrap(spacing: 8, children: [
+        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(UiSpace.md), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, spacing: UiSpace.sm, children: [
+            Wrap(spacing: UiSpace.sm, children: [
               ChoiceChip(label: Text('searchTitle'.tr), selected: !goal,
                 onSelected: enabled ? (_) => _filter(() => goal = false) : null),
               ChoiceChip(label: Text('goalTitle'.tr), selected: goal,
                 onSelected: enabled ? (_) => _filter(() => goal = true) : null),
             ]),
-            Wrap(spacing: 8, runSpacing: 4, children: [
+            Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.xs, children: [
               for (final entry in <int?, String>{null:'all',1:'photos',2:'videos'}.entries)
                 ChoiceChip(label: Text(entry.value.tr), selected: type == entry.key,
                   onSelected: enabled ? (_) => _filter(() => type = entry.key) : null),
@@ -282,14 +283,15 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
                   onSelected: enabled ? (v) => _filter(() => protectedOnly = v) : null),
             ]),
             Row(children: [
-              if (!goal) Expanded(child: DropdownButton<String>(
-                isExpanded: true, value: state ?? 'all',
+              if (!goal) Expanded(child: CleanDropdown<String>(
+                value: state ?? 'all',
                 items: ['all','unreviewed','kept','pendingDeletion'].map((v) =>
                   DropdownMenuItem(value:v, child: Text(v.tr, overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: enabled ? (v) => _filter(() => state = v == 'all' ? null : v) : null,
               )),
-              Expanded(child: DropdownButton<int>(
-                isExpanded: true, value: minimumMb,
+              if (!goal) const SizedBox(width: UiSpace.sm),
+              Expanded(child: CleanDropdown<int>(
+                value: minimumMb,
                 items: [0, 1, 10, 100, 500].map((v) =>
                   DropdownMenuItem(value:v, child: Text("${'minSize'.tr}: $v", overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: enabled ? (v) { if (v != null) _filter(() => minimumMb = v); } : null,
@@ -305,20 +307,20 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
             TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
               label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
             if (!goal) ...[
-              Wrap(spacing:6,children:[
+              Wrap(spacing: UiSpace.sm,children:[
                 for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_$value').tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
               ]),
-              DropdownButton<String>(isExpanded:true,value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
+              CleanDropdown<String>(value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const CaptureSessionsPage()):null,icon:const Icon(Icons.event_outlined),label:Text('captureSessions'.tr)),
               TextButton.icon(onPressed:enabled?()=>Get.to(()=>const SpecialMediaPage()):null,icon:const Icon(Icons.burst_mode_outlined),label:Text('specialMedia'.tr)),
-              Wrap(spacing:8,children:[
+              Wrap(spacing: UiSpace.sm,children:[
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,
                   onSelected:enabled?(_)=>_filter(()=>tag=name):null),
               ]),
               ExpansionTile(title:Text('protectionRules'.tr),children:[
                 Text('ruleNotice'.tr),
-                Wrap(spacing:8,children:[
+                Wrap(spacing: UiSpace.sm,children:[
                   TextButton(onPressed:enabled?_protectRange:null,child:Text('protectRange'.tr)),
                   TextButton(onPressed:enabled?_protectAlbum:null,child:Text('protectAlbum'.tr)),
                 ]),
@@ -337,7 +339,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
             ],
             if (goal) ...[
               Text('goalNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
-              Wrap(spacing: 8, children: [
+              Wrap(spacing: UiSpace.sm, children: [
                 for (final mb in [500,1000,5000]) ChoiceChip(label: Text('$mb MB'),
                   selected: targetMb == mb, onSelected: enabled ? (_) => setState(() => targetMb = mb) : null),
                 ActionChip(label:Text('customGoal'.tr),onPressed:enabled?_customGoal:null),

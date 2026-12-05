@@ -235,7 +235,7 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
                   decoration: BoxDecoration(color: SwipeTheme.forest, borderRadius: BorderRadius.circular(11)),
                   child: const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 20),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: UiSpace.sm),
                 const Flexible(child: Text('SwipeClean', overflow: TextOverflow.ellipsis)),
               ])
             : Text(labels[index].tr),
@@ -386,27 +386,27 @@ class HomePage extends StatelessWidget {
           final reviewed = (total - remaining).clamp(0, total).toInt();
           final progress = total == 0 ? 0.0 : reviewed / total;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+            padding: UiSpace.page,
             children: [
               Text('homeHeading'.tr, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 4),
+              const SizedBox(height: UiSpace.xs),
               Text('homeSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
-              const SizedBox(height: 18),
+              const SizedBox(height: UiSpace.lg),
               if (limited) ...[
                 CleanPanel(
                   onTap: () => PhotoManager.presentLimited(),
                   child: Row(children: [
                     const CleanIcon(Icons.lock_outline),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: UiSpace.md),
                     Expanded(child: Text('limited'.tr, style: theme.textTheme.titleSmall)),
                     const Icon(Icons.chevron_right),
                   ]),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: UiSpace.md),
               ],
               // 핵심 CTA와 정리 상태를 한 곳에 집중한다.
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(UiSpace.lg),
                 decoration: BoxDecoration(
                   color: SwipeTheme.forest,
                   borderRadius: BorderRadius.circular(26),
@@ -420,23 +420,23 @@ class HomePage extends StatelessWidget {
                   children: [
                     Row(children: [
                       const Icon(Icons.auto_awesome_outlined, size: 17, color: SwipeTheme.mint),
-                      const SizedBox(width: 7),
+                      const SizedBox(width: UiSpace.sm),
                       Expanded(child: Text('reviewProgress'.tr,
                         style: theme.textTheme.labelLarge?.copyWith(color: SwipeTheme.mint))),
                     ]),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: UiSpace.lg),
                     Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('remaining'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: UiSpace.xs),
                         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
                           child: Text('$remaining', style: const TextStyle(
                             color: Colors.white, fontSize: 43, fontWeight: FontWeight.w800, height: 1.1, letterSpacing: -2,
                           ))),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: UiSpace.sm),
                         Text('${'reviewed'.tr}  $reviewed / $total', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
                       ])),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: UiSpace.lg),
                       SizedBox(width: 88, height: 88, child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -450,7 +450,7 @@ class HomePage extends StatelessWidget {
                         ],
                       )),
                     ]),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: UiSpace.lg),
                     SizedBox(width: double.infinity, child: FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: SwipeTheme.mint, foregroundColor: SwipeTheme.forest),
                       onPressed: () => Get.to(() => const MediaStartPage()),
@@ -466,12 +466,12 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: UiSpace.lg),
               CleanPanel(
                 onTap: () => Get.to(() => const RoutinePage()),
                 child: Row(children: [
                   const CleanIcon(Icons.today_outlined, size: 52),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.md),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('routine_today'.tr, style: theme.textTheme.titleMedium),
                     Text('routineTodayNotice'.tr, style: theme.textTheme.bodySmall),
@@ -491,89 +491,89 @@ class HomePage extends StatelessWidget {
                   const Icon(Icons.chevron_right),
                 ]),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: UiSpace.sm),
               Row(children: [
                 Expanded(child: CleanPanel(
                   onTap: () => Get.to(() => const RoutinePage(mode: 'memory')),
                   child: Column(children: [
                     const CleanIcon(Icons.calendar_month_outlined),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: UiSpace.sm),
                     Text('routine_memory'.tr, textAlign: TextAlign.center),
                   ]),
                 )),
-                const SizedBox(width: 10),
+                const SizedBox(width: UiSpace.sm),
                 Expanded(child: CleanPanel(
                   onTap: () => Get.to(() => const RoutinePage(mode: 'quick')),
                   child: Column(children: [
                     const CleanIcon(Icons.sd_storage_outlined),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: UiSpace.sm),
                     Text('routine_quick'.tr, textAlign: TextAlign.center),
                   ]),
                 )),
               ]),
               if (Get.isRegistered<LocalAnalysisService>()) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: UiSpace.xl),
                 CleanSectionTitle('analysis'.tr),
                 CleanPanel(
                   onTap: () => Get.to(() => const AnalysisPage()),
                   child: Row(children: [
                     const CleanIcon(Icons.auto_awesome, size: 52),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: UiSpace.md),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('analysis'.tr, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: UiSpace.xs),
                       Text('analysisSummary'.tr, style: theme.textTheme.bodySmall),
                     ])),
                     const Icon(Icons.arrow_forward_rounded),
                   ]),
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: UiSpace.lg),
               CleanPanel(
                 onTap: () => Get.to(() => const SmartToolsPage()),
                 child: Row(children: [
                   const CleanIcon(Icons.manage_search),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.md),
                   Expanded(child: Text('smartToolsTitle'.tr)),
                   const Icon(Icons.chevron_right),
                 ]),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: UiSpace.xl),
               CleanSectionTitle('libraryOverview'.tr),
               Row(children: [
                 Expanded(child: _HomeMetric(icon: Icons.photo_outlined, label: 'photos'.tr, value: count('photos'),
                   onTap: () => Get.to(() => const SwipePage(type: 1)))),
-                const SizedBox(width: 10),
+                const SizedBox(width: UiSpace.sm),
                 Expanded(child: _HomeMetric(icon: Icons.videocam_outlined, label: 'videos'.tr, value: count('videos'),
                   onTap: () => Get.to(() => const SwipePage(type: 2)))),
               ]),
-              const SizedBox(height: 10),
+              const SizedBox(height: UiSpace.sm),
               Row(children: [
                 Expanded(child: _HomeMetric(icon: Icons.check_circle_outline, label: 'keep'.tr, value: count('kept'),
                   onTap: () => Get.to(() => const SavedMediaPage()))),
-                const SizedBox(width: 10),
+                const SizedBox(width: UiSpace.sm),
                 Expanded(child: _HomeMetric(icon: Icons.delete_outline, label: 'pending'.tr, value: count('pending'), danger: true,
                   onTap: () => Get.to(() => Scaffold(appBar: AppBar(title: Text('trash'.tr)),
                     body: const SafeArea(child: TrashPage()))))),
               ]),
-              const SizedBox(height: 20),
+              const SizedBox(height: UiSpace.lg),
               CleanPanel(
                 onTap: () => Get.to(() => const SavedMediaPage(favoritesOnly: true)),
                 child: Row(children: [
                   const CleanIcon(Icons.star_outline_rounded),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.md),
                   Expanded(child: Text('favorite'.tr, style: theme.textTheme.titleMedium)),
                   Text('${count('favorites')}', style: theme.textTheme.titleLarge),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: UiSpace.sm),
                   const Icon(Icons.chevron_right_rounded),
                 ]),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: UiSpace.xl),
               CleanSectionTitle('storage'.tr),
               CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   const CleanIcon(Icons.sd_storage_outlined),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.md),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(formatBytes(free), style: theme.textTheme.headlineSmall),
                     Text('available'.tr, style: theme.textTheme.bodySmall),
@@ -581,7 +581,7 @@ class HomePage extends StatelessWidget {
                   if (capacity != null) Text(formatBytes(capacity), style: theme.textTheme.bodySmall),
                 ]),
                 if (capacity != null && capacity > 0 && free != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: UiSpace.lg),
                   CleanProgress(value: (1 - free / capacity).toDouble(), height: 8),
                 ],
               ])),
@@ -607,14 +607,14 @@ class _HomeMetric extends StatelessWidget {
     final theme = Theme.of(context);
     return CleanPanel(
       onTap: onTap,
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(UiSpace.md),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CleanIcon(icon, danger: danger, size: 38),
           const Spacer(),
           if (onTap != null) Icon(Icons.north_east, size: 16, color: theme.colorScheme.onSurfaceVariant),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: UiSpace.sm),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
           child: Text('$value', style: theme.textTheme.headlineMedium?.copyWith(
             color: danger ? theme.colorScheme.error : theme.colorScheme.onSurface))),
@@ -631,21 +631,21 @@ class MediaStartPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('start'.tr)),
     body: SafeArea(child: ListView(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(UiSpace.lg),
       children: [
         Text('chooseMedia'.tr, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 20),
+        const SizedBox(height: UiSpace.lg),
         for (final type in [1, 2]) ...[
           CleanPanel(
             onTap: () => Get.to(() => SwipePage(type: type)),
             child: Row(children: [
               CleanIcon(type == 1 ? Icons.photo_library_outlined : Icons.video_library_outlined, size: 64),
-              const SizedBox(width: 16),
+              const SizedBox(width: UiSpace.lg),
               Expanded(child: Text((type == 1 ? 'photos' : 'videos').tr, style: Theme.of(context).textTheme.titleLarge)),
               const Icon(Icons.arrow_forward_rounded),
             ]),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: UiSpace.md),
         ],
       ],
     )),
@@ -683,9 +683,9 @@ class _CleanPageState extends State<CleanPage> {
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
                 sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('cleanHeading'.tr, style: theme.textTheme.headlineMedium),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: UiSpace.xs),
                   Text('cleanSubheading'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: UiSpace.lg),
                   SegmentedButton<int>(
                     segments: [
                       ButtonSegment(value: 1, label: Text('photos'.tr), icon: const Icon(Icons.photo_outlined)),
@@ -694,12 +694,12 @@ class _CleanPageState extends State<CleanPage> {
                     selected: {mediaType},
                     onSelectionChanged: (values) => setState(() { mediaType = values.first; year = null; }),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: UiSpace.lg),
                   CleanPanel(
                     onTap: () => Get.to(() => SwipePage(type: mediaType)),
                     child: Row(children: [
                       CleanIcon(mediaType == 1 ? Icons.collections_outlined : Icons.video_library_outlined, size: 48),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: UiSpace.lg),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('all'.tr, style: theme.textTheme.titleMedium),
                         Text('start'.tr, style: theme.textTheme.bodySmall),
@@ -707,24 +707,25 @@ class _CleanPageState extends State<CleanPage> {
                       const Icon(Icons.arrow_forward_rounded),
                     ]),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: UiSpace.lg),
                   CleanPanel(
                     padding: EdgeInsets.zero,
                     child: ExpansionTile(
                       leading: const Icon(Icons.folder_open_outlined),
                       title: Text((mediaType == 1 ? 'photoAlbums' : 'videoAlbums').tr),
                       children: [
-                        if (albums.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('empty'.tr)),
+                        if (albums.isEmpty) Padding(padding: const EdgeInsets.all(UiSpace.lg), child: Text('empty'.tr)),
                         for (final album in albums)
                           ListTile(title: Text(album.name), trailing: const Icon(Icons.chevron_right),
                             onTap: () => Get.to(() => AlbumPage(album, type: mediaType))),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: UiSpace.lg),
                   Row(children: [
                     Expanded(child: Text('months'.tr, style: theme.textTheme.titleLarge)),
-                    DropdownButton<String>(
+                    SizedBox(width: 136, child: CleanDropdown<String>(
+                      label: 'year'.tr,
                       value: activeYear,
                       hint: Text('year'.tr),
                       items: [
@@ -732,7 +733,7 @@ class _CleanPageState extends State<CleanPage> {
                         ...years.map((y) => DropdownMenuItem(value: y, child: Text(y))),
                       ],
                       onChanged: (v) => setState(() => year = v),
-                    ),
+                    )),
                   ]),
                   if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData)
                     const LinearProgressIndicator()
@@ -756,20 +757,20 @@ class _CleanPageState extends State<CleanPage> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: CleanPanel(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(UiSpace.md),
                         onTap: () => Get.to(() => SwipePage(month: month, type: mediaType)),
                         child: Row(children: [
                           ClipRRect(borderRadius: BorderRadius.circular(13),
                             child: SizedBox(width: 68, height: 68, child: MediaThumbnail(row['cover'] as String))),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: UiSpace.md),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(month, style: theme.textTheme.titleMedium),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: UiSpace.sm),
                             Text('${'reviewed'.tr} $reviewed / $total', style: theme.textTheme.bodySmall),
-                            const SizedBox(height: 7),
+                            const SizedBox(height: UiSpace.sm),
                             CleanProgress(value: progress),
                           ])),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: UiSpace.sm),
                           Icon(progress == 1 ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
                             color: progress == 1 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
                         ]),
@@ -841,7 +842,7 @@ class _AlbumPageState extends State<AlbumPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
           child: Row(children: [
             const CleanIcon(Icons.folder_open_outlined),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.md),
             Expanded(child: Text('${assets.length} ${'loaded'.tr}', style: Theme.of(context).textTheme.titleMedium)),
           ]),
         ),
@@ -869,7 +870,7 @@ class _AlbumPageState extends State<AlbumPage> {
         ),
         Expanded(
           child: GridView.builder(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(UiSpace.lg),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 150,
               crossAxisSpacing: 6,
@@ -895,18 +896,21 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<LibraryController>();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+      padding: UiSpace.page,
       children: [
         Text('settingsHeading'.tr, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 6),
+        const SizedBox(height: UiSpace.sm),
         Text('settingsSubheading'.tr, style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 18),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('appearanceSection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
           leading: const CleanIcon(Icons.language_rounded, size: 38),
           title: Text('language'.tr),
-          trailing: DropdownButton<String>(
+          trailing: SizedBox(
+            width: (MediaQuery.sizeOf(context).width * .38).clamp(96.0, 184.0).toDouble(),
+            child: CleanDropdown<String>(
+            label: 'language'.tr,
             value: AppLanguages.resolve(
               saved: Get.locale?.languageCode,
               device: Get.deviceLocale,
@@ -923,7 +927,7 @@ class SettingsPage extends StatelessWidget {
               await c.repository.setSetting('language', locale.languageCode);
               await Get.updateLocale(locale);
             },
-          ),
+          )),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -935,7 +939,10 @@ class SettingsPage extends StatelessWidget {
         ListTile(
           leading: const CleanIcon(Icons.palette_outlined, size: 38),
           title: Text('theme'.tr),
-          trailing: DropdownButton<ThemeMode>(
+          trailing: SizedBox(
+            width: (MediaQuery.sizeOf(context).width * .38).clamp(96.0, 184.0).toDouble(),
+            child: CleanDropdown<ThemeMode>(
+            label: 'theme'.tr,
             value: Get.find<ThemePreferences>().mode.value,
             items: ThemeMode.values
                 .map((t) => DropdownMenuItem(value: t, child: Text(t.name.tr)))
@@ -947,10 +954,10 @@ class SettingsPage extends StatelessWidget {
                 Get.changeThemeMode(v);
               }
             },
-          ),
+          )),
         ),
         ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('accessSection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(
@@ -964,7 +971,7 @@ class SettingsPage extends StatelessWidget {
             onTap: () => PhotoManager.presentLimited(),
           ),
         ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('toolsSection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         const RoutineReminderTile(),
@@ -997,7 +1004,7 @@ class SettingsPage extends StatelessWidget {
           onTap: () => Get.to(() => const DonationPage()),
         ),
         ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('supportTitle'.tr),
         CleanPanel(
           padding: EdgeInsets.zero,
@@ -1022,7 +1029,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('privacySection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         if (AdTestMode.available &&
@@ -1078,7 +1085,7 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.xl),
         CleanSectionTitle('dataSection'.tr),
         CleanPanel(padding: EdgeInsets.zero, child: Column(children: [
         ListTile(

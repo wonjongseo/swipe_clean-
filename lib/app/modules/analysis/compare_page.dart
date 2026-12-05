@@ -35,9 +35,8 @@ class _ComparePageState extends State<ComparePage> {
   Widget _photo(int index, bool first) {
     final item = widget.items[index];
     return Column(children: [
-      DropdownButton<int>(
-        value: index, isExpanded: true,
-        items: [
+      CleanDropdown<int>(
+        value: index, items: [
           for (var i = 0; i < widget.items.length; i++)
             DropdownMenuItem(
               value: i,
@@ -53,6 +52,7 @@ class _ComparePageState extends State<ComparePage> {
           });
         },
       ),
+      const SizedBox(height: UiSpace.sm),
       Expanded(child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: ColoredBox(

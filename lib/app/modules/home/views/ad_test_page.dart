@@ -43,7 +43,7 @@ class AdTestPage extends StatelessWidget {
       appBar: AppBar(title: Text('adTestTitle'.tr)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: UiSpace.panel,
           children: [
             CleanPanel(
               child: Column(
@@ -53,12 +53,12 @@ class AdTestPage extends StatelessWidget {
                     'adTestTitle'.tr,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: UiSpace.sm),
                   Text('adTestNotice'.tr),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             CleanPanel(
               padding: EdgeInsets.zero,
               child: Column(
@@ -71,7 +71,7 @@ class AdTestPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: UiSpace.lg),
             Obx(() {
               final phase = interstitial.testStatus.phase.value;
               return FilledButton.icon(
@@ -87,7 +87,7 @@ class AdTestPage extends StatelessWidget {
                 label: Text('adTestShow'.tr),
               );
             }),
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.sm),
             Obx(() {
               final phase = banner.consentStatus.phase.value;
               final bannerPhase = banner.bannerStatus.phase.value;

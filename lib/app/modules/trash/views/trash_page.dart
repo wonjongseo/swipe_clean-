@@ -236,9 +236,9 @@ class _TrashPageState extends State<TrashPage> {
                       style: Get.textTheme.headlineMedium,
                     ),
                     Text('${'failed'.tr}: ${candidates.length - count}'),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: UiSpace.lg),
                     Text('warning'.tr),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: UiSpace.xl),
                     FilledButton(
                       onPressed: () {
                         if (ModalRoute.of(resultContext)?.isCurrent == true) {
@@ -294,20 +294,21 @@ class _TrashPageState extends State<TrashPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: CleanPanel(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(UiSpace.lg),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 const CleanIcon(Icons.delete_outline_rounded, danger: true, size: 48),
-                const SizedBox(width: 12),
+                const SizedBox(width: UiSpace.md),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${'selected'.tr} ${selected.length} / $total', style: theme.textTheme.titleLarge),
                   Text(sizeText,
                     style: theme.textTheme.bodySmall),
                 ])),
               ]),
+              const SizedBox(height: UiSpace.sm),
               Row(children: [
-                Expanded(child: DropdownButton<int>(
-                  isExpanded: true, value: type ?? 0,
+                Expanded(child: CleanDropdown<int>(
+                  value: type ?? 0,
                   onChanged: disabled ? null : (v) {
                     setState(() => type = v == 0 ? null : v);
                     load();
@@ -318,9 +319,9 @@ class _TrashPageState extends State<TrashPage> {
                     DropdownMenuItem(value: 2, child: Text('videos'.tr)),
                   ],
                 )),
-                const SizedBox(width: 8),
-                Expanded(child: DropdownButton<MediaOrder>(
-                  isExpanded: true, value: order,
+                const SizedBox(width: UiSpace.sm),
+                Expanded(child: CleanDropdown<MediaOrder>(
+                  value: order,
                   onChanged: disabled ? null : (v) {
                     if (v == null) return;
                     setState(() => order = v);
@@ -330,10 +331,11 @@ class _TrashPageState extends State<TrashPage> {
                     DropdownMenuItem(value: v, child: Text(v.label.tr))],
                 )),
               ]),
+              const SizedBox(height: UiSpace.sm),
               Text('${'loaded'.tr} ${items.length} / $total · ${'batchLimit'.tr}'),
-              const SizedBox(height: 8),
+              const SizedBox(height: UiSpace.sm),
               Text('bytesNotice'.tr, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-              const SizedBox(height: 8),
+              const SizedBox(height: UiSpace.sm),
               Wrap(
                 spacing: 4,
                 runSpacing: 0,

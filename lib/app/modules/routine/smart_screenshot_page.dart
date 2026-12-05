@@ -150,12 +150,12 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
       }
       return ListView(
-        padding: const EdgeInsets.all(18),
+        padding: UiSpace.panel,
         children: [
           Text('routineOcrNotice'.tr),
           SwitchListTile(title:Text('rememberOcrCategories'.tr),value:rememberCategories,onChanged:running||inflight?null:(v)=>setState(()=>rememberCategories=v)),
           TextButton(onPressed:running||inflight?null:() async { await smartTools.clearCategories(); if(mounted) Get.snackbar('SwipeClean','saved'.tr); },child:Text('clearOcrCategories'.tr)),
-          const SizedBox(height: 10),
+          const SizedBox(height: UiSpace.sm),
           FilledButton.icon(
             onPressed: running ? stop : (exhausted || inflight || Get.find<LocalAnalysisService>().running.value) ? null : scan,
             icon: Icon(running ? Icons.stop_circle_outlined : Icons.text_snippet_outlined),
@@ -186,7 +186,7 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
                 },
                 child: Row(children: [
                   SizedBox(width: 52, height: 52, child: MediaThumbnail(entry.value.first.id)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.md),
                   Expanded(child: Text(('ocr_${entry.key}').tr)),
                   Text('${entry.value.length}'),
                   const Icon(Icons.chevron_right),

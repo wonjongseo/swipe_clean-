@@ -60,17 +60,17 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 style: theme.textTheme.titleMedium)),
               const Icon(Icons.chevron_right),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.sm),
             CleanProgress(value: total == 0 ? 0.0 : analyzed / total),
             if (analyzed < total) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: UiSpace.sm),
               Text('analysisPartialNotice'.tr, style: theme.textTheme.bodySmall),
             ],
           ],
         )),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.md),
         Text('analysisOpenResults'.tr, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: UiSpace.sm),
         for (final kind in [
           'duplicate', 'similar', 'blurry', 'screenshots',
           'largeVideos', 'videos', 'unreviewed',
@@ -110,18 +110,18 @@ class _AnalysisPageState extends State<AnalysisPage> {
       final analyzing = a.running.value;
       return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: UiSpace.panel,
         children: [
           CleanPanel(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const CleanIcon(Icons.auto_awesome_outlined, size: 48),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.md),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('analysis'.tr, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 6),
+              const SizedBox(height: UiSpace.sm),
               Text('analysisNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
             ])),
           ])),
-          const SizedBox(height: 12),
+          const SizedBox(height: UiSpace.md),
           Obx(
             () => Column(
               children: [

@@ -77,12 +77,12 @@ class _RoutinePageState extends State<RoutinePage> {
 
   Widget tile(String label, IconData icon, VoidCallback? action, {String? detail}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: UiSpace.md),
         child: CleanPanel(
           onTap: action,
           child: Row(children: [
             CleanIcon(icon),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.md),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label.tr, style: Theme.of(context).textTheme.titleMedium),
               if (detail != null) Text(detail.tr, style: Theme.of(context).textTheme.bodySmall),
@@ -102,18 +102,18 @@ class _RoutinePageState extends State<RoutinePage> {
         return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
       }
       return ListView(
-        padding: const EdgeInsets.all(18),
+        padding: UiSpace.panel,
         children: [
           if (widget.mode == 'share') ...[
             CleanPanel(child: Text('routineShareNotice'.tr)),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             tile('photos', Icons.photo_library_outlined,
                 allowed ? () => Get.to(() => const SwipePage()) : null),
             tile('videos', Icons.video_library_outlined,
                 allowed ? () => Get.to(() => const SwipePage(type: 2)) : null),
           ] else if (widget.mode == 'quick') ...[
             Text('routineQuickNotice'.tr),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             for (final kind in ['largeVideos', 'oldScreenshots', 'duplicate', 'similar', 'blurry'])
               tile(kind, Icons.auto_awesome_outlined,
                 allowed ? () => Get.to(() => AnalysisResultsPage(kind: kind)) : null),
@@ -139,8 +139,8 @@ class _RoutinePageState extends State<RoutinePage> {
                       Text('routineGoal'.tr),
                       Text('$today / $goal', style: Theme.of(context).textTheme.headlineLarge),
                       CleanProgress(value: today / goal),
-                      const SizedBox(height: 12),
-                      Wrap(spacing: 8, children: [
+                      const SizedBox(height: UiSpace.md),
+                      Wrap(spacing: UiSpace.sm, children: [
                         for (final value in [10, 20, 50])
                           ChoiceChip(
                             label: Text('$value'),
@@ -151,7 +151,7 @@ class _RoutinePageState extends State<RoutinePage> {
                             },
                           ),
                       ]),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: UiSpace.sm),
                       FilledButton.icon(
                         onPressed: allowed && !opening && today < goal ? () => start('today') : null,
                         icon: const Icon(Icons.swipe_rounded),
@@ -162,10 +162,10 @@ class _RoutinePageState extends State<RoutinePage> {
                           onPressed: allowed ? () => Get.to(() => const SwipePage()) : null,
                           child: Text('routineContinue'.tr),
                         ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: UiSpace.sm),
                       Text('${'routineWeek'.tr}: ${data['week']} / ${data['weeklyGoal']}'),
                       CleanProgress(value: data['week']! / data['weeklyGoal']!),
-                      Wrap(spacing: 8, children: [
+                      Wrap(spacing: UiSpace.sm, children: [
                         for (final value in [70, 140, 350])
                           ChoiceChip(
                             label: Text('$value'),
@@ -193,7 +193,7 @@ class _RoutinePageState extends State<RoutinePage> {
             else ...[
               CleanPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text((widget.mode == 'memory' ? 'routineMemoryNotice' : 'routineNewNotice').tr),
-                const SizedBox(height: 12),
+                const SizedBox(height: UiSpace.md),
                 FilledButton.icon(
                   onPressed: allowed && !opening ? () => start(widget.mode) : null,
                   icon: const Icon(Icons.swipe_rounded),
@@ -201,7 +201,7 @@ class _RoutinePageState extends State<RoutinePage> {
                 ),
               ])),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             if (widget.mode != 'memory')
               tile('routine_memory', Icons.calendar_month_outlined,
                 allowed ? () => Get.to(() => const RoutinePage(mode: 'memory'), preventDuplicates: false) : null),
@@ -257,7 +257,7 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
       final selected = await showDialog<int>(context: context, builder: (context) =>
         StatefulBuilder(builder:(context,update)=>AlertDialog(
           title:Text('reminderDays'.tr),
-          content:Wrap(spacing:6,children:[
+          content:Wrap(spacing: UiSpace.sm,children:[
             for(var i=0;i<7;i++) FilterChip(
               label:Text(labels[(i+1)%7]), selected:(mask & (1<<i))!=0,
               onSelected:(value)=>update(()=>mask=value ? mask | (1<<i) : mask & ~(1<<i)),
