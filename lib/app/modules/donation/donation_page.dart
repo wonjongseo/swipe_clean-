@@ -23,19 +23,19 @@ class DonationPage extends StatelessWidget {
             service.recovering.value;
         final pending = service.pendingIds.isNotEmpty;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          padding: UiSpace.page,
           children: [
             CleanPanel(
               child: Column(
                 children: [
                   const CleanIcon(Icons.volunteer_activism_outlined, size: 72),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: UiSpace.lg),
                   Text(
                     'donationHeadline'.tr,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: UiSpace.sm),
                   Text(
                     'donationDescription'.tr,
                     textAlign: TextAlign.center,
@@ -46,7 +46,7 @@ class DonationPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: UiSpace.xl),
             CleanSectionTitle('donationChoose'.tr),
             if (working)
               const Padding(
@@ -55,7 +55,7 @@ class DonationPage extends StatelessWidget {
               ),
             for (final product in products) ...[
               CleanPanel(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: UiSpace.panel,
                 onTap: service.canDonate(product)
                     ? () => service.donate(product)
                     : null,
@@ -66,13 +66,13 @@ class DonationPage extends StatelessWidget {
                       1 => Icons.favorite_outline,
                       _ => Icons.auto_awesome_outlined,
                     }),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: UiSpace.lg),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(product.title, style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: UiSpace.xs),
                           Text(
                             product.description,
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -82,7 +82,7 @@ class DonationPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: UiSpace.sm),
                     if (service.pendingIds.contains(product.id))
                       const Icon(Icons.schedule)
                     else
@@ -96,7 +96,7 @@ class DonationPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.md),
             ],
             if (message.isNotEmpty)
               Padding(
@@ -110,7 +110,7 @@ class DonationPage extends StatelessWidget {
                             : Icons.info_outline,
                         color: colors.primary,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: UiSpace.md),
                       Expanded(child: Text(message.tr)),
                     ],
                   ),
@@ -130,7 +130,7 @@ class DonationPage extends StatelessWidget {
                 onPressed: working ? null : service.loadProducts,
                 child: Text('retry'.tr),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             Text(
               'donationDisclaimer'.tr,
               textAlign: TextAlign.center,

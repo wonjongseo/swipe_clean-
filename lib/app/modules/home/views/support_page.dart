@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/ui_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -55,29 +56,29 @@ class _SupportPageState extends State<SupportPage> {
       appBar: AppBar(title: Text('supportTitle'.tr)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(18),
+          padding: UiSpace.panel,
           children: [
             Text('supportSubtitle'.tr,
                 style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.md),
             Text('supportPrivacy'.tr),
-            const SizedBox(height: 20),
+            const SizedBox(height: UiSpace.lg),
             FilledButton.icon(
               onPressed: _opening ? null : () => _open(bug: true),
               icon: const Icon(Icons.bug_report_outlined),
               label: Text('supportBug'.tr),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.sm),
             OutlinedButton.icon(
               onPressed: _opening ? null : () => _open(bug: false),
               icon: const Icon(Icons.mail_outline),
               label: Text('supportInquiry'.tr),
             ),
             if (_opening) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.md),
               const LinearProgressIndicator(),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: UiSpace.lg),
             const SelectableText(SupportService.address),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -88,9 +89,9 @@ class _SupportPageState extends State<SupportPage> {
               ),
             ),
             if (_fallback != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.md),
               Text('supportOpenFailed'.tr),
-              const SizedBox(height: 8),
+              const SizedBox(height: UiSpace.sm),
               SelectableText(_fallback!),
               OutlinedButton.icon(
                 onPressed: () => _copy(_fallback!),

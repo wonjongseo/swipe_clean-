@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../core/theme/ui_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -170,16 +171,16 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
     child:Scaffold(appBar:AppBar(title:Text('copyTitle'.tr)),
       body:SafeArea(child:Obx((){
         final enabled=allowed && !preparing && !saving;
-        return ListView(padding:const EdgeInsets.all(16),children:[
+        return ListView(padding:UiSpace.panel,children:[
           Text((widget.isVideo?'videoCopyNotice':'photoCopyNotice').tr),
-          const SizedBox(height:12),
-          if(widget.isVideo) Wrap(spacing:8,children:[
+          const SizedBox(height: UiSpace.md),
+          if(widget.isVideo) Wrap(spacing: UiSpace.sm,children:[
             for(final v in [720,1080]) ChoiceChip(label:Text('${v}p'),selected:height==v,
               onSelected:enabled?(_)=>setState(()=>height=v):null),
           ]) else ...[
             SwitchListTile(title:Text('privacyCopy'.tr),value:privacy,
               onChanged:enabled?(v)=>setState(()=>privacy=v):null),
-            Wrap(spacing:8,children:[
+            Wrap(spacing: UiSpace.sm,children:[
               for(final v in [1280,1920,4096]) ChoiceChip(label:Text('$v px'),selected:edge==v,
                 onSelected:enabled?(_)=>setState(()=>edge=v):null),
             ]),

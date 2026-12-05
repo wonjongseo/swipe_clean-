@@ -65,19 +65,19 @@ class _StatisticsPageState extends State<StatisticsPage> {
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 itemCount: rows.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: UiSpace.sm),
                 itemBuilder: (context, i) {
                   final row = rows[i];
                   return CleanPanel(child: Row(children: [
                     const CleanIcon(Icons.bar_chart_rounded),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: UiSpace.md),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${row['period']}', style: Theme.of(context).textTheme.titleMedium),
                       Text('${'deleted'.tr}: ${row['count']} · ${'reviewed'.tr}: ${row['reviewed']}',
                         style: Theme.of(context).textTheme.bodySmall),
                       Text('${'unknown'.tr}: ${row['unknown']}', style: Theme.of(context).textTheme.bodySmall),
                     ])),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: UiSpace.sm),
                     Flexible(child: Text(formatBytes(row['bytes'] as num?), textAlign: TextAlign.end,
                       style: Theme.of(context).textTheme.titleSmall)),
                   ]));
