@@ -59,11 +59,11 @@ void main() {
       final photoRect = tester.getRect(photo);
       expect(tester.getSize(photo), Size(size.width, size.height - 240));
       expect(tester.getSize(find.byKey(_headerKey)).width, size.width - 32);
-      expect(tester.getSize(find.byKey(_detailsKey)).width, size.width - 34);
-      expect(tester.getSize(find.byKey(_filmstripKey)).width, size.width - 24);
+      expect(tester.getSize(find.byKey(_detailsKey)).width, size.width - 32);
+      expect(tester.getSize(find.byKey(_filmstripKey)).width, size.width - 32);
       expect(
         tester.getSize(find.byKey(_decisionsKey)),
-        Size(size.width - 24, 54),
+        Size(size.width - 32, 54),
       );
       expect(
         photoRect.top - tester.getRect(find.byKey(_headerKey)).bottom,
