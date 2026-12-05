@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ui_spacing.dart';
 
 /// 앱 전역의 색상과 컴포넌트 스타일. 사진 원본의 색상에는 영향을 주지 않는다.
 class SwipeTheme {
@@ -59,7 +60,7 @@ class SwipeTheme {
       cardTheme: CardThemeData(
         color: scheme.surface,
         elevation: 0,
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.only(bottom: UiSpace.md),
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
@@ -98,9 +99,19 @@ class SwipeTheme {
           ),
         ),
       ),
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1, space: 1),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(UiSpace.radius),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
       listTileTheme: ListTileThemeData(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: UiSpace.lg, vertical: UiSpace.xs),
+        minTileHeight: 56,
+        horizontalTitleGap: UiSpace.md,
         iconColor: scheme.onSurfaceVariant,
         titleTextStyle: text.titleSmall?.copyWith(color: scheme.onSurface),
         subtitleTextStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),

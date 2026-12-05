@@ -104,9 +104,10 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('savedMediaNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: UiSpace.sm),
             Row(children: [
-              Expanded(child: DropdownButton<int>(
-                isExpanded: true, value: type ?? 0,
+              Expanded(child: CleanDropdown<int>(
+                value: type ?? 0,
                 onChanged: disabled ? null : (v) {
                   setState(() => type = v == 0 ? null : v);
                   load();
@@ -117,9 +118,9 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
                   DropdownMenuItem(value: 2, child: Text('videos'.tr)),
                 ],
               )),
-              const SizedBox(width: 12),
-              Expanded(child: DropdownButton<MediaOrder>(
-                isExpanded: true, value: order,
+              const SizedBox(width: UiSpace.md),
+              Expanded(child: CleanDropdown<MediaOrder>(
+                value: order,
                 onChanged: disabled ? null : (v) {
                   if (v == null) return;
                   setState(() => order = v);
@@ -129,6 +130,7 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
                   DropdownMenuItem(value: v, child: Text(v.label.tr))],
               )),
             ]),
+            const SizedBox(height: UiSpace.sm),
             Text('${'loaded'.tr} ${items.length} / $total'),
           ]),
         ),
@@ -139,7 +141,7 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
           : items.isEmpty && !loading
           ? CleanEmptyState(icon: Icons.photo_library_outlined, title: 'empty'.tr)
           : GridView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(UiSpace.lg),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 180, childAspectRatio: .83,
               mainAxisSpacing: 8, crossAxisSpacing: 8,

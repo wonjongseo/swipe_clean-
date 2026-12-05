@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import '../core/theme/ui_spacing.dart';
+export '../core/theme/ui_spacing.dart';
 
 /// 화면마다 달라지던 여백과 테두리를 한 컴포넌트로 통일한다.
 class CleanPanel extends StatelessWidget {
   const CleanPanel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = UiSpace.panel,
     this.onTap,
   });
   final Widget child;
@@ -37,10 +39,10 @@ class CleanSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 12),
+    padding: const EdgeInsets.only(bottom: UiSpace.md),
     child: Row(
       children: [
-        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
         ?trailing,
       ],
     ),
@@ -152,6 +154,132 @@ class CleanDecisionButton extends StatelessWidget {
               Icon(icon, size: 21),
               const SizedBox(width: 6),
               Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// A bounded selection button and a scrollable, checked option sheet.
+/// Returning an index distinguishes a null-valued choice from cancellation.
+class CleanDropdown<T> extends StatelessWidget {
+  const CleanDropdown({
+    super.key, required this.value, required this.items,
+    required this.onChanged, this.label, this.hint,
+  });
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final String? label;
+  final Widget? hint;
+
+  Future<void> _open(BuildContext context) async {
+    final current = items.indexWhere((item) => item.value == value);
+    final index = await showModalBottomSheet<int>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final colors = theme.colorScheme;
+        return SafeArea(
+          top: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * .72,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (label != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      UiSpace.lg, 0, UiSpace.lg, UiSpace.md,
+                    ),
+                    child: Text(label!, style: theme.textTheme.titleLarge),
+                  ),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(
+                      UiSpace.md, 0, UiSpace.md, UiSpace.lg,
+                    ),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: UiSpace.xs),
+                    itemBuilder: (_, i) {
+                      final item = items[i];
+                      final selected = current == i;
+                      final child = item.child;
+                      return ListTile(
+                        enabled: item.enabled,
+                        selected: selected,
+                        selectedTileColor: colors.primaryContainer,
+                        selectedColor: colors.onPrimaryContainer,
+                        title: child is Text && child.data != null
+                            ? Text(child.data!)
+                            : child,
+                        trailing: selected
+                            ? const Icon(Icons.check_rounded)
+                            : const SizedBox(width: 24),
+                        onTap: item.enabled
+                            ? () => Navigator.of(sheetContext).pop(i)
+                            : null,
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!context.mounted || index == null) return;
+    onChanged?.call(items[index].value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final index = items.indexWhere((item) => item.value == value);
+    final selected = index >= 0 ? items[index].child : hint;
+    final enabled = onChanged != null && items.any((item) => item.enabled);
+    return SizedBox(
+      width: double.infinity,
+      child: Semantics(
+        label: label,
+        child: OutlinedButton(
+          onPressed: enabled ? () => _open(context) : null,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, UiSpace.control),
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.md, vertical: UiSpace.sm,
+            ),
+            backgroundColor: colors.surface,
+            foregroundColor: colors.onSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(UiSpace.radius),
+            ),
+            textStyle: theme.textTheme.bodyMedium,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: DefaultTextStyle.merge(
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  child: selected ?? const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(width: UiSpace.xs),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
             ],
           ),
         ),
