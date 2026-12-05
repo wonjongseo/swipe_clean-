@@ -10,7 +10,7 @@
 
 ## Google Play 사진·동영상 권한 선언 초안 (영문)
 
-SwipeClean is a photo and video library management app. Its primary purpose is to let users repeatedly review their media library, find duplicate/similar photos and large videos, and manage deletion candidates. Full or user-limited library access is used for on-device indexing and analysis across the accessible library. A one-time picker does not support continuous library-wide comparison, incremental discovery and review across albums. The app respects limited access and can operate on the accessible selection. Actual deletion requires explicit user confirmation and the OS deletion flow. Media is not uploaded to a developer server. No all-files access permission is requested. The app includes ads; SDK disclosures are handled separately.
+JgSwipeClean is a photo and video library management app. Its primary purpose is to let users repeatedly review their media library, find duplicate/similar photos and large videos, and manage deletion candidates. Full or user-limited library access is used for on-device indexing and analysis across the accessible library. A one-time picker does not support continuous library-wide comparison, incremental discovery and review across albums. The app respects limited access and can operate on the accessible selection. Actual deletion requires explicit user confirmation and the OS deletion flow. Media is not uploaded to a developer server. No all-files access permission is requested. The app includes ads; SDK disclosures are handled separately.
 
 이 문안은 심사 승인을 보장하지 않는다. 접근 권한 화면, 정리/분석 화면, 삭제 확인을 보여주는 샘플 미디어 데모를 콘솔에 제출한다.
 

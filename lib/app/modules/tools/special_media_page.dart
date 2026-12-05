@@ -82,7 +82,7 @@ class _SpecialMediaPageState extends State<SpecialMediaPage> with WidgetsBinding
         more=rows.length==100;
       });
     }catch(_){
-      if(mounted && token==generation) Get.snackbar('SwipeClean','loadError'.tr);
+      if(mounted && token==generation) Get.snackbar('appName'.tr,'loadError'.tr);
     }finally{
       if(mounted && token==generation) setState(()=>running=false);
     }
@@ -91,7 +91,7 @@ class _SpecialMediaPageState extends State<SpecialMediaPage> with WidgetsBinding
   Future<void> review(List<MediaRecord> items,String title) async {
     if(!allowed || running) return;
     final ids=items.where((item)=>item.state==ReviewState.unreviewed).take(500).map((item)=>item.id).toList();
-    if(ids.isEmpty){Get.snackbar('SwipeClean','routineNoItems'.tr);return;}
+    if(ids.isEmpty){Get.snackbar('appName'.tr,'routineNoItems'.tr);return;}
     await Get.to(()=>SwipePage(type:1,ids:ids,title:title));
   }
 

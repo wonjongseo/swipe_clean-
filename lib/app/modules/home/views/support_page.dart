@@ -37,7 +37,7 @@ class _SupportPageState extends State<SupportPage> {
       _opening = true;
       _fallback = null;
     });
-    final subject = 'SwipeClean - ${(bug ? 'supportBug' : 'supportInquiry').tr}';
+    final subject = '${'appName'.tr} - ${(bug ? 'supportBug' : 'supportInquiry').tr}';
     final template = (bug ? 'supportBugTemplate' : 'supportInquiryTemplate').tr;
     final diagnostics = await SupportService.diagnostics();
     if (!mounted) return;
