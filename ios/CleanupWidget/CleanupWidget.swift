@@ -28,7 +28,7 @@ struct CleanupWidgetView: View {
 
     var content: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Label("SwipeClean", systemImage: "photo.stack")
+            Label(SwipeSystem.localized("App display name"), systemImage: "photo.stack")
                 .font(.caption.weight(.semibold))
             if let value = entry.summary {
                 Text("\(value.today) / \(value.goal)").font(.title2.weight(.bold))
@@ -71,7 +71,7 @@ struct CleanupHomeWidget: Widget {
         StaticConfiguration(kind: "CleanupHomeWidget", provider: CleanupProvider()) { entry in
             CleanupWidgetView(entry: entry)
         }
-        .configurationDisplayName("SwipeClean")
+        .configurationDisplayName(SwipeSystem.localized("App display name"))
         .description(SwipeSystem.localized("Review photos at your pace."))
         .supportedFamilies(families)
     }
@@ -82,7 +82,7 @@ struct CleanupProgressWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CleanupActivityAttributes.self) { context in
             VStack(alignment: .leading) {
-                Text("SwipeClean")
+                Text(SwipeSystem.localized("App display name"))
                 Text("\(context.state.processed) / \(context.state.total)")
                 ProgressView(value: Double(context.state.processed), total: Double(max(1, context.state.total)))
             }.padding().widgetURL(SwipeSystem.url("analyze"))
@@ -113,7 +113,7 @@ struct CleanupControl: ControlWidget {
                 Label("Today's cleanup", systemImage: "photo.stack")
             }
         }
-        .displayName("SwipeClean")
+        .displayName("App display name")
         .description("Open today's photo review.")
     }
 }

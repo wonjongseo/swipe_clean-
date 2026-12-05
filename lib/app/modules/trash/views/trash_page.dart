@@ -96,7 +96,7 @@ class _TrashPageState extends State<TrashPage> {
     } catch (_) {
       if (mounted && generation == _loadGeneration) {
         setState(() => failed = true);
-        Get.snackbar('SwipeClean', 'loadError'.tr);
+        Get.snackbar('appName'.tr, 'loadError'.tr);
       }
     } finally {
       if (mounted && generation == _loadGeneration) {
@@ -118,7 +118,7 @@ class _TrashPageState extends State<TrashPage> {
       );
       if (!mounted) return;
       if (revision != c.revision.value || !c.ready.value) {
-        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+        Get.snackbar('appName'.tr, 'staleCandidates'.tr);
         return;
       }
       setState(() {
@@ -126,7 +126,7 @@ class _TrashPageState extends State<TrashPage> {
         for (final item in rows) { selected[item.id] = item; }
       });
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'batchSelectFailed'.tr);
     } finally {
       if (mounted) {
         setState(() => working = false);
@@ -149,9 +149,9 @@ class _TrashPageState extends State<TrashPage> {
         sizeAttempts.add(item.id);
         await c.measureSize(item);
       }
-      if (mounted) Get.snackbar('SwipeClean', 'sizeCalculated'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'sizeCalculated'.tr);
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'sizeUpdateFailed'.tr);
     } finally {
       if (mounted) {
         setState(() => working = false);
@@ -166,9 +166,9 @@ class _TrashPageState extends State<TrashPage> {
     final candidates = selected.values.toList();
     try {
       final count = await c.updateManaged(candidates, state: ReviewState.unreviewed);
-      if (count != candidates.length) Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+      if (count != candidates.length) Get.snackbar('appName'.tr, 'staleCandidates'.tr);
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'candidateRemoveFailed'.tr);
     } finally {
       if (mounted) {
         setState(() => working = false);
@@ -213,7 +213,7 @@ class _TrashPageState extends State<TrashPage> {
       );
       if (approved != true || !mounted) return;
       if (revision != c.revision.value) {
-        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+        Get.snackbar('appName'.tr, 'staleCandidates'.tr);
         return;
       }
       requested = true;
@@ -266,7 +266,7 @@ class _TrashPageState extends State<TrashPage> {
         );
       }
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'deletionFailed'.tr);
     } finally {
       if (mounted) {
         setState(() => working = false);
@@ -394,7 +394,7 @@ class _TrashPageState extends State<TrashPage> {
                         child: InkWell(
                           onTap: disabled ? null : () {
                             if (!marked && selected.length >= batchLimit) {
-                              Get.snackbar('SwipeClean', 'batchLimit'.tr);
+                              Get.snackbar('appName'.tr, 'batchLimit'.tr);
                               return;
                             }
                             setState(() {

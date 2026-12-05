@@ -109,7 +109,7 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
     } catch (_) {
       if(generation==token) {
         await _clear();
-        if(mounted) Get.snackbar('SwipeClean','copyUnavailable'.tr);
+        if(mounted) Get.snackbar('appName'.tr,'copyUnavailable'.tr);
       }
     } finally {
       if(mounted && generation==token) setState(()=>preparing=false);
@@ -142,11 +142,11 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
       } catch (_) { /* OS 저장은 성공했으나 사본 검증 불가 */ }
       if(mounted) {
         setState(()=>saved=true);
-        Get.snackbar('SwipeClean',(verified==null?'copySavedUnverified':'copySaved').tr);
+        Get.snackbar('appName'.tr,(verified==null?'copySavedUnverified':'copySaved').tr);
       }
       unawaited(c.sync());
     } catch (_) {
-      if(mounted) Get.snackbar('SwipeClean','error'.tr);
+      if(mounted) Get.snackbar('appName'.tr, 'copySaveFailed'.tr);
     } finally {
       if(mounted) {
         setState(()=>saving=false);
@@ -161,8 +161,8 @@ class _MediaCopyPageState extends State<MediaCopyPage> with WidgetsBindingObserv
     if(bytes==null || !isMetadataFreeJpeg(bytes) || saving || preparing || !allowed) return;
     try {
       final ok=await channel.invokeMethod<bool>('shareJpegCopy',{'bytes':bytes}) ?? false;
-      if(!ok && mounted) Get.snackbar('SwipeClean','error'.tr);
-    } catch (_) { if(mounted) Get.snackbar('SwipeClean','error'.tr); }
+      if(!ok && mounted) Get.snackbar('appName'.tr, 'shareFailed'.tr);
+    } catch (_) { if(mounted) Get.snackbar('appName'.tr, 'shareFailed'.tr); }
   }
 
   @override

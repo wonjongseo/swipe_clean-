@@ -180,7 +180,7 @@ internal object SystemFeatures {
             if (Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(REMINDER_CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE) {
                 val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, REMINDER_CHANNEL) else Notification.Builder(context)
                 manager.notify(REMINDER_ID, builder.setSmallIcon(android.R.drawable.ic_menu_gallery)
-                    .setContentTitle("SwipeClean").setContentText(context.getString(R.string.reminder_text))
+                    .setContentTitle(context.getString(R.string.app_name)).setContentText(context.getString(R.string.reminder_text))
                     .setContentIntent(pending(context, "today_review", 3103)).setAutoCancel(true)
                     .setVisibility(Notification.VISIBILITY_PRIVATE).build())
             }

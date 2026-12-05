@@ -104,7 +104,7 @@ class SwipeCleanApp extends StatelessWidget {
   final ThemeMode mode;
   @override
   Widget build(BuildContext context) => GetMaterialApp(
-    title: 'SwipeClean',
+    onGenerateTitle: (_) => 'appName'.tr,
     debugShowCheckedModeBanner: false,
     translations: AppTranslations(),
     locale: locale ?? AppLanguages.resolve(device: Get.deviceLocale),

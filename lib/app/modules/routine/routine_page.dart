@@ -56,7 +56,7 @@ class _RoutinePageState extends State<RoutinePage> {
       if (!mounted) return;
       if (!c.ready.value || !c.permission.value.hasAccess || c.busy.value) return;
       if (ids.isEmpty) {
-        Get.snackbar('SwipeClean', 'routineNoItems'.tr);
+        Get.snackbar('appName'.tr, 'routineNoItems'.tr);
         return;
       }
       await Get.to(() => SwipePage(
@@ -64,7 +64,7 @@ class _RoutinePageState extends State<RoutinePage> {
         title: ('routine_$mode').tr,
       ));
     } catch (_) {
-      if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'loadError'.tr);
     } finally {
       if (mounted) {
         setState(() {
@@ -186,9 +186,9 @@ class _RoutinePageState extends State<RoutinePage> {
                       const SizedBox(height: UiSpace.md),
                       OutlinedButton.icon(
                         onPressed: () async {
-                          final text = "SwipeClean · ${'routineGoal'.tr}: $today / $goal · ${'routineWeek'.tr}: ${data['week']}";
+                          final text = "${'appName'.tr} · ${'routineGoal'.tr}: $today / $goal · ${'routineWeek'.tr}: ${data['week']}";
                           if (!await SystemBridge.shareSummary(text) && mounted) {
-                            Get.snackbar('SwipeClean','error'.tr);
+                            Get.snackbar('appName'.tr, 'shareFailed'.tr);
                           }
                         },
                         icon:const Icon(Icons.share_outlined),label:Text('shareProgress'.tr)),
@@ -284,7 +284,7 @@ class _RoutineReminderTileState extends State<RoutineReminderTile> {
       final ok = await SystemBridge.reminder(enabled: enabled, hour: time.hour, minute: time.minute, weekdays: mask);
       if (!ok) {
         await repository.setSetting('routineReminder', '');
-        Get.snackbar('SwipeClean', 'routineReminderUnavailable'.tr);
+        Get.snackbar('appName'.tr, 'routineReminderUnavailable'.tr);
       } else {
         await repository.setSetting('routineReminderDays', '$mask');
         await repository.setSetting('routineReminder',

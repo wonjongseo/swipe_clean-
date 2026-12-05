@@ -529,7 +529,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
           await _refreshProtectedAlbums(available);
         }
       } catch (_) {
-        Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr);
+        Get.snackbar('appName'.tr,'protectedAlbumUnavailable'.tr);
         return 0;
       }
       final eligible = <String>[];

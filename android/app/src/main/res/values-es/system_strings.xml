@@ -1,4 +1,5 @@
 <resources>
+  <string name="app_name">SwipeClean</string>
   <string name="widget_today">Limpieza de hoy</string>
   <string name="widget_memory">Un día como hoy</string>
   <string name="widget_analysis">Análisis de fotos</string>

@@ -48,7 +48,7 @@ Organize photos with simple swipes. Find duplicate and similar pictures, review 
 ```text
 Clean up your photo library with a simple swipe!
 
-SwipeClean helps you review photos and videos, keep favorite memories, and manage storage at your own pace.
+JgSwipeClean helps you review photos and videos, keep favorite memories, and manage storage at your own pace.
 
 ■ Easy swipe cleanup
 Swipe left to mark an item for deletion or right to keep it. Preview photos and videos, undo decisions, and review candidates before confirming deletion.
@@ -178,7 +178,7 @@ SwipeCleanは、写真や動画を直感的なスワイプ操作で整理でき�
 ### Name
 
 ```text
-SwipeClean - 사진 정리
+JgSwipeClean - 사진 정리
 ```
 
 ### Subtitle
@@ -196,7 +196,7 @@ SwipeClean - 사진 정리
 ### Description
 
 ```text
-SwipeClean은 사진과 동영상을 간편한 스와이프 동작으로 정리하는 사진 관리 앱입니다.
+JgSwipeClean은 사진과 동영상을 간편한 스와이프 동작으로 정리하는 사진 관리 앱입니다.
 
 ■ 스와이프로 간편하게
 왼쪽으로 스와이프하면 삭제 후보, 오른쪽으로 스와이프하면 보존으로 분류합니다. 사진과 동영상 미리보기, 되돌리기, 삭제 전 확인을 지원합니다.
@@ -400,7 +400,7 @@ duplicados,similares,borrar,espacio,almacenamiento,álbum,vídeo,comprimir,captu
 ## App Review Notes (English)
 
 ```text
-SwipeClean is a photo and video library management app. No account or sign-in is required. Photo library access is used for on-device indexing, review, duplicate/similar photo analysis, and storage management. Swiping left adds an item to deletion candidates; actual deletion requires explicit user confirmation and the OS deletion flow. The app contains Google AdMob ads and optional consumable in-app purchases for supporting the developer. Tips are repeatable, do not unlock features and do not remove ads. Core photo organization features do not require a purchase. Review using sample media only.
+JgSwipeClean is a photo and video library management app. No account or sign-in is required. Photo library access is used for on-device indexing, review, duplicate/similar photo analysis, and storage management. Swiping left adds an item to deletion candidates; actual deletion requires explicit user confirmation and the OS deletion flow. The app contains Google AdMob ads and optional consumable in-app purchases for supporting the developer. Tips are repeatable, do not unlock features and do not remove ads. Core photo organization features do not require a purchase. Review using sample media only.
 ```
 
 ## 스크린샷 제출

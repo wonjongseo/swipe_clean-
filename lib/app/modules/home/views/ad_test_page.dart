@@ -79,7 +79,7 @@ class AdTestPage extends StatelessWidget {
                     ? () async {
                         if (!await interstitial.showTestInterstitial() &&
                             context.mounted) {
-                          Get.snackbar('SwipeClean', 'adTestNotReady'.tr);
+                          Get.snackbar('appName'.tr, 'adTestNotReady'.tr);
                         }
                       }
                     : null,

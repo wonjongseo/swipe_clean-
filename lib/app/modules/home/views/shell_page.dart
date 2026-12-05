@@ -236,7 +236,7 @@ class _ShellPageState extends State<ShellPage> with WidgetsBindingObserver {
                   child: const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 20),
                 ),
                 const SizedBox(width: UiSpace.sm),
-                const Flexible(child: Text('SwipeClean', overflow: TextOverflow.ellipsis)),
+                Flexible(child: Text('appName'.tr, overflow: TextOverflow.ellipsis)),
               ])
             : Text(labels[index].tr),
         actions: [
@@ -830,7 +830,7 @@ class _AlbumPageState extends State<AlbumPage> {
         });
       }
     } catch (_) {
-      Get.snackbar('SwipeClean', 'loadError'.tr);
+      Get.snackbar('appName'.tr, 'loadError'.tr);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -864,7 +864,7 @@ class _AlbumPageState extends State<AlbumPage> {
                       type: widget.type,
                     ));
                   } catch (_) {
-                    Get.snackbar('SwipeClean', 'loadError'.tr);
+                    Get.snackbar('appName'.tr, 'loadError'.tr);
                   } finally {
                     if (mounted) setState(() => preparing = false);
                   }
@@ -1026,7 +1026,7 @@ class SettingsPage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 if (!await SystemBridge.requestStoreReview()) {
-                  Get.snackbar('SwipeClean', 'error'.tr);
+                  Get.snackbar('appName'.tr, 'storeReviewUnavailable'.tr);
                 }
               },
             ),
@@ -1050,7 +1050,7 @@ class SettingsPage extends StatelessWidget {
           title: Text('adPrivacy'.tr),
           onTap: () async {
             final result = await Get.find<BannerAdService>().privacyOptions();
-            if (!result) Get.snackbar('SwipeClean', 'adPrivacyUnavailable'.tr);
+            if (!result) Get.snackbar('appName'.tr, 'adPrivacyUnavailable'.tr);
           },
         ),
         ListTile(
@@ -1095,24 +1095,39 @@ class SettingsPage extends StatelessWidget {
           leading: const CleanIcon(Icons.cleaning_services_outlined, size: 38),
           title: Text('cache'.tr),
           onTap: () async {
-            if (Get.isRegistered<LocalAnalysisService>()) {
-              final analysis = Get.find<LocalAnalysisService>();
-              if (analysis.running.value) {
-                Get.snackbar('SwipeClean', 'analysisStopping'.tr);
-                return;
+            try {
+              if (Get.isRegistered<LocalAnalysisService>()) {
+                final analysis = Get.find<LocalAnalysisService>();
+                if (analysis.running.value) {
+                  Get.snackbar('appName'.tr, 'cacheBusy'.tr);
+                  return;
+                }
+                await analysis.clearCache();
+              } else {
+                await c.repository.db.transaction((t) async {
+                  for (final table in ['analysis_members', 'analysis_groups',
+                    'analysis_features', 'smart_categories', 'analysis_preferred',
+                    'media_analysis']) {
+                    await t.delete(table);
+                  }
+                });
               }
-              await analysis.clearCache();
               c.revision.value++;
+              Get.snackbar('appName'.tr, 'cacheCleared'.tr);
+            } catch (_) {
+              Get.snackbar('appName'.tr, 'cacheClearFailed'.tr);
             }
-            await c.repository.db.delete('media_analysis');
-            Get.snackbar('SwipeClean', 'saved'.tr);
           },
         ),
         ListTile(
           leading: const CleanIcon(Icons.restart_alt_rounded, size: 38, danger: true),
           title: Text('reset'.tr),
           onTap: () async {
-            if (c.deleting.value || (Get.isRegistered<LocalAnalysisService>() && Get.find<LocalAnalysisService>().running.value)) return;
+            bool busy() => c.deleting.value || (Get.isRegistered<LocalAnalysisService>() && Get.find<LocalAnalysisService>().running.value);
+            if (busy()) {
+              Get.snackbar('appName'.tr, 'historyResetBusy'.tr);
+              return;
+            }
             final yes = await Get.dialog<bool>(
               AlertDialog(
                 title: Text('reset'.tr),
@@ -1129,10 +1144,17 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             );
-            if (yes == true && !c.deleting.value) {
+            if (yes != true) return;
+            if (busy()) {
+              Get.snackbar('appName'.tr, 'historyResetBusy'.tr);
+              return;
+            }
+            try {
               await c.repository.reset();
               c.revision.value++;
-              Get.snackbar('SwipeClean', 'saved'.tr);
+              Get.snackbar('appName'.tr, 'historyResetDone'.tr);
+            } catch (_) {
+              Get.snackbar('appName'.tr, 'historyResetFailed'.tr);
             }
           },
         ),

@@ -74,7 +74,7 @@ class _SharedReviewPageState extends State<SharedReviewPage> {
         });
       }
     } catch (_) {
-      if (mounted && token == generation) Get.snackbar('SwipeClean', 'loadError'.tr);
+      if (mounted && token == generation) Get.snackbar('appName'.tr, 'loadError'.tr);
     } finally {
       if (mounted && token == generation) setState(() => loading = false);
     }
