@@ -88,7 +88,7 @@ for folder, filename in resource_groups:
         relative_path = f"{folder}/{lang}.lproj/{filename}"
         values = apple_strings(f"ios/{relative_path}")
         check(values.keys() == base.keys(), f"{relative_path}: iOS 키 불일치")
-        check(f'path = "{relative_path}"' in project, f"{relative_path}: Xcode 참조 누락")
+        check(re.search(r'\bpath\s*=\s*"?'+re.escape(relative_path)+r'"?\s*;', project) is not None, f"{relative_path}: Xcode 참조 누락")
         for key, value in values.items():
             check(bool(value.strip()), f"{relative_path}: 빈 문자열 {key}")
             if filename == "AppShortcuts.strings":
@@ -111,10 +111,19 @@ for target, identifier in phases.items():
     match = re.search(rf"(?ms)^\t\t{identifier} /\*[^\n]*?\*/ = \{{.*?files = \((.*?)\);", project)
     check(match is not None, f"{target}: Resources 단계 누락")
     resources = match.group(1)
-    for required in (f"{target}/InfoPlist.strings in {target} Resources", f"Shared/Localizable.strings in {target} Resources"):
-        check(required in resources, f"{target}: {required} 누락")
-    if target == "Runner":
-        check("Runner/AppShortcuts.strings in Runner Resources" in resources, "AppShortcuts 리소스 누락")
+    # Xcode가 주석/경로 따옴표를 정규화해도 실제 PBX 객체 연결로 검증한다.
+    required_groups = {
+        "Runner": ("F10C00000000000000000001", "F10C00000000000000000008", "F10C00000000000000000011"),
+        "CleanupWidget": ("F10C0000000000000000001F", "F10C00000000000000000008"),
+        "ReviewAction": ("F10C00000000000000000018", "F10C00000000000000000008"),
+    }
+    build_ids = re.findall(r'\b[A-F0-9]{24}\b', resources)
+    references = set()
+    for build_id in build_ids:
+        entry = re.search(rf'(?m)^\s*{build_id}\s*(?:/\*.*?\*/\s*)?=\s*\{{isa = PBXBuildFile; fileRef = ([A-F0-9]{{24}})', project)
+        if entry:
+            references.add(entry.group(1))
+    check(set(required_groups[target]) <= references, f"{target}: 실제 현지화 그룹 연결 누락")
 
 native_keys = apple_strings("ios/Shared/en.lproj/Localizable.strings").keys()
 for path in ("ios/Runner/SystemFeatures.swift", "ios/CleanupWidget/CleanupWidget.swift", "ios/ReviewAction/ReviewActionController.swift"):

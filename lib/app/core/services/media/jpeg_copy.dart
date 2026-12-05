@@ -50,7 +50,9 @@ bool isMetadataFreeJpeg(Uint8List bytes) {
     if(marker>=224 && marker<=239) {
       // APP0은 썸네일이 없는 JFIF 고정 16바이트 헤더만 허용한다.
       if(marker!=224 || length!=16 || String.fromCharCodes(bytes.sublist(p+2,p+7))!='JFIF\u0000' ||
-          bytes[p+14]!=0 || bytes[p+15]!=0) return false;
+          bytes[p+14]!=0 || bytes[p+15]!=0) {
+        return false;
+      }
     } else if(marker==254) { return false; }
     if(marker==218) {
       p+=length;

@@ -11,30 +11,83 @@ import 'app/core/translations/app_languages.dart';
 import 'app/core/translations/app_translations.dart';
 import 'app/modules/home/views/shell_page.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // 압축 데이터 캐시와 별도로 Flutter의 디코딩 캐시도 상한을 둔다.
   PaintingBinding.instance.imageCache.maximumSize = 32;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
   // 화면 크기가 바뀌는 폴더블에서도 시작 시의 방향 제한을 고정하지 않는다.
-  await SystemChrome.setPreferredOrientations([]);
-  final repository = CleanupRepository(await AppDatabase.open());
-  final language = await repository.setting('language');
-  final theme = await repository.setting('theme');
-  final mode = ThemeMode.values.firstWhere(
-    (m) => m.name == theme,
-    orElse: () => ThemeMode.system,
-  );
-  Get.put(ThemePreferences(mode));
-  runApp(
-    SwipeCleanApp(
+  runApp(const StartupGate());
+}
+
+class StartupGate extends StatefulWidget {
+  const StartupGate({super.key});
+
+  @override
+  State<StartupGate> createState() => _StartupGateState();
+}
+
+class _StartupGateState extends State<StartupGate> {
+  late Future<SwipeCleanApp> _startup = _initialize();
+
+  Future<SwipeCleanApp> _initialize() async {
+    // 첫 Flutter 프레임을 먼저 표시하고 초기화 실패 시 재시도를 제공한다.
+    try {
+      await SystemChrome.setPreferredOrientations([]);
+    } catch (_) {
+      // 화면 방향 설정 실패는 앱 초기화를 막지 않는다.
+    }
+    final repository = CleanupRepository(await AppDatabase.open());
+    final language = await repository.setting('language');
+    final theme = await repository.setting('theme');
+    final mode = ThemeMode.values.firstWhere(
+      (m) => m.name == theme,
+      orElse: () => ThemeMode.system,
+    );
+    Get.put(ThemePreferences(mode));
+    return SwipeCleanApp(
       repository: repository,
       locale: AppLanguages.resolve(
         saved: language,
         device: WidgetsBinding.instance.platformDispatcher.locale,
       ),
       mode: mode,
-    ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<SwipeCleanApp>(
+    future: _startup,
+    builder: (context, snapshot) {
+      if (snapshot.hasData) return snapshot.data!;
+      final locale = AppLanguages.resolve(device: WidgetsBinding.instance.platformDispatcher.locale);
+      final strings = AppTranslations().keys[locale.toString()] ?? AppTranslations().keys['en']!;
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: locale,
+        supportedLocales: AppLanguages.locales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: SwipeTheme.build(Brightness.light),
+        home: Scaffold(
+          backgroundColor: SwipeTheme.forest,
+          body: SafeArea(child: Center(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.swipe_rounded, color: SwipeTheme.mint, size: 72),
+              const SizedBox(height: 24),
+              if (snapshot.hasError) ...[
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(strings['loadError']!, textAlign: TextAlign.center,
+                    style: const TextStyle(color: SwipeTheme.mint))),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: () => setState(() => _startup = _initialize()),
+                  child: Text(strings['retry']!)),
+              ] else const CircularProgressIndicator(color: SwipeTheme.mint),
+            ],
+          ))),
+        ),
+      );
+    },
   );
 }
 

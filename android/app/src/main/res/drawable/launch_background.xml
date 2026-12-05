@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><solid android:color="#124A40" /></shape></item>
-    <item android:width="128dp" android:height="128dp" android:gravity="center" android:drawable="@mipmap/ic_launcher" />
+    <item><shape><solid android:color="@color/launcher_adaptive_background" /></shape></item>
+    <item android:width="160dp" android:height="160dp" android:gravity="center" android:drawable="@drawable/launcher_adaptive_foreground" />
 </layer-list>

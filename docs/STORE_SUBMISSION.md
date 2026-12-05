@@ -2,9 +2,9 @@
 
 ## 현재 코드 기준
 
-- 신규 등록용 ID 후보: iOS/Android com.visionwill.swipeclean. 이미 등록한 앱이 있다면 기존 ID를 유지해야 한다. ID 변경은 설치 데이터가 별도 앱으로 분리될 수 있다.
+- iOS 확정 등록 ID: com.wonjongseo.swipeclean. Android applicationId는 com.visionwill.swipeclean 유지. ID 변경은 설치 데이터가 별도 앱으로 분리될 수 있다.
 - iOS 최소 지원 15.0 유지, 제출 SDK는 Xcode 26/iOS 26 이상. Android compile/target API 36 이상, minSdk 23 이상 유지. Kotlin namespace는 기존 코드 패키지를 유지한다.
-- iOS App Group `group.com.visionwill.swipeclean`을 프로젝트 및 Runner/CleanupWidget/ReviewAction의 Debug/Profile/Release entitlement에 연결했다. Apple Developer 계정에 동일 그룹을 생성하고 세 App ID에 할당해야 실제 서명이 가능하다. Team은 기존 값 유지.
+- iOS App Group `group.com.wonjongseo.swipeclean`을 프로젝트 및 Runner/CleanupWidget/ReviewAction의 Debug/Profile/Release entitlement에 연결했다. Apple Developer 계정에 동일 그룹을 생성하고 세 App ID에 할당해야 실제 서명이 가능하다. Team은 기존 값 유지.
 - Android 서명: android/key.properties.example 참고. 실제 업로드 키 및 비밀번호는 Git에 저장하지 않는다.
 - 버전 1.1.0+2 유지. 기존 스토어에 업로드한 번호보다 커야 한다면 실제 이력에 따라 조정한다.
 
