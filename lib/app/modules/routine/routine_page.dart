@@ -102,7 +102,7 @@ class _RoutinePageState extends State<RoutinePage> {
         return CleanEmptyState(icon: Icons.lock_outline, title: 'permission'.tr);
       }
       return ListView(
-        padding: UiSpace.panel,
+        padding: UiSpace.page,
         children: [
           if (widget.mode == 'share') ...[
             CleanPanel(child: Text('routineShareNotice'.tr)),
@@ -137,10 +137,14 @@ class _RoutinePageState extends State<RoutinePage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text('routineGoal'.tr),
-                      Text('$today / $goal', style: Theme.of(context).textTheme.headlineLarge),
-                      CleanProgress(value: today / goal),
+                      const SizedBox(height: UiSpace.xs),
+                      CleanProgressLabel(
+                        label: '$today / $goal',
+                        value: goal > 0 ? today / goal : 0,
+                        style: Theme.of(context).textTheme.headlineLarge,
+                      ),
                       const SizedBox(height: UiSpace.md),
-                      Wrap(spacing: UiSpace.sm, children: [
+                      Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children: [
                         for (final value in [10, 20, 50])
                           ChoiceChip(
                             label: Text('$value'),
@@ -163,9 +167,12 @@ class _RoutinePageState extends State<RoutinePage> {
                           child: Text('routineContinue'.tr),
                         ),
                       const SizedBox(height: UiSpace.sm),
-                      Text('${'routineWeek'.tr}: ${data['week']} / ${data['weeklyGoal']}'),
-                      CleanProgress(value: data['week']! / data['weeklyGoal']!),
-                      Wrap(spacing: UiSpace.sm, children: [
+                      CleanProgressLabel(
+                        label: '${'routineWeek'.tr}: ${data['week']} / ${data['weeklyGoal']}',
+                        value: data['weeklyGoal']! > 0 ? data['week']! / data['weeklyGoal']! : 0,
+                      ),
+                      const SizedBox(height: UiSpace.md),
+                      Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children: [
                         for (final value in [70, 140, 350])
                           ChoiceChip(
                             label: Text('$value'),
@@ -176,6 +183,7 @@ class _RoutinePageState extends State<RoutinePage> {
                             },
                           ),
                       ]),
+                      const SizedBox(height: UiSpace.md),
                       OutlinedButton.icon(
                         onPressed: () async {
                           final text = "SwipeClean · ${'routineGoal'.tr}: $today / $goal · ${'routineWeek'.tr}: ${data['week']}";

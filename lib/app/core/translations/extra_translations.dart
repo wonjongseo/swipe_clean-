@@ -502,7 +502,7 @@ const Map<String, String> esTranslations = {
   'toolsSection': "Herramientas y ayuda",
   'dataSection': "Gestión de datos",
   'doneSubtitle': "Ya has revisado todos los elementos de esta colección.",
-  'swipeSideHint': "Izquierda: eliminar después · Derecha: conservar",
+  'swipeSideHint': "Desliza a la izquierda: candidato · a la derecha: conservar",
   'trashEmptySubtitle': "Los candidatos aparecen aquí al deslizar a la izquierda.",
   'analysisThumbnail': "Analizando miniaturas y metadatos",
   'analysisExact': "Comparando originales locales",

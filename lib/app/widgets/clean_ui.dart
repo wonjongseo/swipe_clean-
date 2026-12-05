@@ -287,3 +287,25 @@ class CleanDropdown<T> extends StatelessWidget {
     );
   }
 }
+
+
+/// Keep a visible, consistent gap between a progress label and its track.
+class CleanProgressLabel extends StatelessWidget {
+  const CleanProgressLabel({
+    super.key, required this.label, required this.value, this.style,
+  });
+  final String label;
+  final double value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(label, style: style),
+      const SizedBox(height: UiSpace.sm),
+      CleanProgress(value: value),
+    ],
+  );
+}

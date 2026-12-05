@@ -11,4 +11,6 @@ abstract final class UiSpace {
   static const double radius = 12;
   static const page = EdgeInsets.fromLTRB(lg, sm, lg, xl);
   static const panel = EdgeInsets.all(lg);
+  static const sectionHeader = EdgeInsets.fromLTRB(lg, sm, lg, md);
+  static const sectionBody = EdgeInsets.fromLTRB(lg, 0, lg, xl);
 }

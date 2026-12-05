@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../widgets/clean_ui.dart';
+import '../swipe/widgets/swipe_gesture_card.dart';
 
 /// 시스템 사진 권한과 DB를 사용하지 않는 연습 전용 카드.
 class PracticePage extends StatefulWidget {
@@ -14,8 +16,6 @@ class _PracticePageState extends State<PracticePage> {
   final decisions = <bool>[];
   int target = 500;
   bool confirmed = false;
-  Offset start = Offset.zero;
-  Offset end = Offset.zero;
   static const icons = [Icons.landscape, Icons.wb_sunny, Icons.local_florist];
 
   void advance(bool remove) {
@@ -27,18 +27,19 @@ class _PracticePageState extends State<PracticePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('practiceTitle'.tr)),
-    body: SafeArea(child: Padding(padding: const EdgeInsets.all(20),
+    body: SafeArea(child: Padding(padding: UiSpace.page,
       child: Column(children: [
         Text('practiceNotice'.tr),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.lg),
         Expanded(child: index == icons.length
           ? ListView(children:[
               Text('practiceGoalNotice'.tr),
-              Wrap(spacing:8,children:[
+              Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
                 for(final mb in [500,1000,5000]) ChoiceChip(label:Text('$mb MB'),
                   selected:target==mb,onSelected:confirmed?null:(_)=>setState(()=>target=mb)),
               ]),
               Text("${'goalSelected'.tr}: ${decisions.where((d)=>d).length*200} / $target MB"),
+              const SizedBox(height: UiSpace.sm),
               LinearProgressIndicator(value:(decisions.where((d)=>d).length*200/target).clamp(0,1).toDouble()),
               const SizedBox(height:12),
               Text("${'pending'.tr}: ${decisions.where((d)=>d).length}"),
@@ -54,26 +55,31 @@ class _PracticePageState extends State<PracticePage> {
               },child:Text('confirm'.tr)),
               if(confirmed) Text('practiceDone'.tr),
             ])
-          : LayoutBuilder(builder: (context, constraints) => GestureDetector(
-              onPanStart: (d) { start = d.localPosition; end = start; },
-              onPanUpdate: (d) => end = d.localPosition,
-              onPanEnd: (_) {
-                if ((end.dx - start.dx).abs() >= 10 &&
-                    (end.dx - constraints.maxWidth / 2).abs() >= 1) {
-                  advance(end.dx < constraints.maxWidth / 2);
+          : SwipeGestureCard(
+              key: ValueKey(index),
+              enabled: !confirmed,
+              onDecision: (action) async {
+                if (action != SwipeAction.favorite) {
+                  advance(action == SwipeAction.pendingDeletion);
                 }
               },
-              child: Container(width: double.infinity,
-                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(16)),
-                child: Icon(icons[index], size: 100)),
-            ))),
-        const SizedBox(height: 12),
+              onInteractionChanged: (_) {},
+              onTap: () {},
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icons[index], size: 100),
+              ),
+            )),
+        const SizedBox(height: UiSpace.md),
         Text('$index / ${icons.length}'),
         Row(children: [
           Expanded(child: OutlinedButton(onPressed: index < icons.length ? ()=>advance(true) : null,
             child: Text('trash'.tr))),
-          const SizedBox(width: 12),
+          const SizedBox(width: UiSpace.md),
           Expanded(child: FilledButton(onPressed: index < icons.length ? ()=>advance(false) : null,
             child: Text('keep'.tr))),
         ]),
