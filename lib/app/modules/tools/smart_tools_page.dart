@@ -73,13 +73,14 @@ class _SmartAlbumsPageState extends State<SmartAlbumsPage> {
   }
   Future<void> remove(String name) async {
     final yes = await showDialog<bool>(context: context, builder: (context) =>
-      AlertDialog(title: Text('clear'.tr), content: Text(name), actions: [
+      AlertDialog(title: Text('smartAlbumDelete'.tr), content: Text(name), actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text('cancel'.tr)),
         TextButton(onPressed: () => Navigator.pop(context, true), child: Text('confirm'.tr)),
       ]));
     if (!mounted || yes != true) return;
     try {
-      await tools.saveFilter(name, null);
+      final removed = await tools.saveFilter(name, null);
+      if (mounted) Get.snackbar('appName'.tr, (removed ? 'smartAlbumDeleted' : 'smartAlbumSaveFailed').tr);
       reload();
     } catch (_) {
       if (mounted) Get.snackbar('appName'.tr, 'error'.tr);
@@ -108,7 +109,7 @@ class _SmartAlbumsPageState extends State<SmartAlbumsPage> {
             CleanPanel(padding: EdgeInsets.zero, child: ListTile(
               leading: const CleanIcon(Icons.bookmark_outline),
               title: Text(entry.key), onTap: () => open(entry.value),
-              trailing: IconButton(tooltip: 'clear'.tr,
+              trailing: IconButton(tooltip: 'smartAlbumDelete'.tr,
                 icon: const Icon(Icons.delete_outline), onPressed: () => remove(entry.key)),
             )),
             const SizedBox(height: UiSpace.md),
@@ -261,9 +262,9 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
     try {
       final saved = await tools.saveFilter(name, {'type':type,'state':state,'day':day?.millisecondsSinceEpoch,
         'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag,'aspect':aspect,'category':category});
-      if (mounted) Get.snackbar('appName'.tr, (saved ? 'saved' : 'error').tr);
+      if (mounted) Get.snackbar('appName'.tr, (saved ? 'smartAlbumSaved' : 'smartAlbumSaveFailed').tr);
     } catch (_) {
-      if (mounted) Get.snackbar('appName'.tr, 'error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'smartAlbumSaveFailed'.tr);
     }
   }
 
@@ -391,7 +392,10 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
         SliverToBoxAdapter(child: Padding(padding: UiSpace.sectionHeader, child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch, spacing: UiSpace.sm, children: [
             if (protection) Text('protectNotice'.tr),
-            if (!protection && !goal) Text('smartSearchDetail'.tr),
+            if (!protection && !goal) ...[
+              Text('smartSearchDetail'.tr),
+              Text('smartTagHint'.tr, style: Theme.of(context).textTheme.bodySmall),
+            ],
             Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.xs, children: [
               for (final entry in <int?, String>{null:'all',1:'photos',2:'videos'}.entries)
                 ChoiceChip(label: Text(entry.value.tr), selected: type == entry.key,
@@ -402,6 +406,7 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
             ]),
             Row(children: [
               if (!goal && !protection) Expanded(child: CleanDropdown<String>(
+                label: 'smartReviewFilter'.tr,
                 value: state ?? 'all',
                 items: ['all','unreviewed','kept','pendingDeletion'].map((v) =>
                   DropdownMenuItem(value:v, child: Text(v.tr, overflow: TextOverflow.ellipsis))).toList(),
@@ -411,7 +416,7 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
               Expanded(child: CleanDropdown<int>(
                 value: minimumMb,
                 items: [0, 1, 10, 100, 500].map((v) =>
-                  DropdownMenuItem(value:v, child: Text("${'minSize'.tr}: $v", overflow: TextOverflow.ellipsis))).toList(),
+                  DropdownMenuItem(value:v, child: Text("${'minSize'.tr}: $v MB", overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: enabled ? (v) { if (v != null) _filter(() => minimumMb = v); } : null,
               )),
             ]),
@@ -420,17 +425,17 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
                 icon: const Icon(Icons.calendar_today),
                 label: Text(day == null ? 'eventDay'.tr : MaterialLocalizations.of(context).formatCompactDate(day!)))),
               if (day != null) IconButton(onPressed: enabled ? () => _filter(() { day = null; endDay = null; }) : null,
-                icon: const Icon(Icons.close), tooltip: 'clear'.tr),
+                icon: const Icon(Icons.close), tooltip: 'clearDateFilter'.tr),
             ]),
             TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
-              label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
+              label:Text(endDay == null || day == null ? 'eventRange'.tr : '${MaterialLocalizations.of(context).formatCompactDate(day!)} – ${MaterialLocalizations.of(context).formatCompactDate(endDay!)}')),
             if (!goal && !protection) ...[
               Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
-                for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_$value').tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
+                for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'smartAllRatios'.tr:('aspect_$value').tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
               ]),
-              CleanDropdown<String>(value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
+              CleanDropdown<String>(label: 'smartCategoryFilter'.tr, value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'smartAllCategories'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
               Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
-                ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
+                ChoiceChip(label:Text('smartAllTags'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,
                   onSelected:enabled?(_)=>_filter(()=>tag=name):null),
               ]),
@@ -487,7 +492,11 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
                 onLongPress: enabled && !goal && !protection ? () => _editTags(item) : null,
                 trailing: goal ? Checkbox(value: selected.containsKey(item.id),
                   onChanged: enabled ? (v) => setState(() {
-                    if (v == true && selected.length < 500) selected[item.id] = item;
+                    if (v == true && selected.length >= 500) {
+                      Get.snackbar('appName'.tr, 'batchLimit'.tr);
+                      return;
+                    }
+                    if (v == true) selected[item.id] = item;
                     if (v != true) selected.remove(item.id);
                   }) : null) : protection ? IconButton(
                   tooltip: (protected ? 'protectRemove' : 'protectAdd').tr,

@@ -120,7 +120,7 @@ class _SpecialMediaPageState extends State<SpecialMediaPage> with WidgetsBinding
         FilledButton(onPressed:running?stop:allowed&&more?load:null,
           child:Text((running?'cancel':offset==0?'start':'more').tr)),
         const SizedBox(height:UiSpace.md),
-        Text("${'reviewed'.tr}: $offset"),
+        Text("${'smartScanned'.tr}: $offset"),
         if(running) const LinearProgressIndicator(),
         for(final kind in ['live','raw','burst'])
           if(groups[kind]?.isNotEmpty==true) section(('special_$kind').tr,groups[kind]!),

@@ -1,5 +1,17 @@
 // 기본 영어 키와 일치하는 전체 중국어 간체/스페인어 번역.
 const Map<String, String> zhCnTranslations = {
+  'smartAlbumDelete': "删除保存的筛选条件",
+  'smartAlbumDeleted': "已删除保存的筛选条件。",
+  'smartAlbumSaved': "已保存智能相册。",
+  'smartAlbumSaveFailed': "无法修改筛选条件。",
+  'clearDateFilter': "清除日期筛选",
+  'smartCategoryFilter': "内容分类",
+  'smartAllCategories': "全部分类",
+  'smartAllRatios': "全部宽高比",
+  'smartAllTags': "全部标签",
+  'smartReviewFilter': "整理状态",
+  'smartTagHint': "长按照片即可编辑标签。",
+  'smartScanned': "已扫描",
   'smartToolsIntro': "选择整理方式。",
   'smartSearchDetail': "按日期、大小、类型、分类或标签搜索。",
   'smartStorageDetail': "选择大文件以达到容量目标。",
@@ -348,6 +360,18 @@ const Map<String, String> zhCnTranslations = {
 };
 
 const Map<String, String> esTranslations = {
+  'smartAlbumDelete': "Eliminar filtro guardado",
+  'smartAlbumDeleted': "Filtro guardado eliminado.",
+  'smartAlbumSaved': "Álbum inteligente guardado.",
+  'smartAlbumSaveFailed': "No se pudo cambiar el filtro guardado.",
+  'clearDateFilter': "Quitar filtro de fechas",
+  'smartCategoryFilter': "Categoría de contenido",
+  'smartAllCategories': "Todas las categorías",
+  'smartAllRatios': "Todas las proporciones",
+  'smartAllTags': "Todas las etiquetas",
+  'smartReviewFilter': "Estado de revisión",
+  'smartTagHint': "Mantén pulsada una foto para editar etiquetas.",
+  'smartScanned': "Escaneados",
   'smartToolsIntro': "Elige cómo organizar tu biblioteca.",
   'smartSearchDetail': "Busca por fecha, tamaño, tipo, categoría o etiqueta.",
   'smartStorageDetail': "Selecciona archivos grandes para alcanzar un objetivo.",
