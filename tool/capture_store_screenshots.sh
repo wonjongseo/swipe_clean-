@@ -45,12 +45,12 @@ xcrun simctl ui "$udid" appearance light
 xcrun simctl addmedia "$udid" "$work/samples/"*.jpg
 flutter pub get
 # 동일 ID 앱을 먼저 설치해 전용 시뮬레이터에서만 사진 권한을 부여한다.
-flutter build ios --simulator --debug --dart-define=ADMOB_TEST_MODE=true
+flutter build ios --simulator --debug --dart-define=ADMOB_DISABLED=true
 xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
 xcrun simctl privacy "$udid" grant photos "$bundle"
 flutter drive --debug --no-pub --driver=test_driver/store_screenshots_driver.dart \
   --target=integration_test/store_screenshots_test.dart -d "$udid" \
-  --dart-define=ADMOB_TEST_MODE=true --dart-define=STORE_SCREENSHOT_CAPTURE=true
+  --dart-define=ADMOB_DISABLED=true --dart-define=STORE_SCREENSHOT_CAPTURE=true
 data="$(xcrun simctl get_app_container "$udid" "$bundle" data)"
 source_dir="$data/tmp/swipeclean-store-captures"
 test -d "$source_dir"

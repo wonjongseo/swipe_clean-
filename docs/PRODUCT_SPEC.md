@@ -770,3 +770,10 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 스토어 기본 언어 en-US, ja, ko, zh-Hans, es-ES 등록 문구/심사 정보/후원 상품 안내. 실제 공개 URL 및 심사 조건, 실기기 시작 화면, 최신 CI 및 스크린샷은 별도 검증한다.
 
 - 출시 스크린샷: 실제 앱 기반 별도 iOS simulator 통합 테스트와 전용 13개 샘플 이미지, 5개 언어 × 2 기기 × 6화면 캡처 스크립트 및 검증 워크플로를 추가했다. 신규 시뮬레이터만 사용하고 후보 분류만 한다. 이미지 산출·CI 성공은 아직 미확인.
+
+
+### 광고 스키마 분리 및 설정 UI (2026-12-05)
+- 기본 Runner의 Release 실행/Archive는 실제 광고 정책을 유지하고, `Release-AdTest`는 공식 테스트 광고 전용, `Release-Screenshots`는 배너·전면·광고 동의 및 진단 메뉴 비활성화 전용이다. 두 개발용 스키마는 Archive 대상으로 사용하지 않는다.
+- Flutter CLI의 `ADMOB_DISABLED=true` 또는 `STORE_SCREENSHOT_CAPTURE=true`는 광고를 숨기며, `ADMOB_TEST_MODE=true`보다 우선한다. 캡처 자동화도 광고 없는 모드를 사용한다.
+- 설정의 앱 평가를 고객지원 카드에 배치하고, 개인정보 처리 안내는 개인정보 및 이용 안내 그룹으로 옮겨 상세 정책 설명을 표시한다. 실제 공개 정책 URL과 스토어 개인정보 설정은 별도 검증한다.
+- 소스 변경만 완료. 새 스키마의 CocoaPods/Xcode 및 기기 실행은 검증 필요. 실제 배포는 기본 Runner 스키마만 사용한다.

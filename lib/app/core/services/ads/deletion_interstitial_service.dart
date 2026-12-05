@@ -119,7 +119,7 @@ class DeletionInterstitialService extends GetxService
   bool _reserving = false;
   bool _closed = false;
 
-  String get _unit => kIsWeb
+  String get _unit => kIsWeb || AdTestMode.disabled
       ? ''
       : unitIdFor(
           defaultTargetPlatform,

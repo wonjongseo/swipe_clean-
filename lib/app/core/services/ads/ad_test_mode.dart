@@ -5,10 +5,24 @@ import 'package:get/get.dart';
 class AdTestMode {
   const AdTestMode._();
 
-  static const forced = bool.fromEnvironment(
+  static const _defineForced = bool.fromEnvironment(
     'ADMOB_TEST_MODE',
     defaultValue: false,
   );
+
+  static const _defineDisabled = bool.fromEnvironment('ADMOB_DISABLED');
+  static const _capture = bool.fromEnvironment('STORE_SCREENSHOT_CAPTURE');
+  static bool _schemeTest = false;
+  static bool _schemeHidden = false;
+
+  /// Called only by dedicated development entrypoints before app startup.
+  static void configureForScheme({bool testAds = false, bool hideAds = false}) {
+    _schemeTest = testAds;
+    _schemeHidden = hideAds;
+  }
+
+  static bool get disabled => _defineDisabled || _capture || _schemeHidden;
+  static bool get forced => _defineForced || _schemeTest;
 
   static bool enabledFor({
     required bool releaseMode,
@@ -16,7 +30,7 @@ class AdTestMode {
   }) => !releaseMode || forceTestMode;
 
   static bool get enabled =>
-      enabledFor(releaseMode: kReleaseMode, forceTestMode: forced);
+      !disabled && enabledFor(releaseMode: kReleaseMode, forceTestMode: forced);
 
   static bool get available =>
       enabled &&
