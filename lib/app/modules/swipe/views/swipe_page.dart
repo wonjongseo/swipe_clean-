@@ -410,7 +410,7 @@ class _SwipePageState extends State<SwipePage> {
                     size: 20, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 9),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(item.created.toLocal().toString().split(' ').first,
+                    Text(MaterialLocalizations.of(context).formatCompactDate(item.created.toLocal()),
                       style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text(metadata,
                       style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
