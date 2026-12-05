@@ -236,3 +236,5 @@ App Group 소스 설정은 `group.com.wonjongseo.swipeclean` 및 `ios/Shared/App
 기존 요구 추가 보완: Android 동일 세대 스캔 생략, 특수 미디어 메타데이터 정리, 연습 목표/확인, 큰 화면 NavigationRail, JPEG 검증 및 저장 재검증. 지원 범위와 미구현 사항은 §25 참조. 최신 CI 미확인.
 
 출시용 아이콘: 홈 로고와 동일한 색상/모양을 적용했다. 스토어 5개 언어 문구는 [docs/STORE_METADATA.md](docs/STORE_METADATA.md). 시작 화면 및 최신 CI/실기기 검증 필요.
+
+스토어 스크린샷: [docs/store-screenshots](docs/store-screenshots/README.md). macOS에서 전용 시뮬레이터로 5개 언어 실제 화면을 생성하고 규격을 검사한다. CI 결과 확인 전 제출하지 않는다.

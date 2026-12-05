@@ -1,0 +1,72 @@
+name: Store screenshots (iOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/store-branding-and-metadata']
+    paths:
+      - 'integration_test/store_screenshots_test.dart'
+      - 'test_driver/store_screenshots_driver.dart'
+      - 'tool/capture_store_screenshots.sh'
+      - 'tool/create_screenshot_samples.py'
+      - 'tool/verify_store_screenshots.py'
+      - '.github/workflows/store-screenshots.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install pinned Flutter
+        run: |
+          git clone --depth 1 --branch 3.38.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Capture actual localized app
+        run: bash tool/capture_store_screenshots.sh ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-${{ matrix.device }}
+          path: docs/store-screenshots/${{ matrix.device }}
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # 최초 요청한 전용 브랜치만 변경한다. main에는 자동 커밋하지 않는다.
+    if: github.ref == 'refs/heads/fix/store-branding-and-metadata'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-iphone
+          path: docs/store-screenshots/iphone
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-ipad
+          path: docs/store-screenshots/ipad
+      - name: Validate and commit screenshots
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install --quiet Pillow==11.3.0
+          "$RUNNER_TEMP/check/bin/python" tool/verify_store_screenshots.py docs/store-screenshots
+          remote="$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+          if [[ "$remote" != "$GITHUB_SHA" ]]; then
+            echo "Branch changed; keep artifacts without overwriting newer commits."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/store-screenshots
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'docs: add verified localized iOS simulator screenshots'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

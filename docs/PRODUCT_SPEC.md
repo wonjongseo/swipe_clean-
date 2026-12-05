@@ -768,3 +768,5 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 사용자 지정 홈 로고의 forest/mint 색상, Material Rounded Swipe glyph, 20/34 비율을 iOS/Android 아이콘 및 시작 화면에 반영. OS 마스크 적용을 위해 아이콘의 모서리는 사전 절삭하지 않는다. 기존 iOS LaunchImage 교체, 명시적 크기 및 Flutter 초기화 실패/재시도 화면 추가.
 - 최신 main의 iOS Bundle ID/App Group 회귀를 사용자 확정 ID `com.wonjongseo.swipeclean`으로 다시 일치. Android ID/광고/상품 유지. Xcode 정규화 주석·경로 표현 변경에도 네이티브 번역 실제 리소스 연결 검사 유지.
 - 스토어 기본 언어 en-US, ja, ko, zh-Hans, es-ES 등록 문구/심사 정보/후원 상품 안내. 실제 공개 URL 및 심사 조건, 실기기 시작 화면, 최신 CI 및 스크린샷은 별도 검증한다.
+
+- 출시 스크린샷: 실제 앱 기반 별도 iOS simulator 통합 테스트와 전용 13개 샘플 이미지, 5개 언어 × 2 기기 × 6화면 캡처 스크립트 및 검증 워크플로를 추가했다. 신규 시뮬레이터만 사용하고 후보 분류만 한다. 이미지 산출·CI 성공은 아직 미확인.

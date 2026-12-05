@@ -381,3 +381,7 @@ SwipeClean is a photo and video library management app. No account or sign-in is
 ## 스크린샷 제출
 
 실제 iPhone/iPad 앱 화면을 사용한다. 개인 사진을 사용하지 않으며 테스트용 사진만 넣는다. 최종 제출 전에 각 언어, 화면 크기, 광고·권한 상태 및 표시 내용이 실제 릴리스와 일치하는지 확인한다. 이미지가 생성되지 않은 경우 완료로 처리하지 않는다.
+
+### 실제 시뮬레이터 캡처
+
+[store-screenshots](store-screenshots/README.md)에 5개 언어 × iPhone/iPad × 6화면 자동 캡처 절차를 준비했다. GitHub Actions **Store screenshots (iOS)**에서 실제 앱으로 캡처하며 성공한 파일만 공개한다. 아직 캡처 성공이 확인되지 않았다.

@@ -38,14 +38,14 @@ class _StartupGateState extends State<StartupGate> {
       // 화면 방향 설정 실패는 앱 초기화를 막지 않는다.
     }
     final repository = CleanupRepository(await AppDatabase.open());
-  final language = await repository.setting('language');
-  final theme = await repository.setting('theme');
-  final mode = ThemeMode.values.firstWhere(
-    (m) => m.name == theme,
-    orElse: () => ThemeMode.system,
-  );
-  Get.put(ThemePreferences(mode));
-  return SwipeCleanApp(
+    final language = await repository.setting('language');
+    final theme = await repository.setting('theme');
+    final mode = ThemeMode.values.firstWhere(
+      (m) => m.name == theme,
+      orElse: () => ThemeMode.system,
+    );
+    Get.put(ThemePreferences(mode));
+    return SwipeCleanApp(
       repository: repository,
       locale: AppLanguages.resolve(
         saved: language,
