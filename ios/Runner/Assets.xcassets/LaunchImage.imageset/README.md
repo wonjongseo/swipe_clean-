@@ -1,5 +1,3 @@
-# Launch Screen Assets
+# SwipeClean launch image
 
-You can customize the launch screen with your own desired assets by replacing the image files in this directory.
-
-You can also do it by opening your Flutter project's Xcode project with `open ios/Runner.xcworkspace`, selecting `Runner/Assets.xcassets` in the Project Navigator and dropping in the desired images.
+The image is the same full-bleed forest/mint swipe branding as the app icon. LaunchScreen.storyboard fixes the image view to 120 × 120 pt on a matching forest background, using aspect-fit rather than the old centered, unconstrained bitmap. See ../../../../assets/branding/swipe_icon.svg (repository root) for the vector source.

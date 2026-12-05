@@ -18,6 +18,7 @@ import 'package:swipe_clean/app/modules/swipe/views/swipe_page.dart';
 import 'package:swipe_clean/app/modules/swipe/widgets/swipe_gesture_card.dart';
 import 'package:swipe_clean/app/modules/tools/smart_tools_page.dart';
 import 'package:swipe_clean/app/modules/trash/views/trash_page.dart';
+import 'package:swipe_clean/app/widgets/media_thumbnail.dart';
 
 /// 실제 앱, 실제 PhotoKit, 실제 분석을 사용한다. 전용 새 시뮬레이터에서만 실행.
 /// 사진은 후보로 분류할 뿐 삭제 API나 결제 API를 호출하지 않는다.
@@ -78,6 +79,22 @@ void main() {
     Future<void> visit(Widget page, Finder expected, String locale, String name) async {
       final home = tester.element(find.byType(ShellPage));
       unawaited(Navigator.of(home).push<void>(MaterialPageRoute(builder: (_) => page)));
+      await waitFor(() => find.byType(page.runtimeType).evaluate().isNotEmpty,
+          '$locale / $name route did not open');
+      if (page is AnalysisPage) {
+        await waitFor(() => find.text('analysisResults'.tr).evaluate().isNotEmpty ||
+            find.byType(Scrollable).evaluate().isNotEmpty, 'Analysis view unavailable');
+        final scrollable = find.descendant(
+          of: find.byType(AnalysisPage),
+          matching: find.byType(Scrollable),
+        ).first;
+        await tester.scrollUntilVisible(expected, 250, scrollable: scrollable, maxScrolls: 20);
+        await tester.ensureVisible(expected);
+      }
+      if (page is SmartToolsPage || name == '05-deletion-candidates') {
+        await waitFor(() => find.byType(MediaThumbnail).evaluate().isNotEmpty,
+            '$locale / $name did not load real photos');
+      }
       await capture(locale, name, expected);
       Navigator.of(tester.element(expected.first)).pop();
       await waitFor(() => find.byType(ShellPage).evaluate().isNotEmpty, 'Return home failed');
