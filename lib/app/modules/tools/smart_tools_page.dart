@@ -83,7 +83,7 @@ class _SmartAlbumsPageState extends State<SmartAlbumsPage> {
       if (mounted) Get.snackbar('appName'.tr, (removed ? 'smartAlbumDeleted' : 'smartAlbumSaveFailed').tr);
       reload();
     } catch (_) {
-      if (mounted) Get.snackbar('appName'.tr, 'error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'smartAlbumSaveFailed'.tr);
     }
   }
   @override
@@ -95,8 +95,10 @@ class _SmartAlbumsPageState extends State<SmartAlbumsPage> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) return CleanEmptyState(icon: Icons.error_outline,
-          title: 'loadError'.tr', action: TextButton(onPressed: reload, child: Text('retry'.tr)));
+        if (snapshot.hasError) {
+          return CleanEmptyState(icon: Icons.error_outline,
+            title: 'loadError'.tr, action: TextButton(onPressed: reload, child: Text('retry'.tr)));
+        }
         final rows = snapshot.data ?? {};
         return ListView(padding: UiSpace.page, children: [
           Text('smartAlbumsDetail'.tr),
