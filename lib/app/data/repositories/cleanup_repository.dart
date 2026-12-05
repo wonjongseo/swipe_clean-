@@ -240,6 +240,72 @@ class CleanupRepository {
     await txn.delete('review_events');
     await txn.delete('app_settings', where: 'key=?', whereArgs: ['routineSession']);
   });
+  // A review is a current, distinct classified asset, not a count of button
+  // presses. The undo stack identifies the start of the active review cycle.
+  // If a kept photo's undo stack was cleared (protection/content changes),
+  // retain its last known valid review event as a legacy fallback.
+  // Successfully deleted assets remain reviewed once, on their deletion date.
+  static const _reviewCompletionCte = '''
+    WITH active_cycles AS (
+      SELECT asset_id, MAX(seq) seq
+      FROM cleanup_actions WHERE previous_state='unreviewed'
+      GROUP BY asset_id
+    ), known_reviews AS (
+      SELECT asset_id, MAX(created) created
+      FROM review_events WHERE state IN ('kept','pendingDeletion')
+      GROUP BY asset_id
+    ), last_deletions AS (
+      SELECT asset_id, MAX(created) created FROM cleanup_history
+      GROUP BY asset_id
+    ), current_reviews AS (
+      SELECT m.id, m.type,
+        CASE WHEN m.state='deleted' THEN d.created
+          ELSE COALESCE(a.created, e.created) END AS created
+      FROM media_assets m
+      LEFT JOIN active_cycles c ON c.asset_id=m.id
+      LEFT JOIN cleanup_actions a ON a.seq=c.seq
+      LEFT JOIN known_reviews e ON e.asset_id=m.id
+      LEFT JOIN last_deletions d ON d.asset_id=m.id
+      WHERE (m.visible=1 AND m.state IN ('kept','pendingDeletion'))
+        OR (m.state='deleted' AND d.asset_id IS NOT NULL)
+    )
+  ''';
+
+  /// Daily/weekly goals count photos only; no double counting after reclassification.
+  Future<int> reviewedSince(DateTime from, DateTime until, {int? type}) async {
+    final rows = await db.rawQuery(
+      "$_reviewCompletionCte SELECT COUNT(*) count FROM current_reviews "
+      "WHERE created>=? AND created<?${type == null ? '' : ' AND type=?'}",
+      [from.millisecondsSinceEpoch, until.millisecondsSinceEpoch, if (type != null) type],
+    );
+    return (rows.single['count'] as num).toInt();
+  }
+
+  /// Review totals show current completed assets. Actual OS deletion history
+  /// (including known size and unknown-size counts) remains a separate metric.
+  Future<List<Map<String, Object?>>> statistics(String period) {
+    final format = const {
+      'daily': '%Y-%m-%d',
+      'weekly': '%Y-W%W',
+      'monthly': '%Y-%m',
+    }[period];
+    if (format == null) throw ArgumentError.value(period, 'period');
+    return db.rawQuery("""
+      $_reviewCompletionCte
+      SELECT strftime('$format',created/1000,'unixepoch','localtime') period,
+        SUM(deleted) count, SUM(reviewed) reviewed,
+        COALESCE(SUM(bytes),0) bytes, SUM(unknown) unknown
+      FROM (
+        SELECT created,1 deleted,0 reviewed,bytes,bytes IS NULL unknown
+        FROM cleanup_history
+        UNION ALL
+        SELECT created,0 deleted,1 reviewed,0 bytes,0 unknown
+        FROM current_reviews WHERE created IS NOT NULL
+      )
+      GROUP BY period ORDER BY period DESC LIMIT 100
+    """);
+  }
+
   Future<String?> setting(String key) async {
     final rows = await db.query(
       'app_settings',

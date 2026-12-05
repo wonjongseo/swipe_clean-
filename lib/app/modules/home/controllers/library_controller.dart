@@ -395,6 +395,8 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
   static const _completed =
       "state='deleted' AND id IN (SELECT asset_id FROM cleanup_history)";
   static const _reviewScope = "(visible=1 OR ($_completed))";
+  static const _reviewed =
+      "(visible=1 AND state IN ('kept','pendingDeletion')) OR ($_completed)";
 
   // 동일 revision과 타입에만 집계 결과를 재사용한다.
   Future<List<Map<String, Object?>>> months({int? type}) {
@@ -410,7 +412,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
 
   Future<List<Map<String, Object?>>> _loadMonths(int? type) =>
       repository.db.rawQuery(
-        "SELECT strftime('%Y-%m',created/1000,'unixepoch','localtime') month, COUNT(*) total, SUM(state != 'unreviewed') reviewed, MAX(CASE WHEN visible=1 THEN id END) cover FROM media_assets WHERE $_reviewScope${type == null ? '' : ' AND type=?'} GROUP BY month HAVING SUM(visible=1)>0 ORDER BY month DESC",
+        "SELECT strftime('%Y-%m',created/1000,'unixepoch','localtime') month, COUNT(*) total, SUM($_reviewed) reviewed, MAX(CASE WHEN visible=1 THEN id END) cover FROM media_assets WHERE $_reviewScope${type == null ? '' : ' AND type=?'} GROUP BY month HAVING SUM(visible=1)>0 ORDER BY month DESC",
         type == null ? [] : [type],
       );
 
@@ -419,7 +421,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
       _statsRevision = revision.value;
       _stats = repository.db
           .rawQuery(
-            "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM($_completed),0) completed, COALESCE(SUM(visible=1 AND type=1),0) photos, COALESCE(SUM(visible=1 AND type=2),0) videos, COALESCE(SUM(visible=1 AND favorite=1),0) favorites, COALESCE(SUM(visible=1 AND state='kept'),0) kept, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining, COALESCE(SUM(visible=1 AND state='pendingDeletion'),0) pending, COALESCE(SUM(CASE WHEN visible=1 AND state='pendingDeletion' THEN bytes ELSE 0 END),0) bytes FROM media_assets WHERE $_reviewScope",
+            "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM($_reviewed),0) reviewed, COALESCE(SUM($_completed),0) completed, COALESCE(SUM(visible=1 AND type=1),0) photos, COALESCE(SUM(visible=1 AND type=2),0) videos, COALESCE(SUM(visible=1 AND favorite=1),0) favorites, COALESCE(SUM(visible=1 AND state='kept'),0) kept, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining, COALESCE(SUM(visible=1 AND state='pendingDeletion'),0) pending, COALESCE(SUM(CASE WHEN visible=1 AND state='pendingDeletion' THEN bytes ELSE 0 END),0) bytes FROM media_assets WHERE $_reviewScope",
           )
           .then((rows) => rows.first);
     }
@@ -432,7 +434,7 @@ class LibraryController extends GetxController with WidgetsBindingObserver {
     final args = <Object?>[];
     final filter = MediaScope(type: type, month: month, albumId: albumId, ids: ids).where(args);
     return (await repository.db.rawQuery(
-      "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining FROM media_assets WHERE $_reviewScope AND $filter",
+      "SELECT COALESCE(SUM(visible=1),0) total, COUNT(*) reviewTotal, COALESCE(SUM($_reviewed),0) reviewed, COALESCE(SUM(visible=1 AND state='unreviewed'),0) remaining FROM media_assets WHERE $_reviewScope AND $filter",
       args,
     )).first;
   }

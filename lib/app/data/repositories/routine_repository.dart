@@ -21,20 +21,9 @@ class RoutineRepository {
     await repository.setSetting('routineSession', '');
   }
 
-  /// 되돌려서 미정리 상태인 항목과 접근 불가 항목은 집계하지 않는다.
-  Future<int> reviewedSince(DateTime from, DateTime until) async {
-    final rows = await repository.db.rawQuery('''
-      SELECT COUNT(DISTINCT m.id) count FROM media_assets m
-      JOIN (
-        SELECT asset_id,created FROM cleanup_actions
-        UNION ALL SELECT asset_id,created FROM cleanup_history
-      ) events ON events.asset_id=m.id
-      WHERE m.type=1 AND events.created>=? AND events.created<?
-        AND ((m.visible=1 AND m.state IN ('kept','pendingDeletion'))
-          OR (m.state='deleted' AND m.id IN (SELECT asset_id FROM cleanup_history)))
-    ''', [from.millisecondsSinceEpoch, until.millisecondsSinceEpoch]);
-    return (rows.first['count'] as num).toInt();
-  }
+  /// 미정리로 돌아간 사진을 제외하고 현재 완료된 사진만 한 번씩 센다.
+  Future<int> reviewedSince(DateTime from, DateTime until) =>
+      repository.reviewedSince(from, until, type: 1);
 
   Future<int> weeklyGoal() async {
     final value = int.tryParse(await repository.setting('weeklyGoal') ?? '');
