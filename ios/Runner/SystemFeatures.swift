@@ -125,7 +125,7 @@ final class SystemFeatures {
             center.removePendingNotificationRequests(withIdentifiers: ids)
             guard approved else { DispatchQueue.main.async { result(false) }; return }
             let content = UNMutableNotificationContent()
-            content.title = "SwipeClean"
+            content.title = SwipeSystem.localized("App display name")
             content.body = SwipeSystem.localized("Take a moment to review your photos.")
             content.userInfo = ["swipeRoute": "today_review"]
             let pending = DispatchGroup()
@@ -200,7 +200,7 @@ final class SystemFeatures {
             }
         } else if activityID == nil {
             do {
-                let activity = try Activity.request(attributes: CleanupActivityAttributes(title: "SwipeClean"),
+                let activity = try Activity.request(attributes: CleanupActivityAttributes(title: SwipeSystem.localized("App display name")),
                                                     contentState: state, pushType: nil)
                 activityID = activity.id
             } catch {}

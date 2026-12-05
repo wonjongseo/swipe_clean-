@@ -4,7 +4,9 @@
 "Take a moment to review your photos." = "잠깐 사진을 정리해 보세요.";
 "Open app to refresh" = "앱에서 확인";
 "Review photos at your pace." = "부담 없이 사진을 정리하세요.";
-"Shared items cannot always be matched to the original photo. Open SwipeClean and select the intended photos again. Nothing is copied or deleted." = "공유 항목의 원본을 항상 정확하게 찾을 수는 없어요. SwipeClean에서 사진을 다시 선택해 주세요. 복사하거나 삭제하지 않습니다.";
+"Shared items cannot always be matched to the original photo. Open SwipeClean and select the intended photos again. Nothing is copied or deleted." = "공유 항목의 원본을 항상 정확하게 찾을 수는 없어요. JgSwipeClean에서 사진을 다시 선택해 주세요. 복사하거나 삭제하지 않습니다.";
 "Done" = "완료";
 "Cancel" = "취소";
 "Open today's photo review." = "오늘의 사진 정리 화면을 엽니다.";
+
+"App display name" = "JgSwipeClean";

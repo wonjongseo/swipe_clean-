@@ -4,7 +4,9 @@
 "Take a moment to review your photos." = "Take a moment to review your photos.";
 "Open app to refresh" = "Open app to refresh";
 "Review photos at your pace." = "Review photos at your pace.";
-"Shared items cannot always be matched to the original photo. Open SwipeClean and select the intended photos again. Nothing is copied or deleted." = "Shared items cannot always be matched to the original photo. Open SwipeClean and select the intended photos again. Nothing is copied or deleted.";
+"Shared items cannot always be matched to the original photo. Open SwipeClean and select the intended photos again. Nothing is copied or deleted." = "Shared items cannot always be matched to the original photo. Open JgSwipeClean and select the intended photos again. Nothing is copied or deleted.";
 "Done" = "Done";
 "Cancel" = "Cancel";
 "Open today's photo review." = "Open today's photo review.";
+
+"App display name" = "JgSwipeClean";
