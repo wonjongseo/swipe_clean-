@@ -167,4 +167,78 @@ void main() {
     await tester.tap(card);
     expect(taps, 1);
   });
+
+  testWidgets('right-side touch flips at the exact screen midpoint in both directions', (tester) async {
+    final actions = <SwipeAction>[];
+    final interactions = <bool>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: Center(child: SizedBox(
+        width: 360, height: 450,
+        child: SwipeGestureCard(
+          enabled: true,
+          onDecision: (action) async { actions.add(action); },
+          onInteractionChanged: interactions.add,
+          onTap: () {},
+          child: const ColoredBox(color: Colors.blue),
+        ),
+      ))),
+    ));
+    final card = find.byKey(const ValueKey('swipe-gesture-surface'));
+    final center = tester.view.physicalSize.width / tester.view.devicePixelRatio / 2;
+    final y = tester.getCenter(card).dy;
+    final finger = await tester.startGesture(Offset(center + 70, y));
+    await finger.moveTo(Offset(center + 1, y));
+    await tester.pump();
+    expect(find.text('keep'), findsOneWidget);
+    await finger.moveTo(Offset(center, y));
+    await tester.pump();
+    expect(find.text('keep'), findsNothing);
+    expect(find.text('pending'), findsNothing);
+    await finger.moveTo(Offset(center - 1, y));
+    await tester.pump();
+    expect(find.text('pending'), findsOneWidget);
+    expect(find.text('keep'), findsNothing);
+    await finger.moveTo(Offset(center + 1, y));
+    await tester.pump();
+    expect(find.text('keep'), findsOneWidget);
+    await finger.moveTo(Offset(center - 1, y));
+    await tester.pump();
+    expect(find.text('pending'), findsOneWidget);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(actions, [SwipeAction.pendingDeletion]);
+    expect(interactions, [true, false]);
+
+    final reverse = await tester.startGesture(Offset(center - 70, y));
+    await reverse.moveTo(Offset(center + 1, y));
+    await tester.pump();
+    expect(find.text('keep'), findsOneWidget);
+    await reverse.up();
+    await tester.pumpAndSettle();
+    expect(actions, [SwipeAction.pendingDeletion, SwipeAction.keep]);
+  });
+
+  testWidgets('raw pointer cancellation never saves a decision', (tester) async {
+    final actions = <SwipeAction>[];
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: Center(child: SizedBox(width: 360, height: 450,
+        child: SwipeGestureCard(
+          enabled: true,
+          onDecision: (action) async { actions.add(action); },
+          onInteractionChanged: (_) {},
+          onTap: () {},
+          child: const ColoredBox(color: Colors.blue),
+        ),
+      )),
+    )));
+    final card = find.byKey(const ValueKey('swipe-gesture-surface'));
+    final finger = await tester.startGesture(tester.getCenter(card));
+    await finger.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    expect(find.text('pending'), findsOneWidget);
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(actions, isEmpty);
+  });
+
 }

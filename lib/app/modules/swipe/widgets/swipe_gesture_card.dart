@@ -59,6 +59,8 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
   Offset _travel = Offset.zero;
   Offset _startGlobal = Offset.zero;
   double _lastGlobalX = 0;
+  int? _pointer;
+  static const double _dragSlop = 4;
   SwipeAction? _settlingAction;
   bool _dragging = false;
   bool _settling = false;
@@ -83,25 +85,87 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     widget.onInteractionChanged(active);
   }
 
-  void _start(DragStartDetails details) {
-    if (!widget.enabled || _settling || _dragging) return;
-    _dragging = true;
+  void _pointerDown(PointerDownEvent event) {
+    if (!widget.enabled || _settling || _dragging || _pointer != null ||
+        (event.buttons & kPrimaryButton) == 0) {
+      return;
+    }
+    _pointer = event.pointer;
+    _startGlobal = event.position;
+    _lastGlobalX = event.position.dx;
     _travel = Offset.zero;
-    _startGlobal = details.globalPosition;
-    _lastGlobalX = _startGlobal.dx;
     _settlingAction = null;
-    _animation.stop();
-    _offset.value = Offset.zero;
-    _setActive(true);
   }
 
-  void _update(DragUpdateDetails details) {
-    if (!_dragging || !widget.enabled) return;
-    // 카드의 위치/회전이 바뀌어도 실제 화면 좌표를 기준으로 판정한다.
-    _lastGlobalX = details.globalPosition.dx;
-    _travel = details.globalPosition - _startGlobal;
-    // 감쇠나 이동 보간 없이 손가락의 움직임을 즉시 따른다.
-    _offset.value = _travel;
+  void _pointerMove(PointerMoveEvent event) {
+    if (event.pointer != _pointer || !widget.enabled || _settling) return;
+    // Raw pointer positions are logical coordinates in the Flutter view.
+    // Do not derive the endpoint from a recognizer's accumulated drag delta
+    // or from the translated/rotated card.
+    final travel = event.position - _startGlobal;
+    _lastGlobalX = event.position.dx;
+    _travel = travel;
+    if (!_dragging) {
+      if (travel.distance < _dragSlop) return;
+      _dragging = true;
+      _animation.stop();
+      _setActive(true);
+    }
+    _offset.value = travel;
+  }
+
+  void _pointerUp(
+    PointerUpEvent event, double screenWidth, double width, double height,
+  ) {
+    if (event.pointer != _pointer) return;
+    _pointer = null;
+    final travel = event.position - _startGlobal;
+    _lastGlobalX = event.position.dx;
+    _travel = travel;
+    if (!_dragging) {
+      // A quick movement may finish between pointer-move events.
+      if (travel.distance >= _dragSlop && widget.enabled && !_settling) {
+        _dragging = true;
+        _setActive(true);
+      } else {
+        if (widget.enabled && !_settling && travel.distance < _dragSlop) {
+          widget.onTap();
+        }
+        return;
+      }
+    }
+    _offset.value = travel;
+    unawaited(_finish(
+      widget.enabled
+          ? SwipeMotion.resolve(travel, event.position.dx, screenWidth)
+          : null,
+      width,
+      height,
+    ));
+  }
+
+  void _pointerCancel(PointerCancelEvent event, double width, double height) {
+    if (event.pointer != _pointer) return;
+    _pointer = null;
+    if (_dragging && !_settling) {
+      unawaited(_finish(null, width, height));
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SwipeGestureCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled && !widget.enabled) {
+      _pointer = null;
+      if (_dragging && !_settling) {
+        // Parent rebuilds (e.g. permission changes) must not commit a gesture.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _dragging && !_settling) {
+            unawaited(_finish(null, 0, 0));
+          }
+        });
+      }
+    }
   }
 
   Future<void> _animateTo(Offset target, Duration duration) async {
@@ -166,7 +230,9 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
     builder: (context, constraints) {
       final width = constraints.maxWidth;
       final height = constraints.maxHeight;
-      final screenWidth = MediaQuery.sizeOf(context).width;
+      // PointerEvent.position and the view width use the same logical coordinate system.
+      final view = View.of(context);
+      final screenWidth = view.physicalSize.width / view.devicePixelRatio;
       final next = widget.nextCard;
       // 회전/이동 중 사진이 위아래 조작 영역을 가리지 않도록
       // 고정된 사진 영역 전체에서 자른다. 정지 상태의 모서리는 잘리지 않는다.
@@ -182,48 +248,20 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
                 ),
               ),
             // 이동하는 이미지가 아닌 카드의 고정 영역이 터치 입력을 받는다.
-            MediaQuery(
-              // 이 카드에서만 터치 슬롭을 낮춰 짧은 움직임도 빨리 인식한다.
-              data: MediaQuery.of(context).copyWith(
-                gestureSettings: const DeviceGestureSettings(touchSlop: 4.0),
-              ),
-              child: Listener(
-                onPointerCancel: (_) {
-                  // 시스템 취소는 손을 뗀 동작이 아니다. 승인된 pan이
-                  // onPanEnd를 호출하더라도 먼저 취소하여 분류하지 않는다.
-                  if (_dragging && !_settling) {
-                    unawaited(_finish(null, width, height));
-                  }
-                },
-                child: GestureDetector(
-                key: const ValueKey('swipe-gesture-surface'),
-                behavior: HitTestBehavior.opaque,
-                dragStartBehavior: DragStartBehavior.down,
-                onPanStart: widget.enabled ? _start : null,
-                onPanUpdate: widget.enabled ? _update : null,
-                onPanEnd: widget.enabled
-                    ? (details) {
-                        if (!_dragging || _settling) return;
-                        // 드래그 종료 이벤트의 실제 화면 위치를 사용한다.
-                        _lastGlobalX = details.globalPosition.dx;
-                        _travel = details.globalPosition - _startGlobal;
-                        unawaited(_finish(
-                          SwipeMotion.resolve(
-                            _travel,
-                            _lastGlobalX,
-                            screenWidth,
-                          ),
-                          width,
-                          height,
-                        ));
-                      }
-                    : null,
-                onPanCancel: widget.enabled
-                    ? () => unawaited(_finish(null, width, height))
-                    : null,
+            Listener(
+              key: const ValueKey('swipe-gesture-surface'),
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _pointerDown,
+              onPointerMove: _pointerMove,
+              onPointerUp: (event) => _pointerUp(event, screenWidth, width, height),
+              onPointerCancel: (event) => _pointerCancel(event, width, height),
+              child: Semantics(
+                button: widget.enabled,
                 onTap: widget.enabled
                     ? () {
-                        if (!_settling && !_dragging) widget.onTap();
+                        if (!_settling && !_dragging && _pointer == null) {
+                          widget.onTap();
+                        }
                       }
                     : null,
                 child: ValueListenableBuilder<Offset>(
@@ -266,7 +304,6 @@ class _SwipeGestureCardState extends State<SwipeGestureCard>
                       ),
                     );
                   },
-                ),
                 ),
               ),
             ),
