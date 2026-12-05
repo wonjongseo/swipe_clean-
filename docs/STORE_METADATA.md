@@ -4,43 +4,47 @@
 
 ## 공통 입력
 
-| 항목 | 값 |
-|---|---|
-| Platform | iOS (iPhone/iPad) |
-| Bundle ID | `com.wonjongseo.swipeclean` |
-| SKU | `swipeclean-ios` (이미 생성한 SKU 유지) |
-| Primary category | Utilities |
-| Secondary category | Photo & Video |
-| Price | Free |
-| Version | 1.1.0 (현재 pubspec 기준, 이미 제출한 버전보다 높게 설정) |
-| Support URL | https://wonjongseo.github.io/swipeclean/support.html |
-| Marketing URL | https://wonjongseo.github.io/swipeclean/ |
-| Privacy policy | https://wonjongseo.github.io/swipeclean/privacy.html |
-| Support email | visionwill3322@gmail.com |
-| Copyright | 2026 + 실제 저작권자명 |
-| Sign-in required | No |
-| Release | Manual release 추천 |
+| 항목               | 값                                                        |
+| ------------------ | --------------------------------------------------------- |
+| Platform           | iOS (iPhone/iPad)                                         |
+| Bundle ID          | `com.wonjongseo.swipeclean`                               |
+| SKU                | `swipeclean-ios` (이미 생성한 SKU 유지)                   |
+| Primary category   | Utilities                                                 |
+| Secondary category | Photo & Video                                             |
+| Price              | Free                                                      |
+| Version            | 1.1.0 (현재 pubspec 기준, 이미 제출한 버전보다 높게 설정) |
+| Support URL        | https://wonjongseo.github.io/swipeclean/support.html      |
+| Marketing URL      | https://wonjongseo.github.io/swipeclean/                  |
+| Privacy policy     | https://wonjongseo.github.io/swipeclean/privacy.html      |
+| Support email      | visionwill3322@gmail.com                                  |
+| Copyright          | 2026 + 실제 저작권자명                                    |
+| Sign-in required   | No                                                        |
+| Release            | Manual release 추천                                       |
 
 공개 URL 실제 접속, 개인정보·연령등급·수출 규정·결제 계약/가격·심사 정보는 콘솔 및 실제 SDK 설정에서 확인한다. 광고 포함. 후원 상품은 모두 소모성(Consumable). 후원 가격은 실제 App Store 현지 가격을 표시하며 코드에 고정하지 않는다.
 
 ## 1. English (U.S.) — en-US
 
 ### Name
+
 ```text
-SwipeClean - Photo Cleaner
+JgSwipeClean - Photo Cleaner
 ```
 
 ### Subtitle
+
 ```text
 Swipe to Free Up Space
 ```
 
 ### Promotional Text
+
 ```text
 Organize photos with simple swipes. Find duplicate and similar pictures, review large videos, and manage storage at your own pace. No required subscription.
 ```
 
 ### Description
+
 ```text
 Clean up your photo library with a simple swipe!
 
@@ -70,48 +74,53 @@ Available in English, Japanese, Korean, Simplified Chinese and Spanish.
 ```
 
 ### Keywords (87/100 bytes)
+
 ```text
 duplicate,similar,blurry,storage,delete,organizer,album,video,compress,screenshot,space
 ```
 
 ### 스크린샷 문구 (실제 캡처에 맞춰 사용)
 
-| 화면 | 문구 |
-|---|---|
-| Home | Clean up your photo library |
-| Swipe | Swipe to keep or mark for deletion |
-| Analysis | Find duplicate and similar photos |
-| Storage | Set a storage cleanup goal |
-| Smart filters | Organize smarter |
-| Deletion review | Review before deleting |
-| Daily goal | A little cleanup every day |
+| 화면            | 문구                               |
+| --------------- | ---------------------------------- |
+| Home            | Clean up your photo library        |
+| Swipe           | Swipe to keep or mark for deletion |
+| Analysis        | Find duplicate and similar photos  |
+| Storage         | Set a storage cleanup goal         |
+| Smart filters   | Organize smarter                   |
+| Deletion review | Review before deleting             |
+| Daily goal      | A little cleanup every day         |
 
 ### 후원 현지화
 
-| Product ID | Display Name | Description |
-|---|---|---|
-| swipeclean.support.small | Small tip | Support the developer with a small one-time tip. |
-| swipeclean.support.medium | Medium tip | Support the developer with a medium one-time tip. |
-| swipeclean.support.large | Large tip | Support the developer with a large one-time tip. |
+| Product ID                | Display Name | Description                                       |
+| ------------------------- | ------------ | ------------------------------------------------- |
+| swipeclean.support.small  | Small tip    | Support the developer with a small one-time tip.  |
+| swipeclean.support.medium | Medium tip   | Support the developer with a medium one-time tip. |
+| swipeclean.support.large  | Large tip    | Support the developer with a large one-time tip.  |
 
 ## 2. 日本語 — ja
 
 ### Name
+
 ```text
-SwipeClean - 写真整理
+JpSwipeClean - 写真整理
 ```
 
 ### Subtitle
+
 ```text
 スワイプで写真整理・容量管理
 ```
 
 ### Promotional Text
+
 ```text
 写真や動画をスワイプで簡単整理。重複・類似写真や大容量動画を見つけて、ストレージをすっきり。自分のペースで整理できます。
 ```
 
 ### Description
+
 ```text
 SwipeCleanは、写真や動画を直感的なスワイプ操作で整理できる写真管理アプリです。
 
@@ -139,48 +148,53 @@ SwipeCleanは、写真や動画を直感的なスワイプ操作で整理でき�
 ```
 
 ### Keywords (93/100 bytes)
+
 ```text
 重複写真,類似写真,容量不足,写真削除,アルバム,動画整理,ストレージ
 ```
 
 ### 스크린샷 문구 (실제 캡처에 맞춰 사용)
 
-| 화면 | 문구 |
-|---|---|
-| Home | 写真整理をもっと簡単に |
-| Swipe | スワイプで残す・削除候補 |
-| Analysis | 重複・類似写真をチェック |
-| Storage | 容量目標を設定 |
-| Smart filters | スマートに写真整理 |
-| Deletion review | 削除前にしっかり確認 |
-| Daily goal | 毎日少しずつ整理 |
+| 화면            | 문구                     |
+| --------------- | ------------------------ |
+| Home            | 写真整理をもっと簡単に   |
+| Swipe           | スワイプで残す・削除候補 |
+| Analysis        | 重複・類似写真をチェック |
+| Storage         | 容量目標を設定           |
+| Smart filters   | スマートに写真整理       |
+| Deletion review | 削除前にしっかり確認     |
+| Daily goal      | 毎日少しずつ整理         |
 
 ### 후원 현지화
 
-| Product ID | Display Name | Description |
-|---|---|---|
-| swipeclean.support.small | 少額の応援 | 開発者への少額の一回限りの応援です。 |
-| swipeclean.support.medium | 中額の応援 | 開発者への中額の一回限りの応援です。 |
-| swipeclean.support.large | 高額の応援 | 開発者への高額の一回限りの応援です。 |
+| Product ID                | Display Name | Description                          |
+| ------------------------- | ------------ | ------------------------------------ |
+| swipeclean.support.small  | 少額の応援   | 開発者への少額の一回限りの応援です。 |
+| swipeclean.support.medium | 中額の応援   | 開発者への中額の一回限りの応援です。 |
+| swipeclean.support.large  | 高額の応援   | 開発者への高額の一回限りの応援です。 |
 
 ## 3. 한국어 — ko
 
 ### Name
+
 ```text
 SwipeClean - 사진 정리
 ```
 
 ### Subtitle
+
 ```text
 스와이프로 간편한 사진 정리
 ```
 
 ### Promotional Text
+
 ```text
 좌우로 스와이프하며 사진과 동영상을 정리하세요. 중복·유사 사진과 대용량 영상을 찾고, 저장 공간을 관리하세요. 필수 구독 없이 이용할 수 있어요.
 ```
 
 ### Description
+
 ```text
 SwipeClean은 사진과 동영상을 간편한 스와이프 동작으로 정리하는 사진 관리 앱입니다.
 
@@ -208,48 +222,53 @@ SwipeClean은 사진과 동영상을 간편한 스와이프 동작으로 정리�
 ```
 
 ### Keywords (88/100 bytes)
+
 ```text
 중복사진,유사사진,용량정리,사진삭제,앨범,동영상,압축,스크린샷
 ```
 
 ### 스크린샷 문구 (실제 캡처에 맞춰 사용)
 
-| 화면 | 문구 |
-|---|---|
-| Home | 사진 정리를 더 간편하게 |
-| Swipe | 스와이프로 보존·삭제 후보 |
-| Analysis | 중복·유사 사진 확인 |
-| Storage | 용량 목표 정리 |
-| Smart filters | 스마트한 사진 관리 |
-| Deletion review | 삭제 전 다시 확인 |
-| Daily goal | 매일 조금씩 사진 정리 |
+| 화면            | 문구                      |
+| --------------- | ------------------------- |
+| Home            | 사진 정리를 더 간편하게   |
+| Swipe           | 스와이프로 보존·삭제 후보 |
+| Analysis        | 중복·유사 사진 확인       |
+| Storage         | 용량 목표 정리            |
+| Smart filters   | 스마트한 사진 관리        |
+| Deletion review | 삭제 전 다시 확인         |
+| Daily goal      | 매일 조금씩 사진 정리     |
 
 ### 후원 현지화
 
-| Product ID | Display Name | Description |
-|---|---|---|
-| swipeclean.support.small | 소액 후원 | 개발자를 응원하는 소액 일회성 후원입니다. |
-| swipeclean.support.medium | 중액 후원 | 개발자를 응원하는 중액 일회성 후원입니다. |
-| swipeclean.support.large | 고액 후원 | 개발자를 응원하는 고액 일회성 후원입니다. |
+| Product ID                | Display Name | Description                               |
+| ------------------------- | ------------ | ----------------------------------------- |
+| swipeclean.support.small  | 소액 후원    | 개발자를 응원하는 소액 일회성 후원입니다. |
+| swipeclean.support.medium | 중액 후원    | 개발자를 응원하는 중액 일회성 후원입니다. |
+| swipeclean.support.large  | 고액 후원    | 개발자를 응원하는 고액 일회성 후원입니다. |
 
 ## 4. 简体中文 — zh-Hans
 
 ### Name
+
 ```text
 SwipeClean - 照片整理
 ```
 
 ### Subtitle
+
 ```text
 滑动整理照片，管理存储空间
 ```
 
 ### Promotional Text
+
 ```text
 左右滑动，轻松整理照片和视频。查找重复、相似照片及大容量视频，按自己的节奏管理存储空间，无需订阅。
 ```
 
 ### Description
+
 ```text
 SwipeClean 是一款通过简单滑动操作整理照片和视频的应用。
 
@@ -277,48 +296,53 @@ SwipeClean 是一款通过简单滑动操作整理照片和视频的应用。
 ```
 
 ### Keywords (78/100 bytes)
+
 ```text
 重复照片,相似照片,清理空间,删除照片,相册,视频压缩,截图
 ```
 
 ### 스크린샷 문구 (실제 캡처에 맞춰 사용)
 
-| 화면 | 문구 |
-|---|---|
-| Home | 轻松整理照片库 |
-| Swipe | 滑动保留或标记删除 |
-| Analysis | 查找重复和相似照片 |
-| Storage | 设置清理容量目标 |
-| Smart filters | 智能整理照片 |
-| Deletion review | 删除前再次确认 |
-| Daily goal | 每天整理一点 |
+| 화면            | 문구               |
+| --------------- | ------------------ |
+| Home            | 轻松整理照片库     |
+| Swipe           | 滑动保留或标记删除 |
+| Analysis        | 查找重复和相似照片 |
+| Storage         | 设置清理容量目标   |
+| Smart filters   | 智能整理照片       |
+| Deletion review | 删除前再次确认     |
+| Daily goal      | 每天整理一点       |
 
 ### 후원 현지화
 
-| Product ID | Display Name | Description |
-|---|---|---|
-| swipeclean.support.small | 小额支持 | 一次性小额支持开发者。 |
-| swipeclean.support.medium | 中额支持 | 一次性中额支持开发者。 |
-| swipeclean.support.large | 大额支持 | 一次性大额支持开发者。 |
+| Product ID                | Display Name | Description            |
+| ------------------------- | ------------ | ---------------------- |
+| swipeclean.support.small  | 小额支持     | 一次性小额支持开发者。 |
+| swipeclean.support.medium | 中额支持     | 一次性中额支持开发者。 |
+| swipeclean.support.large  | 大额支持     | 一次性大额支持开发者。 |
 
 ## 5. Español (España) — es-ES
 
 ### Name
+
 ```text
 SwipeClean - Limpia fotos
 ```
 
 ### Subtitle
+
 ```text
 Desliza y libera espacio
 ```
 
 ### Promotional Text
+
 ```text
 Organiza fotos y vídeos deslizando. Encuentra duplicados, imágenes similares y vídeos grandes. Gestiona tu espacio a tu ritmo, sin suscripción obligatoria.
 ```
 
 ### Description
+
 ```text
 ¡Organiza tu fototeca con un simple gesto!
 
@@ -348,29 +372,30 @@ Idiomas: español, inglés, japonés, coreano y chino simplificado.
 ```
 
 ### Keywords (83/100 bytes)
+
 ```text
 duplicados,similares,borrar,espacio,almacenamiento,álbum,vídeo,comprimir,capturas
 ```
 
 ### 스크린샷 문구 (실제 캡처에 맞춰 사용)
 
-| 화면 | 문구 |
-|---|---|
-| Home | Organiza tu fototeca |
-| Swipe | Desliza para conservar o marcar |
-| Analysis | Encuentra duplicados y similares |
-| Storage | Define un objetivo de espacio |
-| Smart filters | Organiza con inteligencia |
-| Deletion review | Revisa antes de eliminar |
-| Daily goal | Un poco de limpieza cada día |
+| 화면            | 문구                             |
+| --------------- | -------------------------------- |
+| Home            | Organiza tu fototeca             |
+| Swipe           | Desliza para conservar o marcar  |
+| Analysis        | Encuentra duplicados y similares |
+| Storage         | Define un objetivo de espacio    |
+| Smart filters   | Organiza con inteligencia        |
+| Deletion review | Revisa antes de eliminar         |
+| Daily goal      | Un poco de limpieza cada día     |
 
 ### 후원 현지화
 
-| Product ID | Display Name | Description |
-|---|---|---|
-| swipeclean.support.small | Apoyo pequeño | Apoyo voluntario de pago único al desarrollador. |
+| Product ID                | Display Name  | Description                                      |
+| ------------------------- | ------------- | ------------------------------------------------ |
+| swipeclean.support.small  | Apoyo pequeño | Apoyo voluntario de pago único al desarrollador. |
 | swipeclean.support.medium | Apoyo mediano | Apoyo voluntario de pago único al desarrollador. |
-| swipeclean.support.large | Apoyo grande | Apoyo voluntario de pago único al desarrollador. |
+| swipeclean.support.large  | Apoyo grande  | Apoyo voluntario de pago único al desarrollador. |
 
 ## App Review Notes (English)
 
