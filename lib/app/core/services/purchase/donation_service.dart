@@ -49,7 +49,7 @@ class _PlatformDonationStore implements DonationStore {
     if (!_isAndroid) return null;
     final response = await _android.queryPastPurchases();
     if (response.error != null) {
-      throw StateError('미완료 결제 조회 실패');
+      throw StateError('unfinished_purchase_query_failed');
     }
     return response.pastPurchases;
   }
@@ -62,7 +62,7 @@ class _PlatformDonationStore implements DonationStore {
         // Play의 소비 성공 자체가 승인 처리다. 소비 후 별도 승인하지 않는다.
         final result = await _android.consumePurchase(purchase);
         if (result.responseCode != BillingResponse.ok) {
-          throw StateError('후원 소비 처리 실패');
+          throw StateError('donation_consume_failed');
         }
       }
       return;
@@ -335,7 +335,7 @@ class DonationService extends GetxService with WidgetsBindingObserver {
       _settle(id);
       try {
         if (purchase.status == PurchaseStatus.purchased && key.isEmpty) {
-          throw StateError('거래 식별자 누락');
+          throw StateError('missing_transaction_id');
         }
         // 기능 지급이 없는 팁이므로 SDK에서 받은 거래 상태를 처리한다.
         // 별도 서버 영수증/환불 검증이나 정산액 계산은 수행하지 않는다.
