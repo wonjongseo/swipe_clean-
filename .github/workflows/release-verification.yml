@@ -31,6 +31,7 @@ jobs:
         id: source
         run: |
           flutter --version
+          python3 tool/check_branding.py
           python3 tool/check_localizations.py
           python3 tool/check_release.py --source-only
           flutter pub get

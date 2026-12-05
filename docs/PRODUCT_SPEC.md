@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 문서 버전 | 1.15 |
+| 문서 버전 | 1.17 |
 | 기준일 | 2026-12-03 (JST) |
-| 구현 확인 기준 | `feature/finish-platform-and-media` (main 26548af 이후) |
-| 문서 갱신 기준 | `feature/finish-platform-and-media` |
+| 구현 확인 기준 | `fix/store-branding-and-metadata` (main 0b4c0262 이후) |
+| 문서 갱신 기준 | `fix/store-branding-and-metadata` |
 | 프로젝트 | [wonjongseo/swipe_clean-](https://github.com/wonjongseo/swipe_clean-) |
 | 앱 이름 | SwipeClean (현재 코드상 명칭, 최종 스토어 표시명은 출시 전에 확정) |
 | 개발 대상 | iOS / Android, 한국어·일본어·영어·중국어 간체·스페인어 |
@@ -762,3 +762,9 @@ flutter run --release --dart-define=ADMOB_TEST_MODE=true
 - 최신 main 26548af CI analyze/test 실패 확인(로그는 조회 시 미제공), 직전 f743ad1 Android CI 통과. 후속 CI 및 네이티브 검증 필요. Watch/Wear, 백그라운드, 추가 iOS Extension 등 기존 미구현 항목은 완료로 표시하지 않는다.
 
 - main 26548af CI 상세 확인: 정적 분석 실패 원인은 문자열 연결 lint 2개였다. 동일 문제를 이번 브랜치에서 보완했다. 이전 커밋의 Android debug/AAB/ELF 및 iOS unsigned release/확장 리소스는 통과했다. 신규 변경은 재검증한다.
+
+## 27. 출시 브랜딩 및 스토어 현지화 (2026-12-05)
+
+- 사용자 지정 홈 로고의 forest/mint 색상, Material Rounded Swipe glyph, 20/34 비율을 iOS/Android 아이콘 및 시작 화면에 반영. OS 마스크 적용을 위해 아이콘의 모서리는 사전 절삭하지 않는다. 기존 iOS LaunchImage 교체, 명시적 크기 및 Flutter 초기화 실패/재시도 화면 추가.
+- 최신 main의 iOS Bundle ID/App Group 회귀를 사용자 확정 ID `com.wonjongseo.swipeclean`으로 다시 일치. Android ID/광고/상품 유지. Xcode 정규화 주석·경로 표현 변경에도 네이티브 번역 실제 리소스 연결 검사 유지.
+- 스토어 기본 언어 en-US, ja, ko, zh-Hans, es-ES 등록 문구/심사 정보/후원 상품 안내. 실제 공개 URL 및 심사 조건, 실기기 시작 화면, 최신 CI 및 스크린샷은 별도 검증한다.

@@ -219,9 +219,9 @@ Flutter/Dart SDK와 실제 스토어 계정이 없는 검토 환경에서 패치
 
 ## 출시 후보 준비
 
-[스토어 제출 안내](docs/STORE_SUBMISSION.md), [지원 페이지](docs/support.html), [정책 초안](docs/privacy.html). 신규 ID 후보 `com.visionwill.swipeclean` (기존 등록 ID 우선), Android API 36 이상, iOS 자체 privacy manifest 포함. `python3 tool/check_release.py --source-only` 및 `bash tool/verify.sh` 또는 GitHub Actions Release verification으로 자동 검증한다. 배포 서명, App Group, 공개 URL 및 스토어 계정은 실제 설정 필요. 자동 빌드 성공 전 출시하지 않는다.
+[스토어 제출 안내](docs/STORE_SUBMISSION.md), [지원 페이지](docs/support.html), [정책 초안](docs/privacy.html). 확정 iOS ID `com.wonjongseo.swipeclean`, Android ID `com.visionwill.swipeclean`, Android API 36 이상, iOS 자체 privacy manifest 포함. `python3 tool/check_release.py --source-only` 및 `bash tool/verify.sh` 또는 GitHub Actions Release verification으로 자동 검증한다. 배포 서명, App Group, 공개 URL 및 스토어 계정은 실제 설정 필요. 자동 빌드 성공 전 출시하지 않는다.
 
-App Group 소스 설정은 `group.com.visionwill.swipeclean` 및 `ios/Shared/AppGroup.entitlements`를 사용한다. Apple 계정에 등록 후 서명해야 한다. 최신 CI 성공 여부는 Actions에서 확인한다.
+App Group 소스 설정은 `group.com.wonjongseo.swipeclean` 및 `ios/Shared/AppGroup.entitlements`를 사용한다. Apple 계정에 등록 후 서명해야 한다. 최신 CI 성공 여부는 Actions에서 확인한다.
 
 스마트 도구: 직접 용량 목표, 날짜 범위, 저장 가능한 필터와 길게 누르기 태그. OCR 지원 범위 확대, 통계 공유/앱 평가 진입, Android adaptive icon 추가. 이전 Android 빌드와 ELF 검사 성공, 이번 변경은 재검증 필요. 상세 §23.
 
@@ -234,3 +234,5 @@ App Group 소스 설정은 `group.com.visionwill.swipeclean` 및 `ios/Shared/App
 기존 요구 보완: 분석 결과 페이지 경계 탐색, 변경 감지 시 안전 중단, 대표 이유, 비율 검색, 선택형 OCR 추정 분류 및 정확 중복 우선 표시. DB v9. 최신 빌드 및 나머지 요구사항은 사양서 §24 참조.
 
 기존 요구 추가 보완: Android 동일 세대 스캔 생략, 특수 미디어 메타데이터 정리, 연습 목표/확인, 큰 화면 NavigationRail, JPEG 검증 및 저장 재검증. 지원 범위와 미구현 사항은 §25 참조. 최신 CI 미확인.
+
+출시용 아이콘: 홈 로고와 동일한 색상/모양을 적용했다. 스토어 5개 언어 문구는 [docs/STORE_METADATA.md](docs/STORE_METADATA.md). 시작 화면 및 최신 CI/실기기 검증 필요.

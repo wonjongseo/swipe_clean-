@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
     <key>com.apple.security.application-groups</key>
-    <array><string>group.com.visionwill.swipeclean</string></array>
+    <array><string>group.com.wonjongseo.swipeclean</string></array>
 </dict>
 </plist>
