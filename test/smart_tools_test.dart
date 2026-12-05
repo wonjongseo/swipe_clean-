@@ -118,6 +118,19 @@ void main() {
     expect(await tools.savedFilters(),isEmpty);
   });
 
+  test('saved filter limit and invalid names report failure', () async {
+    expect(await tools.saveFilter(' ', {'type': 1}), isFalse);
+    for (var i = 0; i < 100; i++) {
+      expect(await tools.saveFilter('filter-$i', {'type': 1}), isTrue);
+    }
+    expect(await tools.saveFilter('overflow', {'type': 1}), isFalse);
+    expect((await tools.savedFilters()).length, 100);
+    expect(await tools.saveFilter('filter-0', {'type': 2}), isTrue);
+    expect((await tools.savedFilters())['filter-0']?['type'], 2);
+    expect(await tools.saveFilter('filter-0', null), isTrue);
+    expect(await tools.saveFilter('overflow', {'type': 1}), isTrue);
+  });
+
   test('주간 목표는 일일 목표와 독립적으로 저장된다', () async {
     final routine = RoutineRepository(repository);
     expect(await routine.weeklyGoal(), 140);

@@ -117,16 +117,19 @@ class SmartToolsRepository {
     } catch (_) { return {}; }
   }
 
-  Future<void> saveFilter(String name, Map<String, dynamic>? filter) async {
+  Future<bool> saveFilter(String name, Map<String, dynamic>? filter) async {
     final label = name.trim();
-    if (label.isEmpty || label.length > 40) return;
+    if (label.isEmpty || label.length > 40) return false;
     final all = await savedFilters();
     if (filter == null) {
       all.remove(label);
     } else if (all.length < 100 || all.containsKey(label)) {
       all[label] = filter;
+    } else {
+      return false;
     }
     await repository.setSetting('smartFilters',jsonEncode(all));
+    return true;
   }
 
   /// 500장씩 조회하며 촬영 간격 2시간을 넘으면 다른 묶음으로 분리한다.

@@ -121,6 +121,7 @@ class _RoutinePageState extends State<RoutinePage> {
                 allowed ? () => Get.to(() => const SharedReviewPage()) : null),
             tile('routineSmart', Icons.text_snippet_outlined,
                 allowed ? () => Get.to(() => const SmartScreenshotPage()) : null),
+            const SizedBox(height: UiSpace.sm),
             tile('analysis', Icons.analytics_outlined,
                 allowed ? () => Get.to(() => const AnalysisPage()) : null),
           ] else ...[

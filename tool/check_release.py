@@ -59,16 +59,17 @@ require('android.permission.READ_MEDIA_IMAGES' in permissions and 'android.permi
 for target in ('Runner', 'CleanupWidget', 'ReviewAction'):
     info = plistlib.loads((ROOT / f'ios/{target}/Info.plist').read_bytes())
     require(info.get('CFBundleIdentifier') == '$(PRODUCT_BUNDLE_IDENTIFIER)', target + ': Info.plist 식별자 불일치')
-require(project.count('SWIPECLEAN_BUNDLE_ID = ' + str(ios_id) + ';') == 3, 'iOS 공통 식별자 구성 불일치')
+configuration_count = 5  # Debug, Profile, Release, Release-AdTest, Release-Screenshots
+require(project.count('SWIPECLEAN_BUNDLE_ID = ' + str(ios_id) + ';') == configuration_count, 'iOS 공통 식별자 구성 불일치')
 for target in ('CleanupWidget', 'ReviewAction'):
-    require(project.count('PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).' + target + '";') == 3, target + ': 확장 ID 불일치')
+    require(project.count('PRODUCT_BUNDLE_IDENTIFIER = "$(SWIPECLEAN_BUNDLE_ID).' + target + '";') == configuration_count, target + ': 확장 ID 불일치')
 privacy = plistlib.loads((ROOT / 'ios/Runner/PrivacyInfo.xcprivacy').read_bytes())
 reasons = {row['NSPrivacyAccessedAPIType']: set(row['NSPrivacyAccessedAPITypeReasons']) for row in privacy['NSPrivacyAccessedAPITypes']}
 require('85F4.1' in reasons.get('NSPrivacyAccessedAPICategoryDiskSpace', set()) and 'C617.1' in reasons.get('NSPrivacyAccessedAPICategoryFileTimestamp', set()), '앱 자체 required-reason API 선언 누락')
 require(project.count('PrivacyInfo.xcprivacy in Resources') == 2, 'Privacy manifest Xcode 리소스 연결 누락')
 group = str(config.get('IOS_APP_GROUP', ''))
-require(bool(group) and project.count('SWIPECLEAN_APP_GROUP = ' + group + ';') == 3, 'App Group 설정 불일치')
-require(project.count('CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;') == 9, 'iOS 3개 Target의 9개 구성 entitlement 연결 누락')
+require(bool(group) and project.count('SWIPECLEAN_APP_GROUP = ' + group + ';') == configuration_count, 'App Group 설정 불일치')
+require(project.count('CODE_SIGN_ENTITLEMENTS = Shared/AppGroup.entitlements;') == 3 * configuration_count, 'iOS 3개 Target의 구성 entitlement 연결 누락')
 entitlements = plistlib.loads((ROOT / 'ios/Shared/AppGroup.entitlements').read_bytes())
 require(entitlements.get('com.apple.security.application-groups') == ['$(SWIPECLEAN_APP_GROUP)'], '공통 App Group entitlement 불일치')
 
@@ -96,7 +97,7 @@ if not args.source_only:
         store = values.get('storeFile', '').strip()
         require(bool(store) and (ROOT / 'android' / store).is_file(), 'Android keystore 파일 누락')
     group = str(config.get('IOS_APP_GROUP', ''))
-    require(bool(group) and project.count('SWIPECLEAN_APP_GROUP = ' + group + ';') + project.count('SWIPECLEAN_APP_GROUP = "' + group + '";') == 3, 'iOS App Group 실제 설정 및 서명 확인 필요')
+    require(bool(group) and project.count('SWIPECLEAN_APP_GROUP = ' + group + ';') + project.count('SWIPECLEAN_APP_GROUP = "' + group + '";') == configuration_count, 'iOS App Group 실제 설정 및 서명 확인 필요')
 if issues:
     print('\n'.join(f'[미완료] {item}' for item in issues))
     raise SystemExit(1)

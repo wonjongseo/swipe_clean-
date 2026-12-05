@@ -276,7 +276,7 @@ class CleanupRepository {
     final rows = await db.rawQuery(
       "$_reviewCompletionCte SELECT COUNT(*) count FROM current_reviews "
       "WHERE created>=? AND created<?${type == null ? '' : ' AND type=?'}",
-      [from.millisecondsSinceEpoch, until.millisecondsSinceEpoch, if (type != null) type],
+      [from.millisecondsSinceEpoch, until.millisecondsSinceEpoch, ?type],
     );
     return (rows.single['count'] as num).toInt();
   }
