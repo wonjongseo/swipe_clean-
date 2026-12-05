@@ -56,6 +56,23 @@ void main() {
     }
   });
 
+  test('localized app name and operation feedback', () {
+    final maps = AppTranslations().keys;
+    expect(maps['en']!['appName'], 'JgSwipeClean');
+    expect(maps['ko']!['appName'], 'JgSwipeClean');
+    for (final lang in ['ja', 'zh_CN', 'es']) {
+      expect(maps[lang]!['appName'], 'SwipeClean');
+    }
+    expect(maps['ko']!['cacheCleared'], '분석 캐시를 삭제했습니다.');
+    expect(maps['ko']!['historyResetDone'], '정리 기록을 초기화했습니다.');
+    for (final map in maps.values) {
+      expect(map['cacheCleared'], isNot(map['saved']));
+      expect(map['historyResetDone'], isNot(map['saved']));
+      expect(map['ocrCleared'], isNot(map['saved']));
+      expect(map['cacheClearFailed'], isNot(map['cacheCleared']));
+    }
+  });
+
   test('앱 언어 저장 및 지역 변형은 지원 Locale로 정규화한다', () {
     expect(AppLanguages.resolve(saved: 'ja', device: const Locale('es', 'MX')),
         const Locale('ja'));

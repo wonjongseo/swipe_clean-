@@ -113,7 +113,7 @@ struct CleanupControl: ControlWidget {
                 Label("Today's cleanup", systemImage: "photo.stack")
             }
         }
-        .displayName(SwipeSystem.localized("App display name"))
+        .displayName("App display name")
         .description("Open today's photo review.")
     }
 }
