@@ -532,14 +532,11 @@ class HomePage extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: UiSpace.lg),
-              CleanPanel(
+              CleanToolTile(
+                icon: Icons.manage_search,
+                title: 'smartToolsTitle'.tr,
+                subtitle: 'smartToolsIntro'.tr,
                 onTap: () => Get.to(() => const SmartToolsPage()),
-                child: Row(children: [
-                  const CleanIcon(Icons.manage_search),
-                  const SizedBox(width: UiSpace.md),
-                  Expanded(child: Text('smartToolsTitle'.tr)),
-                  const Icon(Icons.chevron_right),
-                ]),
               ),
               const SizedBox(height: UiSpace.xl),
               CleanSectionTitle('libraryOverview'.tr),

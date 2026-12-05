@@ -55,7 +55,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
           }),
         )),
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.lg, vertical: UiSpace.sm),
           child: Text('bytesNotice'.tr),
         ),
         Expanded(
@@ -71,7 +71,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
               return ListView.separated(
                 padding: UiSpace.sectionBody,
                 itemCount: rows.length,
-                separatorBuilder: (_, _) => const SizedBox(height: UiSpace.sm),
+                separatorBuilder: (_, _) => const SizedBox(height: UiSpace.md),
                 itemBuilder: (context, i) {
                   final row = rows[i];
                   return CleanPanel(child: Row(children: [

@@ -24,7 +24,7 @@ class SmartToolsPage extends StatelessWidget {
       children: [
         Text('smartToolsIntro'.tr),
         const SizedBox(height: UiSpace.lg),
-        for (final tool in [
+        for (final tool in <(IconData, String, String, Widget Function())>[
           (Icons.manage_search, 'searchTitle', 'smartSearchDetail',
             () => const SmartToolDetailPage(mode: SmartToolMode.search)),
           (Icons.sd_storage_outlined, 'goalTitle', 'smartStorageDetail',
@@ -157,7 +157,10 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
     protectedOnly = protection;
     if (widget.initialFilter != null) _applyFilter(widget.initialFilter!);
     worker = ever(c.revision, (_) {
-      if (mounted) _load(reset: true);
+      if (mounted) {
+        _load(reset: true);
+        if (protection) _loadFilters();
+      }
     });
     syncWorker = ever(c.busy, (bool busy) {
       if (mounted && !busy && items.isEmpty) _load(reset: true);
@@ -216,9 +219,10 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
 
   Future<void> _loadFilters() async {
     try {
-      final names = await tools.tags();
-      final rules = await c.repository.protectionRanges();
-      final albums = await c.repository.protectionAlbums();
+      if (goal) return;
+      final names = protection ? <String>[] : await tools.tags();
+      final rules = protection ? await c.repository.protectionRanges() : <Map<String,Object?>>[];
+      final albums = protection ? await c.repository.protectionAlbums() : <Map<String,Object?>>[];
       if (mounted) setState(() { tags = names; ranges=rules; protectedAlbums=albums; });
     } catch (_) { if (mounted) Get.snackbar('appName'.tr, 'loadError'.tr); }
   }
@@ -254,21 +258,30 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
   Future<void> _saveFilter() async {
     final name = await _text('saveSmartAlbum'.tr);
     if (!mounted || name == null || name.isEmpty) return;
-    await tools.saveFilter(name, {'type':type,'state':state,'day':day?.millisecondsSinceEpoch,
-      'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag,'aspect':aspect,'category':category});
-    await _loadFilters();
+    try {
+      final saved = await tools.saveFilter(name, {'type':type,'state':state,'day':day?.millisecondsSinceEpoch,
+        'endDay':endDay?.millisecondsSinceEpoch,'minimumMb':minimumMb,'protectedOnly':protectedOnly,'tag':tag,'aspect':aspect,'category':category});
+      if (mounted) Get.snackbar('appName'.tr, (saved ? 'saved' : 'error').tr);
+    } catch (_) {
+      if (mounted) Get.snackbar('appName'.tr, 'error'.tr);
+    }
   }
 
   void _applyFilter(Map<String,dynamic> f) {
-      type = f['type'] as int?;
-      state = f['state'] as String?;
-      day = f['day'] == null ? null : DateTime.fromMillisecondsSinceEpoch(f['day'] as int);
-      endDay = f['endDay'] == null ? null : DateTime.fromMillisecondsSinceEpoch(f['endDay'] as int);
-      minimumMb = f['minimumMb'] as int? ?? 0;
-      protectedOnly = f['protectedOnly'] == true;
-      tag = f['tag'] as String?;
-      aspect = f['aspect'] as String?;
-      category = f['category'] as String?;
+    type = [1, 2].contains(f['type']) ? f['type'] as int : null;
+    state = ['unreviewed', 'kept', 'pendingDeletion'].contains(f['state']) ? f['state'] as String : null;
+    DateTime? date(Object? value) {
+      if (value is! int || value < -2208988800000 || value > DateTime.now().millisecondsSinceEpoch) return null;
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
+    day = date(f['day']);
+    endDay = date(f['endDay']);
+    final size = f['minimumMb'];
+    minimumMb = [0, 1, 10, 100, 500].contains(size) ? size as int : 0;
+    protectedOnly = f['protectedOnly'] == true;
+    tag = f['tag'] is String ? f['tag'] as String : null;
+    aspect = ['landscape', 'portrait', 'square'].contains(f['aspect']) ? f['aspect'] as String : null;
+    category = SmartToolsRepository.categories.contains(f['category']) ? f['category'] as String : null;
   }
 
   Future<void> _editTags(MediaRecord item) async {
@@ -412,11 +425,11 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
             TextButton.icon(onPressed:enabled ? _range : null,icon:const Icon(Icons.date_range),
               label:Text(endDay == null ? 'eventRange'.tr : MaterialLocalizations.of(context).formatCompactDate(endDay!))),
             if (!goal && !protection) ...[
-              Wrap(spacing: UiSpace.sm,children:[
+              Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
                 for(final value in [null,'landscape','portrait','square']) ChoiceChip(label:Text(value==null?'all'.tr:('aspect_$value').tr),selected:aspect==value,onSelected:enabled?(_)=>_filter(()=>aspect=value):null),
               ]),
               CleanDropdown<String>(value:category??'all',items:['all',...SmartToolsRepository.categories].map((v)=>DropdownMenuItem(value:v,child:Text(v=='all'?'all'.tr:('ocr_$v').tr))).toList(),onChanged:enabled?(v)=>_filter(()=>category=v=='all'?null:v):null),
-              Wrap(spacing: UiSpace.sm,children:[
+              Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
                 ChoiceChip(label:Text('all'.tr),selected:tag==null,onSelected:enabled?(_)=>_filter(()=>tag=null):null),
                 for(final name in tags) ChoiceChip(label:Text(name),selected:tag==name,
                   onSelected:enabled?(_)=>_filter(()=>tag=name):null),
@@ -425,9 +438,10 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
                 label:Text('saveSmartAlbum'.tr)),
             ],
             if (protection) ...[
-              ExpansionTile(title:Text('protectionRules'.tr),children:[
+              CleanPanel(padding: EdgeInsets.zero, child: ExpansionTile(initiallyExpanded: true,
+                title:Text('protectionRules'.tr), childrenPadding: UiSpace.panel, children:[
                 Text('ruleNotice'.tr),
-                Wrap(spacing: UiSpace.sm,children:[
+                Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children:[
                   TextButton(onPressed:enabled?_protectRange:null,child:Text('protectRange'.tr)),
                   TextButton(onPressed:enabled?_protectAlbum:null,child:Text('protectAlbum'.tr)),
                 ]),
@@ -436,11 +450,11 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
                   trailing:IconButton(icon:const Icon(Icons.remove_circle_outline),onPressed:enabled?()=>_removeRule(rule,false):null)),
                 for(final rule in protectedAlbums) ListTile(title:Text(rule['label'] as String),
                   trailing:IconButton(icon:const Icon(Icons.remove_circle_outline),onPressed:enabled?()=>_removeRule(rule,true):null)),
-              ]),
+              ])),
             ],
             if (goal) ...[
               Text('goalNotice'.tr, style: Theme.of(context).textTheme.bodySmall),
-              Wrap(spacing: UiSpace.sm, children: [
+              Wrap(spacing: UiSpace.sm, runSpacing: UiSpace.sm, children: [
                 for (final mb in [500,1000,5000]) ChoiceChip(label: Text('$mb MB'),
                   selected: targetMb == mb, onSelected: enabled ? (_) => setState(() => targetMb = mb) : null),
                 ActionChip(label:Text('customGoal'.tr),onPressed:enabled?_customGoal:null),
@@ -456,7 +470,7 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
         if (!allowed) SliverToBoxAdapter(child: Center(child: Text('loading'.tr)))
         else if (!loading && !more && items.isEmpty)
           SliverToBoxAdapter(child: Center(child: Text('empty'.tr)))
-        else SliverList(delegate: SliverChildBuilderDelegate(
+        else SliverPadding(padding: UiSpace.sectionBody, sliver: SliverList(delegate: SliverChildBuilderDelegate(
             (context, i) {
               if (i == items.length) {
                 return TextButton(
@@ -464,7 +478,8 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
               }
               final item = items[i];
               final protected = item.data['protected'] == 1;
-              return ListTile(
+              return Padding(padding: const EdgeInsets.only(bottom: UiSpace.sm),
+                child: CleanPanel(padding: EdgeInsets.zero, child: ListTile(
                 leading: SizedBox(width: 56, height: 56, child: MediaThumbnail(item.id)),
                 title: Text(MaterialLocalizations.of(context).formatCompactDate(item.created)),
                 subtitle: Text(item.bytes == null ? 'unknown'.tr : formatBytes(item.bytes)),
@@ -479,10 +494,10 @@ class _SmartToolDetailPageState extends State<SmartToolDetailPage> {
                   icon: Icon(protected ? Icons.shield : Icons.shield_outlined),
                   onPressed: enabled ? () => _protect(item) : null,
                 ) : Icon(protected ? Icons.shield : Icons.chevron_right),
-              );
+              )));
             },
             childCount: items.length + (more ? 1 : 0),
-          )),
+          ))),
       ]));
     }),
   );

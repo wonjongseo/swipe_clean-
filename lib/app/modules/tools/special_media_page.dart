@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../data/models/media_record.dart';
 import '../../widgets/media_thumbnail.dart';
+import '../../widgets/clean_ui.dart';
 import '../home/controllers/library_controller.dart';
 import '../swipe/views/preview_page.dart';
 import '../swipe/views/swipe_page.dart';
@@ -111,11 +112,14 @@ class _SpecialMediaPageState extends State<SpecialMediaPage> with WidgetsBinding
   Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text('specialMedia'.tr)),
     body:SafeArea(child:Obx((){
-      if(!c.ready.value || !c.permission.value.hasAccess) return Center(child:Text('permission'.tr));
-      return ListView(padding:const EdgeInsets.all(12),children:[
+      if(!c.permission.value.hasAccess) return CleanEmptyState(icon:Icons.lock_outline,title:'permission'.tr);
+      if(!c.ready.value || c.busy.value || c.deleting.value) return const Center(child:CircularProgressIndicator());
+      return ListView(padding:UiSpace.page,children:[
         Text((Platform.isIOS?'specialMediaIosNotice':'specialMediaAndroidNotice').tr),
+        const SizedBox(height:UiSpace.md),
         FilledButton(onPressed:running?stop:allowed&&more?load:null,
-          child:Text((running?'cancel':'more').tr)),
+          child:Text((running?'cancel':offset==0?'start':'more').tr)),
+        const SizedBox(height:UiSpace.md),
         Text("${'reviewed'.tr}: $offset"),
         if(running) const LinearProgressIndicator(),
         for(final kind in ['live','raw','burst'])
