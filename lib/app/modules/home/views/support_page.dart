@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/ui_spacing.dart';
+import '../../../core/theme/ui_spacing.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
