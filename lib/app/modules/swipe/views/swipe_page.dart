@@ -244,7 +244,7 @@ class _SwipePageState extends State<SwipePage> {
       final previousRevision = c.revision.value;
       final decided = items.first;
       if (state == ReviewState.pendingDeletion && decided.data['protected'] == 1) {
-        Get.snackbar('SwipeClean', 'protectBlocked'.tr);
+        Get.snackbar('appName'.tr, 'protectBlocked'.tr);
         return;
       }
       await c.decide(decided, state, favorite: favorite);
@@ -279,7 +279,7 @@ class _SwipePageState extends State<SwipePage> {
         unawaited(preload(items.skip(1).take(2).map((a) => a.id).toList()));
       }
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'reviewUpdateFailed'.tr);
       await reload();
     } finally {
       if (mounted) {

@@ -131,7 +131,7 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         setState(() => exhausted = true);
       }
     } catch (_) {
-      if (mounted && generation == token) Get.snackbar('SwipeClean', 'loadError'.tr);
+      if (mounted && generation == token) Get.snackbar('appName'.tr, 'loadError'.tr);
     } finally {
       if (mounted) {
         setState(() {
@@ -154,7 +154,7 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
         children: [
           Text('routineOcrNotice'.tr),
           SwitchListTile(title:Text('rememberOcrCategories'.tr),value:rememberCategories,onChanged:running||inflight?null:(v)=>setState(()=>rememberCategories=v)),
-          TextButton(onPressed:running||inflight?null:() async { await smartTools.clearCategories(); if(mounted) Get.snackbar('SwipeClean','saved'.tr); },child:Text('clearOcrCategories'.tr)),
+          TextButton(onPressed:running||inflight?null:() async { try { await smartTools.clearCategories(); if(mounted) Get.snackbar('appName'.tr,'ocrCleared'.tr); } catch (_) { if(mounted) Get.snackbar('appName'.tr,'ocrClearFailed'.tr); } },child:Text('clearOcrCategories'.tr)),
           const SizedBox(height: UiSpace.sm),
           FilledButton.icon(
             onPressed: running ? stop : (exhausted || inflight || Get.find<LocalAnalysisService>().running.value) ? null : scan,
@@ -179,7 +179,7 @@ class _SmartScreenshotPageState extends State<SmartScreenshotPage> with WidgetsB
                   }
                   if (!mounted || !c.ready.value || !c.permission.value.hasAccess) return;
                   if (ids.isEmpty) {
-                    Get.snackbar('SwipeClean', 'routineNoItems'.tr);
+                    Get.snackbar('appName'.tr, 'routineNoItems'.tr);
                   } else {
                     await Get.to(() => SwipePage(ids: ids, title: ('ocr_${entry.key}').tr));
                   }

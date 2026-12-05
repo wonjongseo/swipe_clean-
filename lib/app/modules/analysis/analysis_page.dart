@@ -400,9 +400,9 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
         }
       }
       selected.clear();
-      if (count == 0) Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+      if (count == 0) Get.snackbar('appName'.tr, 'staleCandidates'.tr);
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, 'candidateAddFailed'.tr);
     } finally {
       if (mounted) {
         setState(() => saving = false);
@@ -488,9 +488,9 @@ class _AnalysisResultsPageState extends State<AnalysisResultsPage> {
       if (await queries.chooseRepresentative(widget.kind,group,row['id'] as String,row['modified'] as int)) {
         selected.remove(row['id']);
         c.revision.value++;
-      } else if (mounted) { Get.snackbar('SwipeClean','staleCandidates'.tr); }
+      } else if (mounted) { Get.snackbar('appName'.tr,'staleCandidates'.tr); }
     } catch (_) {
-      if (mounted) Get.snackbar('SwipeClean','error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'representativeUpdateFailed'.tr);
     } finally {
       if (mounted) { setState(()=>saving=false); await load(); }
     }

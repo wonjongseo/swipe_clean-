@@ -108,7 +108,7 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
       final rules = await c.repository.protectionRanges();
       final albums = await c.repository.protectionAlbums();
       if (mounted) setState(() { filters = saved; tags = names; ranges=rules; protectedAlbums=albums; });
-    } catch (_) { if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr); }
+    } catch (_) { if (mounted) Get.snackbar('appName'.tr, 'loadError'.tr); }
   }
 
   Future<String?> _text(String title, {bool numeric = false}) async {
@@ -197,9 +197,9 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     if (!mounted || album==null || !allowed) return;
     setState(()=>loading=true);
     try {
-      if (!await c.protectAlbum(album) && mounted) Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr);
+      if (!await c.protectAlbum(album) && mounted) Get.snackbar('appName'.tr,'protectedAlbumUnavailable'.tr);
       await _loadFilters();
-    } catch (_) { if (mounted) Get.snackbar('SwipeClean','protectedAlbumUnavailable'.tr); }
+    } catch (_) { if (mounted) Get.snackbar('appName'.tr,'protectedAlbumUnavailable'.tr); }
     finally { if (mounted) await _load(reset:true); }
   }
 
@@ -233,10 +233,10 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     }
     try {
       if (!await c.setProtected(item, protect) && mounted) {
-        Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+        Get.snackbar('appName'.tr, 'staleCandidates'.tr);
       }
     } catch (_) {
-      if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'protectionUpdateFailed'.tr);
     }
   }
 
@@ -247,9 +247,9 @@ class _SmartToolsPageState extends State<SmartToolsPage> {
     var count = 0;
     try {
       count = await c.updateManaged(snapshot, state: ReviewState.pendingDeletion);
-      if (mounted) Get.snackbar('SwipeClean', "${'goalAdded'.tr}: $count / ${snapshot.length}");
+      if (mounted) Get.snackbar('appName'.tr, "${'goalAdded'.tr}: $count / ${snapshot.length}");
     } catch (_) {
-      if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'candidateAddFailed'.tr);
     } finally {
       if (mounted) await _load(reset: true);
     }

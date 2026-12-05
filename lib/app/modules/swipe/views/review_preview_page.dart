@@ -87,7 +87,7 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
         records.addAll(fresh);
         more = loaded.length == 60 && fresh.isNotEmpty;
       } catch (_) {
-        if (mounted) Get.snackbar('SwipeClean', 'loadError'.tr);
+        if (mounted) Get.snackbar('appName'.tr, 'loadError'.tr);
       } finally {
         if (mounted) setState(() => loadingNext = false);
       }
@@ -115,9 +115,9 @@ class _ReviewPreviewPageState extends State<ReviewPreviewPage> {
     setState(() => saving = true);
     try {
       final count = await c.updateManaged([item], state: state);
-      if (mounted) Get.snackbar('SwipeClean', (count > 0 ? 'saved' : 'staleCandidates').tr);
+      if (mounted) Get.snackbar('appName'.tr, (count == 0 ? 'staleCandidates' : state == ReviewState.kept ? 'reviewKept' : state == ReviewState.pendingDeletion ? 'reviewCandidateAdded' : 'reviewUpdated').tr);
     } catch (_) {
-      if (mounted) Get.snackbar('SwipeClean', 'error'.tr);
+      if (mounted) Get.snackbar('appName'.tr, 'reviewUpdateFailed'.tr);
     } finally {
       if (mounted) {
         setState(() {

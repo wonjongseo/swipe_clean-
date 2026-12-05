@@ -80,9 +80,9 @@ class _SavedMediaPageState extends State<SavedMediaPage> {
         state: reReview ? ReviewState.unreviewed : null,
         favorite: reReview ? false : !item.favorite,
       );
-      if (count == 0) Get.snackbar('SwipeClean', 'staleCandidates'.tr);
+      if (count == 0) Get.snackbar('appName'.tr, 'staleCandidates'.tr);
     } catch (_) {
-      Get.snackbar('SwipeClean', 'error'.tr);
+      Get.snackbar('appName'.tr, (reReview ? 'reviewUpdateFailed' : 'favoriteUpdateFailed').tr);
     } finally {
       if (mounted) {
         setState(() => saving = false);
