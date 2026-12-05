@@ -1,4 +1,5 @@
 <resources>
+  <string name="app_name">JgSwipeClean</string>
   <string name="widget_today">Today’s cleanup</string>
   <string name="widget_memory">On this day</string>
   <string name="widget_analysis">Photo analysis</string>

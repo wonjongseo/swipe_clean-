@@ -1,4 +1,5 @@
 <resources>
+  <string name="app_name">SwipeClean</string>
   <string name="widget_today">今日の整理</string>
   <string name="widget_memory">思い出の今日</string>
   <string name="widget_analysis">写真分析</string>

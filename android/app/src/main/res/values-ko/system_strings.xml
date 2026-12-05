@@ -1,4 +1,5 @@
 <resources>
+  <string name="app_name">JgSwipeClean</string>
   <string name="widget_today">오늘의 정리</string>
   <string name="widget_memory">과거의 오늘</string>
   <string name="widget_analysis">사진 분석</string>
